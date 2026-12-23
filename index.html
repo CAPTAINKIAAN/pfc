@@ -181,7 +181,7 @@ body[data-view=home] #scene{height:clamp(560px,86vh,860px)}
 </style>
  <h2>Profiles</h2><div id="pfwho"></div><p id="pfnote" class="soft" style="margin-top:12px"></p>
  <form id="fprof" hidden><h3>Edit your profile</h3><div><p style="margin-bottom:8px">Profile picture</p><div id="pfpad"></div></div><div><p>Team colour</p><div id="pfcol" role="group" aria-label="Team colour"></div></div>
- <label>Bio<textarea id="pf-bio" maxlength="160" placeholder="Say something about your team"></textarea></label><div class="two"><label>Favourite fighter<input id="pf-fav" list="names" maxlength="60" autocomplete="off"></label><label>Favourite fight<input id="pf-fight" maxlength="80" autocomplete="off" placeholder="Fighter vs Fighter, event"></label><label>New PIN (leave blank to keep yours)<input id="pf-pin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" title="4 to 8 digits"></label></div>
+ <label>Bio<textarea id="pf-bio" maxlength="160" placeholder="Say something about your team"></textarea></label><div class="two"><label>Favourite fighter<input id="pf-fav" list="favs" maxlength="60" autocomplete="off" placeholder="Any fighter, past or present"></label><label>Favourite fight<input id="pf-fight" maxlength="80" autocomplete="off" placeholder="Fighter vs Fighter, event"></label><label>New PIN (leave blank to keep yours)<input id="pf-pin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" title="4 to 8 digits"></label></div>
  <div class="row"><button class="go">Save profile</button><button type="button" id="pfcancel">Cancel</button></div></form>
  <div id="pfhead"></div><div class="row" style="margin-top:14px"><button id="pfedit" class="go" hidden>Edit profile</button><button id="pfout" hidden>Log out</button></div><div id="pfbody"></div>
  <div id="pfhost" class="pan" hidden><h3>Host tools</h3><p class="soft" style="margin-bottom:10px">If someone forgets their PIN, set a new one here and tell them.</p><div class="row"><input id="pfnewpin" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="New PIN, 4 to 8 digits" placeholder="New PIN" style="flex:0 1 150px"><button id="pfsetpin">Set new PIN</button><button id="pfdel">Delete account</button></div></div>
@@ -204,7 +204,7 @@ dialog{border:0;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw
 dialog form{display:grid;gap:14px}.bx{background:var(--card);padding:12px;display:grid;gap:8px}.bx .row{gap:8px 14px}
 #toast{position:fixed;inset:auto auto 20px 50%;margin:0;transform:translateX(-50%);background:#0d0820;color:#fff;border:1px solid #fff;padding:12px 18px;z-index:9;max-width:90vw}
 </style>
-<datalist id="names"></datalist>
+<datalist id="names"></datalist><datalist id="favs"></datalist>
 <dialog id="dev" aria-label="Edit event"><form id="fev"><div class="split"><h2>Edit event</h2><button type="button" data-close>Close</button></div>
  <div class="row"><label class="grow" style="flex:2 1 220px">Event<input id="e-name" required maxlength="80"></label><label class="grow">Date<input id="e-date" type="date" required></label></div>
  <div id="bx" style="display:grid;gap:12px"></div>
@@ -233,6 +233,7 @@ body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumb
 <script src="cloud.js"></script>
 <script src="skyline.js"></script>
 <script src="arena.js"></script>
+<script src="legends.js"></script>
 <script src="emblem.js"></script>
 <script src="pixel.js"></script>
 <script>
@@ -244,7 +245,7 @@ const NUM={budget:['Budget each ($)',200,10,9999],perdiv:['From each division',2
 /* ---------- pure rules ---------- */
 const slug=s=>s.replace(/ł/g,'l').replace(/Ł/g,'L').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
 /* data/ufc.json holds rankings and odds from UFC.com, records from ESPN and cards from both */
-let FEED={rankings:{},records:{},events:[]},POOL=[],BY={};
+let FEED={rankings:{},records:{},events:[]},POOL=[],BY={};const LEG=Object.fromEntries((window.LEGENDS||[]).map(f=>[slug(f.name),f]));
 const buildPool=(f,td)=>{const m={};
  for(const[d,l]of Object.entries(f.rankings))for(const[rk,name]of l){const id=slug(name),x=m[id]??={id,name,div:d,rk,divs:[],tag:[]};x.divs.push(d);x.tag.push(rk==='C'?d+' champion':`${d} #${rk}`)}
  for(const e of f.events)for(const b of e.bouts)for(const name of[b.a,b.b]){const id=slug(name),x=m[id]??={id,name,div:b.div,rk:'–',divs:[b.div],tag:[b.div]};if(e.date>=td&&!x.next)x.next=e.date}
@@ -485,7 +486,7 @@ function profile(){
  const want=decodeURIComponent(location.hash.split('/')[1]||''),ids=[...S.managers.map(m=>m.id),...Object.keys(S.users).filter(k=>!M(k)).sort((a,b)=>S.users[a].name.toLowerCase()<S.users[b].name.toLowerCase()?-1:1)],id=ids.includes(want)?want:loggedIn()?S.me:ids[0];
  put('pfwho',ids.map(k=>`<a href="#profile/${esc(k)}" ${k===id?'aria-current="true"':''}>${av(k,28)}${esc(mname(k))}</a>`).join(''));$('pfedit').hidden=!id||id!==S.me||S.profErr||!$('fprof').hidden;$('pfout').hidden=!loggedIn()||id!==S.me;$('pfhost').hidden=!(S.owner&&S.users[id]);
  $('pfnote').textContent=!id?'Profiles appear here once people create accounts.':'';if(!id){put('pfhead','');put('pfbody','');$('pfhead').hidden=true;return}$('pfhead').hidden=false;
- const p=S.prof[id]||{},c=career(id),o=c.live,fav=typeof p.fav==='string'?p.fav:'',f=BY[slug(fav)],li=(t,v,sm)=>`<li><span class="nm">${t}${sm?`<small>${sm}</small>`:''}</span><b class="num">${v}</b></li>`,box=(t,l)=>`<div><h3>${t}</h3><ul class="lst" style="margin-top:8px">${l.join('')}</ul></div>`,tot=c.w+c.l+c.d;
+ const p=S.prof[id]||{},c=career(id),o=c.live,fav=typeof p.fav==='string'?p.fav:'',f=BY[slug(fav)]||LEG[slug(fav)],li=(t,v,sm)=>`<li><span class="nm">${t}${sm?`<small>${sm}</small>`:''}</span><b class="num">${v}</b></li>`,box=(t,l)=>`<div><h3>${t}</h3><ul class="lst" style="margin-top:8px">${l.join('')}</ul></div>`,tot=c.w+c.l+c.d;
  $('pfhead').style.background=mcol(id);put('pfhead',`${av(id,128)}<div><h3>${esc(mname(id))}</h3><p><b>${c.champ?`${c.champ}-time champion, `:''}${c.pts} career ${c.pts===1?'point':'points'}</b></p><p>${o?`This season: ${ord(o.pos)} of ${S.managers.length}, ${o.pts} points`:'Not in a league right now'}</p><p style="margin-top:8px">${esc(p.bio||(id===S.me?'No bio yet. Press Edit profile to add one.':'No bio yet.'))}</p></div>`);
  put('pfbody',box('Favourites',[li('Favourite fighter',esc(f?.name||fav||'Not chosen'),f?esc([f.tag,f.rec].filter(Boolean).join(', ')):''),li('Favourite fight',esc(p.fight||'Not chosen'))])
   +box('Career',[li('Seasons',c.n),li('Championships',c.champ),li('Best finish',c.fin1?`${ord(c.fin1.pos)} of ${c.fin1.of}`:'None yet',c.fin1?esc(c.fin1.name):'Counts finished seasons'),li('Total points',c.pts,c.card?`${c.card} from card money`:''),li('Fighters’ record',`${c.w}-${c.l}${c.d?'-'+c.d:''}`,tot?`${Math.round(c.w/tot*100)}% won`:''),li('Best night',c.night?`${c.night.n} pts`:'None yet',c.night?esc(c.night.name):''),li('Best fighter in a season',c.best?`${c.best.v} pts`:'None yet',c.best?esc(c.best.name):''),li('Biggest auction buy',c.big?`$${c.big.v}`:'None yet',c.big?esc(c.big.name):'')])
@@ -667,7 +668,7 @@ $('wipe').onclick=e=>twice(e.target,'Tap again: teams are emptied',()=>run(async
 
 const loadFeed=async()=>{try{const q=await fetch('data/ufc.json');if(!q.ok)throw 0;FEED=await q.json()}catch{$('psrc').textContent='The fighter list didn’t load. Reload the page to try again.';return}
  POOL=buildPool(FEED,today());BY=Object.fromEntries(POOL.map(f=>[f.id,f]));
- $('names').innerHTML=POOL.map(f=>`<option value="${esc(f.name)}">`).join('');
+ $('names').innerHTML=POOL.map(f=>`<option value="${esc(f.name)}">`).join('');$('favs').innerHTML=[...new Set([...POOL,...Object.entries(LEG).filter(([k])=>!BY[k]).map(x=>x[1])].map(f=>f.name))].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">`).join('');
  $('div').innerHTML='<option value="">All divisions</option>'+Object.keys(FEED.rankings).map(d=>`<option>${esc(d)}</option>`).join('');
  $('psrc').textContent=`Rankings from UFC.com (${day(FEED.ranked)}). Records from ESPN, Wikipedia and UFC.com, and some miss recent fights. Fighting styles are UFC.com’s own labels unless marked “our label”. Fight cards from UFC.com and ESPN, checked ${day(FEED.checked)}.`};
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
