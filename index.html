@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pop Fighting Championship</title>
+<meta name="description" content="Pop Fighting Championship: a fantasy UFC league for friends. Bid for fighters in a live auction, then score points from real results.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Press;src:url(fonts/press-ext.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Press;src:url(fonts/press.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:VT;src:url(fonts/vt-ext.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:VT;src:url(fonts/vt.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+/* one night-arena palette in both themes */
+:root{color-scheme:dark;--bg:#120c2b;--ink:#fff1e0;--soft:#bdb0e6;--line:#3d3270;--card:#1e1545;--hot:#f2875a;--blue:#4fd6e8;--onblue:#0d0820}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.3 VT,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.2;margin:0}.big{font-weight:700;line-height:1.05}
+h1,h2{font-family:Press,VT,monospace;font-weight:400;line-height:1.35}h2{font-size:22px}h3{font-size:28px}p{margin:0;max-width:68ch}.soft{color:var(--soft)}.num{font-variant-numeric:tabular-nums}
+.band{padding:28px max(16px,calc((100vw - 1240px)/2))}
+button,input,select,textarea{font:inherit;font-size:21px;min-height:44px;border-radius:0;color:inherit}
+input,select,textarea{border:3px solid var(--soft);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--blue)}
+button{border:3px solid var(--soft);background:#0d0820;padding:6px 14px;font-weight:600;cursor:pointer;box-shadow:inset -3px -3px 0 #0006}button:active:not(:disabled){transform:translate(2px,2px)}
+button.go{background:var(--blue);color:var(--onblue);border-color:transparent}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.red :focus-visible{outline-color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>.grow{flex:1 1 180px}
+.split{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+label{display:grid;gap:4px;font-weight:500}label.ck{display:flex;align-items:center;gap:8px;min-height:44px}
+.dot{display:inline-block;width:13px;height:13px;flex:none;border:2px solid #fff}
+ul{list-style:none;margin:0;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top>header{position:absolute;inset:0 0 auto;z-index:2;color:#fff;background:linear-gradient(#0d0820e6 0 72%,#0d082000)}#top{position:relative}
+#top>header .band{padding-block:18px 0}
+header h1{text-shadow:3px 3px 0 #a83d6e;font-size:clamp(20px,3.4vw,30px);overflow-wrap:anywhere}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border:3px solid transparent}
+nav a[aria-current]{background:#ffc93c;color:#0d0820;border-color:#0d0820}
+#note{background:var(--card);border-bottom:1px solid var(--line)}#note .band{padding-block:12px}
+</style>
+<div id="top"><header><div class="band">
+ <div class="row" style="justify-content:space-between"><h1 id="lname">Pop Fighting Championship</h1>
+ <button id="openset" hidden style="border-color:#fff">League settings</button></div>
+ <nav><a href="#home">Home</a><a href="#auction">Auction</a><a href="#teams">Teams</a><a href="#market">Market</a><a href="#events">Events</a><a href="#table">Table</a></nav>
+</div></header>
+<style>
+#scene{position:relative;height:250px;overflow:hidden;background:#0f0a2a}
+body[data-view=auction] #scene{height:clamp(610px,56vw,690px)}
+#cage{position:absolute;left:50%;bottom:0;transform:translateX(-50%);image-rendering:pixelated;max-width:none}
+#jumbo{position:absolute;left:50%;top:var(--hh,112px);transform:translateX(-50%);width:min(620px,calc(100% - 24px));background:#0d0820;border:6px solid #5a4ca0;box-shadow:0 0 0 4px #0d0820,inset 0 0 0 4px #1e1545;padding:16px 18px 14px;text-align:center}
+#jumbo h2{font-size:clamp(17px,3vw,25px);overflow-wrap:anywhere;margin:6px 0}#jumbo .big{font:clamp(34px,5.4vw,52px)/1.1 Press,monospace;color:#4fd6e8}#jumbo p{margin:auto}
+.card{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px;text-align:left;align-items:center}.card figure{margin:0;border:3px solid #fff1e0}#av{display:block;width:100%;image-rendering:pixelated}
+#jumbo .card p{margin:0}#jumbo dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;margin:6px 0 0;line-height:1.2}#jumbo dt{color:var(--soft)}#jumbo dd{margin:0;font-weight:700}#jumbo dd small{font-weight:400;color:var(--soft);font-size:18px}
+.deal{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 20px;margin-top:10px}#jumbo .deal p{margin:0}#jumbo .deal .big{font-size:clamp(30px,4.6vw,42px)}
+.lk{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;align-items:center;font-size:18px}#jumbo .lk{max-width:none}.lk a{color:#4fd6e8;padding:8px 0}
+@media(max-width:480px){.card{grid-template-columns:96px minmax(0,1fr);gap:10px;font-size:19px}#jumbo{padding:12px 10px 10px}#jumbo dl{gap:0 8px}}
+#track{height:14px;background:#1e1545;border:3px solid #5a4ca0;margin-top:10px}#clock{height:100%;width:0;background:repeating-linear-gradient(90deg,#f2875a 0 9px,#0d0820 9px 12px)}
+body:not([data-view=auction]) #jumbo{display:none}
+body[data-view=home] #lname{display:none}body[data-view=home] header .row{justify-content:flex-end!important}
+body[data-view=home] #scene{height:clamp(560px,86vh,860px)}
+#hero{position:absolute;inset:0 0 auto;padding:calc(var(--hh,112px) + clamp(4px,2vh,28px)) 16px 0;text-align:center;display:grid;justify-items:center;gap:14px}body:not([data-view=home]) #hero{display:none}
+#htitle{font-size:clamp(26px,4.4vw,52px);line-height:1.2;overflow-wrap:anywhere;max-width:26ch;text-wrap:balance;color:#fff1e0;text-shadow:4px 4px 0 #a83d6e,8px 8px 0 #0d0820}
+#hnext{background:#0d0820;padding:4px 12px;font-size:24px}#hbtn{justify-content:center}
+#hbtn a{color:#fff1e0;background:#0d0820;border:3px solid #fff1e0;padding:9px 18px;text-decoration:none;font-weight:700;box-shadow:4px 4px 0 #0d0820}#hbtn a.cta{background:#ffc93c;border-color:#fff1e0;color:#0d0820}
+@media(max-width:600px){#hero{gap:10px}#hbtn .cta{flex:1 1 100%}}
+</style>
+<div id="scene"><canvas id="cage" role="img" aria-label="Pixel-art octagon under the night skyline of the next card’s host city"></canvas>
+ <div id="jumbo"><div id="mid" aria-live="polite"></div><p id="secs" class="num"></p><div id="track"><div id="clock"></div></div><button id="gobtn" hidden style="margin-top:12px">Start auction</button></div>
+ <div id="hero"><h2 id="htitle"></h2><p id="hnext"></p><div class="row" id="hbtn"><a href="#auction" class="cta">Enter the auction</a></div></div></div>
+</div>
+<div id="note" role="status"><div class="band" id="notet">Loading the league…</div></div>
+
+<section id="setup" class="band" hidden>
+<style>#setup form{max-width:640px;display:grid;gap:16px;margin-top:16px}.three label{align-content:space-between}.three input{min-height:44px;height:48px}.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}</style>
+ <h2>Set up your league</h2><p class="soft">You’re the host. You can change all of this later.</p>
+ <form id="fsetup"><label>League name<input id="s-name" maxlength="40" required placeholder="Saturday Night Fights"></label>
+ <div class="three"><label>Budget each ($)<input id="s-budget" type="number" min="18" max="9999" value="200" required></label><label>Join code for your friends<input id="s-code" minlength="4" maxlength="30" required autocomplete="off"></label></div>
+ <div class="row"><button class="go">Create league</button></div></form>
+</section>
+
+<section id="join" class="band" hidden><form id="fjoin"><h2 id="jt">Pick your username</h2><p class="soft" id="jp" style="margin:8px 0 12px"></p><div class="row"><input id="j-name" maxlength="20" required autocomplete="nickname" aria-label="Username" placeholder="Username" style="flex:1 1 200px;max-width:360px"><input id="j-pin" required pattern="[0-9]{4,8}" minlength="4" maxlength="8" inputmode="numeric" autocomplete="off" title="4 to 8 digits" aria-label="PIN, 4 to 8 digits" placeholder="PIN" style="flex:0 1 130px"><input id="j-code" maxlength="30" autocomplete="off" aria-label="Join code, first time only" placeholder="Join code" style="flex:0 1 190px"><button class="go">Join</button></div><p class="soft" style="margin-top:8px;font-size:18px">New here? Make up a PIN of 4 to 8 digits and enter the join code from your host. Don’t reuse your bank or phone PIN.</p></form></section>
+<main id="app" hidden>
+<section data-v="home" class="band">
+<style>#uc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:22px;margin-top:18px;align-items:start}
+#uc article{background:var(--card);border-top:6px solid var(--hot);padding:16px;min-width:0}#uc article.big1{border-top-color:#ffc93c}#uc h3{font-size:26px;text-wrap:balance}#uc .when{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;color:var(--blue);font-weight:700}
+#uc .f{border-top:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:2px 10px;align-items:baseline}#uc .f b:last-of-type{text-align:right}#uc .f small{grid-column:1/-1;text-align:center;color:var(--soft);font-size:18px}#uc .f i{font-style:normal;color:var(--soft)}#uc .new{background:#ffc93c;color:#0d0820;padding:0 6px;font-weight:700}#uc .tt{color:#ffc93c}
+#uc .fs{margin-top:12px}#uc summary{cursor:pointer;border-top:1px solid var(--line);padding:11px 0;color:var(--blue);font-weight:700}#uc .none{border-top:1px solid var(--line);margin-top:12px;padding-top:11px}</style>
+<h2>Upcoming cards</h2><p class="soft" id="ucn" style="margin-top:8px"></p><div id="uc"></div></section>
+<section data-v="auction">
+<style>
+#arena{border-bottom:3px solid var(--line)}
+#arena .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start;padding-block:24px 30px}
+.pad{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:16px}
+.pad li{background:#0d0820;color:#fff1e0;border:3px solid #fff1e0;padding:8px 10px}
+.pad li.hi{border-color:#ffc93c}.pad .st{display:block;font-size:24px;font-weight:700}.pad li.top{background:#4fd6e8;color:#0d0820}.pad b{display:flex;gap:6px;align-items:center;overflow-wrap:anywhere}
+.pad .big{font-size:28px}
+#arena button.go{background:#ffc93c;color:#0d0820}
+
+@media(max-width:680px){#arena .band{grid-template-columns:minmax(0,1fr);gap:20px}}
+</style>
+<div id="arena"><div class="band">
+ <div id="bidbox"><h3 id="who">Bidding</h3><p id="hint" style="margin:6px 0 14px"></p></div><ul class="pad" id="pad" style="margin:0"></ul></div></div>
+<style>
+#look{margin-top:30px}#look summary{cursor:pointer;font-weight:700;font-size:24px;padding:8px 0}#secs{font-size:26px;font-weight:700;min-height:1.3em}#sold{max-height:420px;overflow-y:auto}
+#plist{max-height:560px;overflow-y:auto;border-top:1px solid var(--line);margin-top:14px}
+#plist li,.lst li{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 2px}
+#plist .rk{width:34px;font-size:22px;text-align:center;flex:none;color:#4fd6e8}
+#plist .nm,.lst .nm{flex:1}#plist .nm small,.lst small{display:block;color:var(--soft);font-size:18px}
+</style>
+<div class="band"><div class="cols"><div><h2>Coming up</h2><ul class="lst" id="next" style="margin-top:12px"></ul></div><div><h2>Sold</h2><ul class="lst" id="sold" style="margin-top:12px"></ul></div></div>
+ <details id="look"><summary>Look up any fighter</summary><div class="row" style="margin-top:12px"><input id="q" class="grow" style="flex:2 1 180px" type="search" placeholder="Search fighters" aria-label="Search fighters"><select id="div" class="grow" aria-label="Division"></select></div><ul id="plist"></ul></details><p class="soft" style="font-size:18px;margin-top:14px;max-width:none" id="psrc"></p></div>
+</section>
+
+<section data-v="teams" class="band">
+<style>
+#tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:18px}
+#tl article{background:var(--card);overflow:hidden}#tl header{padding:14px 16px;color:#fff}
+#tl .in{padding:6px 16px 14px}#tl li button{padding:4px 10px}.need{padding:8px 0;border-bottom:1px solid var(--line);color:var(--blue)}
+.join{background:var(--card);padding:18px;margin-top:16px}
+@media(max-width:360px){#tl{grid-template-columns:minmax(0,1fr)}}
+</style>
+ <h2>Teams</h2>
+ <p id="youare" class="soft" style="margin-top:8px" hidden></p>
+ <div id="tl"></div>
+</section>
+
+<section data-v="market" class="band">
+<style>
+#mk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;margin-top:18px}#mkstate{background:#0d0820;border:3px solid #ffc93c;padding:14px 16px}#mkstate p{max-width:none}
+#mk form{background:var(--card);padding:18px;margin-bottom:20px;display:grid;gap:12px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.pickl{max-height:240px;overflow-y:auto;border:3px solid var(--line);padding:4px 10px}.pickl label{min-height:38px}#tissue,#fissue{color:#ffc93c}
+@media(max-width:800px){#mk{grid-template-columns:minmax(0,1fr)}}
+</style>
+ <h2>Free agent market</h2>
+ <div id="mkstate" style="margin-top:16px"></div>
+ <div class="row" style="margin-top:12px"><button id="startseason" class="go" hidden>Finish the draft and start the season</button><button id="copymk" hidden>Copy update for the group chat</button></div>
+ <div id="mk"><div>
+  <form id="fsign" hidden><h3>Record a signing</h3><p class="soft">Bidding happens in your group chat. Enter the winning bid here.</p><div class="two"><label>Player<select id="k-m"></select></label><label>Fighter signed<input id="k-in" list="names" autocomplete="off"></label><label>Winning bid ($)<input id="k-p" type="number" min="1" value="1"></label><label>Division, if he isn’t in the pool<select id="k-d"></select></label><label>Fighter dropped<select id="k-out"></select></label><label>Reason for the drop<select id="k-why"><option value="want">Doesn’t want him (no refund)</option><option value="cut">Cut or retired (half price back)</option><option value="idle">No fight booked for six months (half price back)</option></select></label></div><p id="fissue"></p><div class="row"><button class="go">Record signing</button></div></form>
+  <form id="ftrade" hidden><h3>Record a trade</h3><div class="two"><div><label>Player<select id="t-a"></select></label><p style="margin:8px 0 4px">Gives</p><div class="pickl" id="t-al"></div><label style="margin-top:8px">And money ($)<input id="t-ac" type="number" min="0" value="0"></label></div><div><label>Player<select id="t-b"></select></label><p style="margin:8px 0 4px">Gives</p><div class="pickl" id="t-bl"></div><label style="margin-top:8px">And money ($)<input id="t-bc" type="number" min="0" value="0"></label></div></div><p id="tissue"></p><div class="row"><button class="go">Record trade</button></div></form>
+ </div><div><h3>Money left</h3><ul class="lst" id="mkcash" style="margin:8px 0 26px"></ul><div class="split"><h3>Signings and trades</h3><button id="undomove" hidden>Undo last</button></div><ul class="lst" id="mklog" style="margin-top:8px"></ul></div></div>
+</section>
+
+<section data-v="events" class="band">
+<style>
+#el{display:grid;gap:22px;margin-top:18px}#el article{border-top:6px solid var(--hot);background:var(--card);border-radius:0 0 8px 8px;padding:16px}
+.bout{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.bout>div:last-child{text-align:right}.bout small{display:block;color:var(--soft);font-size:18px}.bout .m{text-align:center;font-size:18px;max-width:120px}.w{font-weight:700}
+.ow{display:inline-flex;gap:5px;align-items:center;font-size:18px}
+#el a{color:var(--blue)}.ppv{background:#0d0820;border:3px solid #4fd6e8;padding:10px 12px;margin-bottom:10px}.pk{padding:2px 10px;min-height:38px;margin-top:4px;border-color:#4fd6e8}
+.cm{background:#0d0820;border:3px solid #ffc93c;padding:12px;margin-bottom:12px}.cm h4{font-size:26px;margin:0;color:#ffc93c}.cm .split{align-items:baseline}.cmf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}.cmf>div{display:flex;gap:4px}.cmf button{min-height:52px;padding:4px 10px}.cmf .bk{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;text-align:left;align-items:center}.cmf .on{background:#ffc93c;color:#0d0820;border-color:#fff1e0}.cmf .ls{flex:0 0 44px;padding:0}.cmf .ownd{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 8px;min-height:52px;padding:4px 13px;color:var(--soft);border:3px dashed var(--line)}.cm .row{margin-top:12px}.cm .lst{margin-top:6px}@media(max-width:600px){.cmf>div{flex-direction:column}.cmf .ls{flex:0 0 44px;min-height:44px}.cmf .bk{flex-direction:column;align-items:flex-start;justify-content:center}}
+</style>
+ <div class="row" style="justify-content:space-between"><h2>Events</h2><div class="row" id="evbtn" hidden><button id="preset">Load UFC fight cards</button><button id="newev" class="go">Add event</button></div></div>
+ <div id="el"></div>
+</section>
+
+<section data-v="table" class="band">
+<style>
+#rank{display:grid;gap:14px;margin:18px 0 36px}#rank .bar{height:38px;border-radius:0 5px 5px 0;min-width:4px}
+#rank li{display:grid;grid-template-columns:36px minmax(0,1fr) 70px;gap:10px;align-items:center}#rank .big{font-size:34px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px}
+</style>
+ <h2>League table</h2><ol id="rank" style="list-style:none;padding:0"></ol>
+ <div class="cols"><div><h3>Top fighters</h3><ul class="lst" id="topf" style="margin-top:8px"></ul></div><div><h3>How points work</h3><ul class="lst" id="rules" style="margin-top:8px"></ul></div><div><h3>Auction rules</h3><ul class="lst" id="house" style="margin-top:8px"></ul></div></div>
+</section>
+</main>
+<footer class="band" style="font-size:18px;color:var(--soft)"><div class="row" style="justify-content:space-between"><span>A free fan-made game. All money is pretend. Not connected with the UFC, ESPN or bet365.</span><button id="hostgo" hidden>Host sign in</button></div></footer>
+
+<style>
+dialog{border:0;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 20px));max-height:92vh;padding:20px;overflow-y:auto}dialog::backdrop{background:#0d0820b0}
+dialog form{display:grid;gap:14px}.bx{background:var(--card);padding:12px;display:grid;gap:8px}.bx .row{gap:8px 14px}
+#toast{position:fixed;inset:auto auto 20px 50%;margin:0;transform:translateX(-50%);background:#0d0820;color:#fff;border:1px solid #fff;padding:12px 18px;z-index:9;max-width:90vw}
+</style>
+<datalist id="names"></datalist>
+<dialog id="dev" aria-label="Edit event"><form id="fev"><div class="split"><h2>Edit event</h2><button type="button" data-close>Close</button></div>
+ <div class="row"><label class="grow" style="flex:2 1 220px">Event<input id="e-name" required maxlength="80"></label><label class="grow">Date<input id="e-date" type="date" required></label></div>
+ <div id="bx" style="display:grid;gap:12px"></div>
+ <p class="soft">bet365 has no public data feed, so copy its odds in here. They replace the UFC.com odds shown on the card. A fight with no odds can’t earn the underdog bonus, so add them before you save the result.</p><div class="row"><button type="button" id="addb">Add fight</button></div>
+ <label>Paste a card, one fight per line<textarea id="e-paste" rows="3" placeholder="Fighter A vs Fighter B"></textarea></label><div class="row"><button type="button" id="pasteb">Add pasted fights</button></div>
+ <div class="row"><button class="go">Save event</button><button type="button" id="delev">Delete event</button></div></form></dialog>
+<dialog id="dset" aria-label="League settings"><form id="fset"><div class="split"><h2>League settings</h2><button type="button" data-close>Close</button></div><label>League name<input id="g-name" maxlength="40" required></label><label>Join code<input id="g-code" minlength="4" maxlength="30" required autocomplete="off"></label><div class="three" id="g-num"></div><label class="ck"><input type="checkbox" id="g-one">We’re all on this screen, so let me bid for whoever’s turn it is</label><h3>Points</h3><div class="three" id="g-pts"></div><div class="row"><button class="go">Save settings</button><button type="button" id="undo">Undo last sale</button><button type="button" id="reopen">Reopen the draft</button><button type="button" id="wipe">Clear all sales, picks, stakes and moves</button></div></form></dialog>
+
+<style>
+#bar{position:fixed;inset:auto 0 0;z-index:5;background:#0d0820;border-top:4px solid #5a4ca0;padding:10px max(16px,calc((100vw - 1240px)/2)) calc(10px + env(safe-area-inset-bottom,0px))}
+#bar .row{justify-content:space-between;gap:8px 16px}#barw{font-weight:700}#bart{font:22px/1.35 Press,monospace;margin:0}#bars{font:26px/1 Press,monospace;min-width:2.4ch;text-align:right}
+#fbid{display:flex;gap:8px;align-items:stretch;flex:1 1 380px;max-width:620px}#fbid[hidden]{display:none}#fbid button,#fbid input{height:60px;font-size:26px}#fbid input{width:84px;flex:0 1 84px;text-align:center;font-weight:700;padding:4px;border-color:#0d0820;background:#fff8e6;color:#0d0820;-moz-appearance:textfield}#fbid input::-webkit-inner-spin-button{display:none}
+#fbid .sq{flex:0 0 52px;padding:0;background:#0d0820;color:#fff8e6;border-color:#0d0820}#fbid .bidgo{flex:2 1 120px;background:#0a7d3c;color:#fff;border-color:#0d0820}#fbid .no{flex:1 1 84px;background:#0d0820;color:#fff8e6;border-color:#0d0820}
+#bar.me{background:#ffc93c;color:#0d0820;border-color:#fff8e6;animation:hey .5s steps(2) 4}@keyframes hey{50%{background:#fff8e6}}
+#bar.me #fbid :focus-visible{outline-color:#0d0820}
+body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumbo{border-color:#ffc93c}
+@media(max-width:600px){#bart{font-size:17px}#bars{order:1}#fbid{order:2}#bar .row>div{flex-basis:160px!important}#fbid{flex-basis:100%;gap:6px}#fbid .sq{flex-basis:44px}#fbid input{flex-basis:64px;width:64px}body.barred{padding-bottom:175px}body.barred #toast{bottom:190px}}
+</style>
+<div id="bar" hidden><div class="row"><div style="flex:1 1 200px"><p id="bart"></p><p id="barw"></p></div><form id="fbid" hidden><button type="button" class="sq" id="less" aria-label="Lower bid by $1">−</button><input id="bidamt" type="number" min="1" inputmode="numeric" required aria-label="Your bid in dollars"><button type="button" class="sq" id="more" aria-label="Raise bid by $1">+</button><button class="bidgo" id="bidgo">Bid</button><button type="button" class="no" id="pass">Pass</button></form><span id="bars" class="num"></span></div></div>
+<div id="toast" role="status" popover="manual"></div>
+
+<script src="cloud.js"></script>
+<script src="skyline.js"></script>
+<script src="arena.js"></script>
+<script src="emblem.js"></script>
+<script>
+{
+const COL=['#1238c9','#8a1a9b','#0b6b62','#b04a00','#3d3d3d','#9c1450','#4a6100','#006a9e','#6b3f1d','#5a3fd1','#7a0f14','#2d5f2f'];
+const PTS={win:['Win',10],finish:['Finish (KO/TKO or submission)',5],r1:['First-round finish, on top',3],ranked:['Beating a ranked opponent',3],title:['Winning or defending a title',5],dog:['Underdog win',5],bonus:['Performance or Fight of the Night bonus',3],loss:['Loss',0],draw:['Draw or no contest',0],miss:['Missed weight',-5]};
+const NUM={budget:['Budget each ($)',200,10,9999],perdiv:['From each division',2,0,4],flex:['Flex spots, any division',2,0,20],ppv:['PPV picks per event',2,0,5],card:['Card money per event ($)',50,0,999],champs:['Champions, at most',4,0,8],top:['Ranked 1 to 10, at most',8,0,30],unranked:['Unranked, at least',3,0,20],fa:['Market money for the season ($)',50,0,9999],faChamp:['Lowest bid for a champion ($)',10,1,999],faMax:['Signings each per window',2,1,20],open:['Seconds per turn',15,5,120]};
+
+/* ---------- pure rules ---------- */
+const slug=s=>s.replace(/ł/g,'l').replace(/Ł/g,'L').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+/* data/ufc.json holds rankings and odds from UFC.com, records from ESPN and cards from both */
+let FEED={rankings:{},records:{},events:[]},POOL=[],BY={};
+const buildPool=(f,td)=>{const m={};
+ for(const[d,l]of Object.entries(f.rankings))for(const[rk,name]of l){const id=slug(name),x=m[id]??={id,name,div:d,rk,divs:[],tag:[]};x.divs.push(d);x.tag.push(rk==='C'?d+' champion':`${d} #${rk}`)}
+ for(const e of f.events)for(const b of e.bouts)for(const name of[b.a,b.b]){const id=slug(name),x=m[id]??={id,name,div:b.div,rk:'–',divs:[b.div],tag:[b.div]};if(e.date>=td&&!x.next)x.next=e.date}
+ for(const[d,l]of Object.entries(f.others||{}))for(const name of l){const id=slug(name);m[id]??={id,name,div:d,rk:'–',divs:[d],tag:[d]}}
+ for(const x of Object.values(m)){Object.assign(x,f.bio?.[x.id]);x.tag=x.tag.join(', ')}
+ const o=Object.keys(f.rankings);return Object.values(m).sort((a,b)=>o.indexOf(a.div)-o.indexOf(b.div)||(a.rk==='C'?0:+a.rk||99)-(b.rk==='C'?0:+b.rk||99)||(a.name<b.name?-1:1))};
+/* accepts -130, +110, 10/13 or 1.77; stores decimal odds and shows American */
+const odds=v=>{const t=String(v??'').trim().replace(/^[−–]/,'-');if(!t)return null;let m=t.match(/^(\d+)\s*\/\s*(\d+)$/),n;if(m)n=1+m[1]/m[2];else if(/^evens?$/i.test(t))n=2;else if(/^[+-]\d{3,}$/.test(t))n=1+(+t>0?t/100:100/-t);else n=/^\d+(\.\d+)?$/.test(t)&&+t<100?+t:NaN;return n>1&&n<1001?Math.round(n*1e6)/1e6:NaN};
+/* odds saved to 2 places are snapped to the multiple of 5 they were rounded from */
+const dec=n=>n>0?1+n/100:1-100/n,amer=v=>{const d=+v;if(!(d>1))return'';let n=d>=2?(d-1)*100:-100/(d-1);const f=Math.round(n/5)*5;n=Math.abs(d*100-Math.round(d*100))<1e-6&&Math.abs(dec(f)-d)<=.00501?f:Math.round(n);return(n>0?'+':'')+n};
+/* refresh a card from the feed; anything the host entered stays */
+const merge=(f,old,sales,mk,rentals=[])=>{const left=[...(old?.bouts||[])],out=[];for(const n of f.bouts){const a=slug(n.a),b=slug(n.b),i=left.findIndex(x=>{const p=slug(x.a),q=slug(x.b);return p===a&&q===b||p===b&&q===a});let x=i<0?{id:mk(n),a:n.a,b:n.b,title:!!n.title,res:null}:clean(left.splice(i,1)[0]);const fl=slug(x.a)!==a,sw=o=>o?fl?{a:o.b,b:o.a}:{...o}:null;x.feed=true;if(!x.res?.w)x.title=!!n.title;if(n.ufc&&!x.res?.w)x.ufc=sw(n.ufc);if(n.res&&!x.res?.w){const z=n.res;x.res=fl?{...z,w:{a:'b',b:'a'}[z.w]||z.w,bonusa:!!z.bonusb,bonusb:!!z.bonusa,missa:!!z.missb,missb:!!z.missa}:clean(z);for(const s of['a','b'])if('rk'+s in z){x['rk'+(fl?{a:'b',b:'a'}[s]:s)]=z['rk'+s];delete x.res['rk'+s]}}out.push(x)}
+ out.push(...left.filter(x=>!x.feed||x.res?.w));return stamp({date:f.date,name:f.name,venue:f.venue,bouts:out},old,sales,rentals,f.id)};
+const clean=o=>JSON.parse(JSON.stringify(o));
+const DIVS=['Heavyweight','Light heavyweight','Middleweight','Welterweight','Lightweight','Featherweight','Bantamweight','Flyweight'];
+const cfgOf=l=>{const c={name:l?.name||'Pop Fighting Championship',pts:{},season:l?.season||null};for(const k in NUM){const v=Number(l?.[k]??NaN);c[k]=v>0||v===0&&NUM[k][2]===0?v:NUM[k][1]}for(const k in PTS){const v=l?.pts?.[k];c.pts[k]=Number.isFinite(v)?v:PTS[k][1]}c.cash=c.budget;c.spots=DIVS.length*c.perdiv+c.flex;return c};
+/* tiers: C champion, T ranked 1-10, M ranked 11-15, U unranked. Division and tier are frozen when a fighter is bought */
+const slotOf=id=>{const f=BY[id],n=+f?.rk;return{d:f?.div||null,t:!f||f.rk==='–'?'U':f.rk==='C'?'C':n<=10?'T':'M'}};
+const sl=s=>s.t?s:{...slotOf(s.id),...(s.div?{d:s.div}:{})};
+const needs=(own,c)=>{const o=own.map(sl),n={div:{},tier:{C:0,T:0,M:0,U:0}};for(const d of DIVS){const k=c.perdiv-o.filter(s=>s.d===d).length;if(k>0)n.div[d]=k}for(const s of o)n.tier[s.t]++;n.divs=Object.values(n.div).reduce((a,b)=>a+b,0);n.unr=Math.max(0,c.unranked-n.tier.U);return n};
+/* what stops this team adding this fighter, or '' */
+const blocked=(own,x,c)=>{const left=c.spots-own.length-1;if(left<0)return'Your team is full.';const n=needs([...own,x],c);if(n.tier.C>c.champs&&x.t==='C')return`You already have ${c.champs} champions, the most allowed.`;if(n.tier.T>c.top&&x.t==='T')return`You already have ${c.top} fighters ranked 1 to 10, the most allowed.`;if(n.unr>left)return'Your remaining spots must go to unranked fighters.';if(n.divs>left)return`Your remaining spots are needed for: ${Object.entries(needs(own,c).div).map(([d,k])=>`${k} ${d.toLowerCase()}`).join(', ')}.`;return''};
+const purse=(m,sales,c)=>{const own=sales.filter(s=>s.m===m),left=c.cash-own.reduce((t,s)=>t+(+s.price||0),0),slots=Math.max(0,c.spots-own.length);return{left,slots,max:slots?Math.max(0,left-(slots-1)):0,own}};
+/* most this team can bid on this lot */
+const limit=(m,lot,sales,c)=>{const p=purse(m,sales,c);return blocked(p.own,lot.t?lot:slotOf(lot.lot),c)?0:p.max};
+/* bidding goes round the table. On your turn you raise or pass; passing, or running out of time, puts you out of that lot */
+const lotNext=(cur,lim)=>{const n=cur.order.length,i=cur.order.indexOf(cur.turn);for(let k=1;k<=n;k++){const m=cur.order[(i+k+n)%n];if(m!==cur.high?.m&&!cur.out.includes(m)&&lim(m)>(cur.high?.amt||0))return m}return null};
+const lotOpen=(base,order,lim)=>{const c={...base,v:2,k:0,order,out:[],high:null,turn:order[order.length-1]};c.turn=lotNext(c,lim);return c};
+const lotStep=(cur,amt,lim)=>{const c={...cur,k:cur.k+1,out:[...cur.out]};if(amt===null)c.out.push(cur.turn);else c.high={m:cur.turn,amt};c.turn=lotNext(c,lim);return c};
+/* running order: champions, 1 to 10, 11 to 15, then unranked men with a fight booked, then everyone else. Each group is shuffled */
+const mixed=q=>{q=[...q];for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}return q};
+const lineup=pool=>{const g=t=>mixed(pool.filter(f=>slotOf(f.id).t===t));return[...g('C'),...g('T'),...g('M'),...g('U').filter(f=>f.next),...g('U').filter(f=>!f.next)].map(f=>f.id)};
+/* next fighter in the running order that at least one team is able to buy */
+const comingUp=(run,sales,c,ms)=>(run?.queue||[]).filter(id=>BY[id]&&!(run.passed||[]).includes(id)&&!sales.some(s=>s.id===id)&&ms.some(m=>limit(m.id,{lot:id},sales,c)>0));
+const numbered=e=>/^UFC \d+/i.test(e.name||'');
+/* PPV picks: free, one night only, in turns; first pick moves on one player with each numbered event */
+const ppvOrder=(e,evs,ms)=>{const i=evs.filter(numbered).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).findIndex(x=>x.id===e.id),n=ms.length;return i<0?[]:ms.map((_,k)=>ms[(i+k)%n])};
+const ppvTurn=(e,evs,ms,picks,c)=>{const o=ppvOrder(e,evs,ms),h=m=>picks.filter(p=>p.e===e.id&&p.m===m.id).length;for(let r=0;r<c.ppv;r++)for(const m of o)if(h(m)<=r)return{m,round:r+1};return null};
+
+const isRanked=n=>{const f=BY[slug(n||'')];return !!f&&f.rk!=='–'};
+/* a tick by the host, or the ranking frozen with the result, beats today's ranking */
+const rankedIn=(b,s)=>b['rk'+s]??isRanked(b[s]);
+/* bet365 prices win over UFC.com's; no prices means no underdog */
+const price=b=>b.b365?.a&&b.b365?.b?[b.b365,'bet365']:b.ufc?[b.ufc,'UFC.com']:null;
+const score=(b,side,c)=>{const r=b.res;if(!r?.w)return null;const x=[],opp=side==='a'?'b':'a',o=price(b)?.[0];if(r.w===side){x.push('win');if(r.m==='ko'||r.m==='sub'){x.push('finish');if(+r.r===1)x.push('r1')}if(rankedIn(b,opp))x.push('ranked');if(b.title)x.push('title');if(o&&+o[side]>+o[opp])x.push('dog')}else x.push(r.w==='draw'||r.w==='nc'?'draw':'loss');if(r['bonus'+side])x.push('bonus');if(r['miss'+side])x.push('miss');return x.reduce((t,k)=>t+c.pts[k],0)};
+/* card money: a fresh pool for every card, kept apart from draft and market money. Each stake keeps the odds it was saved at.
+   One fight per card. Stakes close when the day of the card begins. A winner pays more the longer his odds: the full pool earns 18 x (1 - 1/odds) points, so 15, the most, from +500. Smaller stakes earn their share, and a win is always worth at least 1. Lost stakes cost nothing.
+   Only fighters nobody owned when stakes closed count, so a stake on anyone who was bought or picked before then is void */
+const cardShut=e=>+dt(e.date),stakeSum=on=>Object.values(on||{}).reduce((t,x)=>t+(+x.amt||0),0);
+const cardPts=(amt,o,c)=>amt>0&&o>1?Math.max(1,Math.round(Math.min(15,18*(1-1/o)+1e-9)*Math.min(1,amt/c.card))):0;
+const ownedAtClose=(e,b,s,rentals)=>!!b.res?.['o'+s]&&!rentals.some(r=>r.e===e.id&&r.id===slug(b[s])&&r.at>=cardShut(e));
+const cardWon=(e,k,c,rentals=[])=>{const on=k?.on||{};if(!k||k.at>=cardShut(e)||stakeSum(on)>c.card||Object.keys(on).length>1)return null;let pts=0,done=0;for(const b of e.bouts||[])for(const s of['a','b']){const x=on[slug(b[s]||'')];if(!x||!b.res?.w)continue;done++;if(ownedAtClose(e,b,s,rentals))continue;if(b.res.w===s)pts+=cardPts(x.amt,x.o,c)}return{done,pts}};
+const tally=(evs,sales,c,stakes=[],rentals=[])=>{const M={},F={},P={},K={};for(const k of stakes){const e=evs.find(x=>x.id===k.e),w=e&&cardWon(e,k,c,rentals);if(w?.pts){K[k.m]=(K[k.m]||0)+w.pts;M[k.m]=(M[k.m]||0)+w.pts}}for(const e of evs)for(const b of e.bouts||[])for(const s of['a','b']){const v=score(b,s,c);if(v===null)continue;const id=slug(b[s]||''),o=b.res['o'+s];if(!o)continue;F[id]??={id,name:b[s],pts:0};F[id].pts+=v;M[o]=(M[o]||0)+v;P[o+'|'+id]=(P[o+'|'+id]||0)+v}return{M,F,P,K}};
+/* lock in who owned each fighter when the result was first saved */
+const stamp=(ev,old,sales,rentals=[],eid=ev.id)=>{for(const b of ev.bouts){if(!b.res?.w){b.res=null;continue}const p=old?.bouts?.find(x=>x.id===b.id);for(const s of['a','b']){b['rk'+s]=rankedIn(b,s);const id=slug(b[s]),same=p?.res?.w&&slug(p[s])===id;b.res['o'+s]=same?p.res['o'+s]??null:(rentals.find(x=>x.e===eid&&x.id===id)||sales.find(x=>x.id===id&&(x.from||dayOf(x.at))<=ev.date))?.m??null}}return ev};
+/* ---- season: free agents, drops and trades ---- */
+const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,dayOf=ms=>dstr(new Date(ms)),dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const monAfter=s=>{const d=dt(s);d.setDate(d.getDate()+((8-d.getDay())%7||7));return d},fightWeek=s=>{const d=dt(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return dstr(d)},plusMonths=(s,n)=>{const d=dt(s),k=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(k,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return dstr(d)};
+/* a window opens the Monday after a numbered event, for 48 hours */
+const windowsOf=evs=>evs.filter(numbered).map(e=>{const o=monAfter(e.date),c=new Date(o);c.setDate(c.getDate()+2);return{id:e.id,name:e.name,open:+o,close:+c}}).sort((a,b)=>a.open-b.open);
+const wallet=(m,moves,c)=>c.fa+(c.season?.left?.[m]||0)+moves.reduce((t,x)=>t+(x.cash?.[m]||0),0);
+const hasFight=(e,id)=>(e.bouts||[]).find(b=>slug(b.a)===id||slug(b.b)===id);
+const unscored=(id,evs,td)=>evs.find(e=>e.date<=td&&hasFight(e,id)&&!hasFight(e,id).res?.w);
+/* new signings stay for three months or one fight */
+const lockedTo=(x,evs,td)=>{if(!x.signed)return'';const u=plusMonths(x.signed,3);return td<u&&!evs.some(e=>e.date>=x.signed&&hasFight(e,x.id)?.res?.w)?u:''};
+const rosterIssue=(own,c)=>{if(own.length>c.spots)return`would have ${own.length} fighters, and the most is ${c.spots}`;const n=needs(own,c),gap=c.spots-own.length;if(n.tier.C>c.champs)return`would have ${n.tier.C} champions, and the most is ${c.champs}`;if(n.tier.T>c.top)return`would have ${n.tier.T} fighters ranked 1 to 10, and the most is ${c.top}`;if(n.divs>gap)return`would be short of ${Object.entries(n.div).map(([d,k])=>`${k} ${d.toLowerCase()}`).join(', ')}`;if(n.unr>gap)return`would need ${n.unr} more unranked`;return''};
+const refundOf=(x,why)=>why==='want'?0:Math.floor((+x.price||0)/2);
+const signIssue=(q,st,c,td,now)=>{const{m,id,price,slot,out,why}=q,w=windowsOf(st.events).filter(x=>x.open<=now).pop();if(!w)return'The market hasn’t opened yet.';if(st.sales.some(x=>x.id===id))return'Someone already owns that fighter.';
+ if(st.moves.some(x=>x.w===w.id&&x.out===id))return'He was dropped in this window, so he can’t be signed until the next one.';if(st.moves.filter(x=>x.w===w.id&&x.type==='sign'&&x.m===m).length>=c.faMax)return`That’s already ${c.faMax} signings in this window.`;
+ const low=slot.t==='C'?c.faChamp:1;if(!Number.isInteger(price)||price<low)return`The lowest bid is $${low}${slot.t==='C'?' for a champion':''}.`;const own=st.sales.filter(x=>x.m===m),o=out&&own.find(x=>x.id===out);if(!o&&own.length>=c.spots)return'Choose a fighter to drop.';
+ for(const k of[id,o?.id]){const e=k&&unscored(k,st.events,td);if(e)return`Enter the result of his fight at ${e.name} first.`}
+ if(o){const l=lockedTo(o,st.events,td);if(l&&why!=='cut')return`${o.name} was signed recently and must stay until ${day(l)} or his next fight.`;if(why==='idle'&&st.events.some(e=>e.date>td&&hasFight(e,o.id)))return`${o.name} has a fight booked, so there’s no refund for being inactive.`}
+ const cash=wallet(m,st.moves,c)+(o?refundOf(o,why):0);if(price>cash)return`That team has $${cash} to spend.`;const bad=rosterIssue([...own.filter(x=>x!==o),{id,...slot}],c);return bad?`That team ${bad}.`:''};
+window.__rules={windowsOf,wallet,lockedTo,rosterIssue,signIssue,refundOf,fightWeek,plusMonths,blocked,needs,limit,slotOf,ppvOrder,ppvTurn,DIVS,lineup,lotOpen,lotStep,odds,amer,merge,get POOL(){return POOL},slug,cfgOf,purse,score,tally,stamp,cardWon,cardPts};
+
+/* what everyone sees: the saved events, with new fights, odds and results from the data file added. The host's page then saves that */
+const fid=n=>'f'+slug(n.a)+'-'+slug(n.b),canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+function viewEvents(){const raw=S.raw||[],f=new Map(FEED.events.map(e=>[e.id,e]));S.events=[...raw.map(e=>f.has(e.id)?{...merge(f.get(e.id),e,S.sales,fid,S.rentals),id:e.id}:e),...FEED.events.filter(e=>!raw.some(x=>x.id===e.id)).map(e=>({...merge(e,null,S.sales,fid,S.rentals),id:e.id}))]}
+let synced1=false;async function saveEvents(){if(synced1||!S.owner||!S.league||!S.synced)return;synced1=true;try{for(const e of S.events){const o=S.raw.find(x=>x.id===e.id);if(o&&canon(clean(o))===canon(clean(e)))continue;const{id,...d}=e;await db.doc('events/'+id).set(clean(d))}}catch{toast('The latest results are showing but didn’t save. Refresh to try again.')}}
+/* ---------- state ---------- */
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S={run:null,league:undefined,cur:{},managers:[],bids:[],sales:[],rentals:[],stakes:[],moves:[],events:[],raw:[],owner:false,uid:null,me:null};
+let db=null,cfg=cfgOf(null),end=0,span=1,sig='',busy=false,draft=null,busyTick=false,retryAt=0,idle=0,shut=0;const GAP=window.__gap??4500,TAB=Math.random().toString(36).slice(2);
+const seen={};
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+let tt;const toast=m=>{$('toast').textContent=m;try{$('toast').hidePopover();$('toast').showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{$('toast').hidePopover()}catch{}},4500)};
+const put=(id,h)=>{const e=$(id);if(e._h===h)return;const f=document.activeElement?.id;e._h=h;e.innerHTML=h;if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})};
+const run=async fn=>{if(!db)return toast('The league isn’t connected yet.');if(busy)return;busy=true;try{return await fn()}catch(e){toast(e?.code==='permission-denied'?'That isn’t allowed right now. Refresh the page and try again.':e?.code==='resource-exhausted'?'The site has hit today’s free limit. It resets around 8am UK time.':'That didn’t save. Check your connection and try again.')}finally{busy=false}};
+const twice=(b,label,fn)=>{if(b._arm){clearTimeout(b._arm);b._arm=0;b.textContent=b._t;fn()}else{b._t=b.textContent;b.textContent=label;b._arm=setTimeout(()=>{b._arm=0;b.textContent=b._t},4000)}};
+const M=id=>S.managers.find(m=>m.id===id),mname=id=>M(id)?.name||'Former manager',mcol=id=>{const i=S.managers.findIndex(m=>m.id===id);return i<0?'#777':COL[i%COL.length]},dot=id=>`<i class="dot" style="background:${mcol(id)}"></i>`;
+const gone=c=>S.sales.some(s=>s.id===c.lot);
+const live=()=>S.cur?.v===2&&!!S.cur.lot&&!gone(S.cur);
+const going=()=>S.run?.v===2?S.run:null;
+const lim=m=>limit(m,S.cur,S.sales,cfg);
+const canAct=()=>live()&&going()?.on&&!!S.cur.turn&&(S.cur.turn===S.me||S.owner&&!!S.league?.oneScreen);
+const queueNow=()=>cfg.season?[]:comingUp(going(),S.sales,cfg,S.managers);
+const lastSale=()=>[...S.sales].sort((a,b)=>b.at-a.at)[0];
+const nowMs=()=>window.__now??Date.now();
+const today=()=>{const d=new Date(nowMs());return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const day=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'Date to confirm'};
+
+const short=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+/* ---------- drawing ---------- */
+function views(){let v=location.hash.slice(1);if(!['home','auction','teams','market','events','table'].includes(v))v='home';document.body.dataset.view=v;document.querySelectorAll('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function clockSig(){const n=live()?[S.cur.n,S.cur.k,going()?.on?1:0].join('|'):'';if(n===sig)return;sig=n;span=cfg.open*1e3;end=n?Date.now()+span:0;if(n){const low=(S.cur.high?.amt||0)+1;$('bidamt').value=low;if(S.cur.k&&S.cur.high)window.Arena?.bid()}}
+function draw(){
+ cfg=cfgOf(S.league);viewEvents();const ready=S.league!==undefined;$('lname').textContent=cfg.name;$('htitle').textContent=cfg.name;{const l=(S.events.length?S.events:FEED.events).filter(e=>e.date>=today()).sort((a,b)=>a.date<b.date?-1:1)[0],city=(l?.venue||'').split(',').pop().trim();window.Arena?.city(city);$('hnext').hidden=!l;if(l){const n=Math.round((dt(l.date)-dt(today()))/864e5);$('hnext').textContent=`Next card: ${[l.name,city,day(l.date)].filter(Boolean).join(', ')}${n?`, ${n} ${n===1?'day':'days'} to go`:', tonight'}`}}$('hbtn').hidden=!S.league;
+ $('setup').hidden=!(ready&&!S.league&&S.owner);$('jumbo').hidden=!S.league;$('app').hidden=!ready||!S.league;$('openset').hidden=!(S.owner&&S.league);
+ if(ready&&!S.league&&!S.owner)note('The host hasn’t set up this league yet. Check back soon.');
+ if(!S.league)return;
+ joinBox();clockSig();arena();pool();teams();events();table();market();
+}
+function arena(){
+ const on=live(),c=S.cur,run=going(),f=BY[c?.lot],up=queueNow(),full=S.managers.length>1&&S.managers.every(m=>!purse(m.id,S.sales,cfg).slots);
+ let mid;if(on){const d=info(c.lot);mid=`<div class="card"><figure><canvas id="av" width="72" height="54" role="img" aria-label="${esc(window.Emblem?.describe(d)||'')}"></canvas></figure><div><p>${esc(f?f.tag:'Not ranked')}</p><h2>${esc(c.name)}</h2><dl><dt>Record</dt><dd>${esc(d.rec||'Not listed')}</dd><dt>${d.nat||!d.born?'Nationality':'Born in'}</dt><dd>${esc(d.nat||d.born||'Not listed')}</dd><dt>Style</dt><dd>${esc(d.style||'Not listed')}</dd></dl></div></div><div class="deal"><div class="big num">${c.high?'$'+c.high.amt:'$0'}</div><p>${c.high?esc(mname(c.high.m)):'No bids yet'}</p></div>${f?.url?`<p class="lk"><a href="${esc(f.url)}" target="_blank" rel="noopener">Photo and profile on UFC.com</a></p>`:''}`}
+ else if(cfg.season||full)mid='<h2>Draft complete</h2><p>New fighters now come through the Market.</p>';
+ else if(S.managers.length<2)mid='<h2>Waiting for players</h2><p>Share the link. You need at least two usernames to start.</p>';
+ else if(run?.on&&up.length)mid=`${run.last?`<p>${esc(run.last)}</p>`:''}<h2>Next: ${esc(BY[up[0]].name)}</h2>`;
+ else mid=`<h2>${run?.done?'Auction finished':run?'Auction paused':'Ready to start'}</h2><p>${run?.done?'Some teams still have open spots.':S.owner?'Everyone in? Press Start.':'Waiting for the host.'}</p>`;
+ put('mid',mid);if(on)window.onArenaFrame();
+ const act=canAct(),me=M(S.me),t=c?.turn,why=on&&me&&!lim(S.me)?blocked(purse(S.me,S.sales,cfg).own,c,cfg)||'You have no money left for this one.':'';
+ $('who').textContent=!on?'Bidding':!run?.on?'Paused':!t?(c.high?`Sold to ${mname(c.high.m)}`:'No bids'):t===S.me?'Your turn':`${mname(t)}’s turn`;
+ $('hint').textContent=act?`${t===S.me?'You':'They'} can bid $${(c.high?.amt||0)+1} to $${lim(t)}. Passing or running out of time puts ${t===S.me?'you':'them'} out of this fighter.`:!on?'Players take turns to bid or pass on each fighter.':c.high?.m===S.me?'You have the high bid.':c.out.includes(S.me)?'You passed on this fighter.':why||(t?'Wait for your turn.':'');
+ $('fbid').hidden=!act;if(act){$('bidamt').min=(c.high?.amt||0)+1;$('bidamt').max=lim(t);bidLabel()}
+ /* the bar stays on screen on every tab while a fighter is up */
+ const bar=on&&!!run,mine=act&&t===S.me;$('bar').hidden=!bar;$('bar').className=act?'me':'';document.body.classList.toggle('barred',bar);document.body.classList.toggle('mine',act);
+ $('bart').textContent=!run?.on?'Auction paused':act?(mine?'Your turn to bid!':`${mname(t)} to bid!`):t?`Waiting for ${mname(t)}`:c?.high?`Sold to ${mname(c.high.m)}!`:'No bids';
+ $('barw').textContent=on?`${c.name}: ${c.high?`$${c.high.amt} bid by ${c.high.m===S.me?'you':mname(c.high.m)}`:'no bids yet'}`:'';
+ document.title=(mine?'YOUR TURN! ':'')+cfg.name;if(mine&&!wasMine){beep();try{navigator.vibrate?.([120,80,120])}catch{}}wasMine=mine;
+ put('pad',S.managers.map(m=>{const q=purse(m.id,S.sales,cfg),hi=on&&c.high?.m===m.id,st=!on?'':hi?`High bid $${c.high.amt}`:c.turn===m.id?'Their turn':c.out.includes(m.id)?'Passed':lim(m.id)>(c.high?.amt||0)?'In':'Can’t bid';return`<li class="${on&&c.turn===m.id?'top':hi?'hi':''}"><b>${dot(m.id)}${esc(m.name)}</b><span class="st">${st||'&nbsp;'}</span><span class="num">$${q.left} left, ${cfg.spots-q.slots}/${cfg.spots}</span></li>`}).join(''));
+ const b=$('gobtn');b.hidden=!S.owner||!!cfg.season||full||S.managers.length<2;b.textContent=run?.on?'Pause auction':run&&!run.done?'Resume auction':'Start auction';b.className=run?.on?'':'go';
+}
+const opts=(id,v,first)=>{const e=$(id);put(id,(first?`<option value="">${first}</option>`:'')+S.managers.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''));if(document.activeElement!==e||id!=='fa-m')if(v!==undefined)e.value=M(v)?v:first?'':e.value};
+function pool(){
+ const q=slug($('q').value),d=$('div').value,sold=new Map(S.sales.map(x=>[x.id,x.m]));
+ put('plist',$('look').open?POOL.filter(f=>(!d||f.divs.includes(d))&&(!q||f.id.includes(q))).map(f=>`<li><span class="big rk">${f.rk}</span><span class="nm">${esc(f.name)}<small>${esc([f.tag,f.rec,f.next&&'fights '+short(f.next)].filter(Boolean).join(' · '))}</small></span>${sold.has(f.id)?`<span class="ow">${dot(sold.get(f.id))}${esc(mname(sold.get(f.id)))}</span>`:''}</li>`).join('')||'<li>No fighters match.</li>':'');
+ const up=queueNow().filter(id=>id!==(live()?S.cur.lot:'')),n=up.length;
+ put('next',up.slice(0,6).map(id=>`<li><span class="nm">${esc(BY[id].name)}<small>${esc(BY[id].tag)}</small></span></li>`).join('')||'<li class="soft">The running order appears when the auction starts.</li>');
+ put('sold',[...S.sales].sort((x,y)=>y.at-x.at).map(x=>`<li>${dot(x.m)}<span class="nm">${esc(x.name)}<small>${esc(mname(x.m))}</small></span><b class="num">$${+x.price||0}</b></li>`).join('')||'<li class="soft">No sales yet.</li>');
+}
+const needText=own=>{const n=needs(own,cfg),w=Object.entries(n.div).map(([d,k])=>`${k} ${d.toLowerCase()}`);if(n.unr)w.push(`${n.unr} unranked`);return`Champions ${n.tier.C}/${cfg.champs}, ranked 1 to 10 ${n.tier.T}/${cfg.top}. `+(w.length?'Still needs: '+w.join(', ')+'.':'All roster rules met.')};
+function teams(){
+ const{M:mp,P,K}=tally(S.events,S.sales,cfg,S.stakes,S.rentals),td=today();
+ const next=id=>[...S.events].sort((a,b)=>a.date<b.date?-1:1).find(e=>e.date>=td&&(e.bouts||[]).some(b=>!b.res?.w&&(slug(b.a)===id||slug(b.b)===id)));
+ put('tl',S.managers.map(m=>{const p=purse(m.id,S.sales,cfg);return`<article><header style="background:${mcol(m.id)}"><div class="split"><h3>${esc(m.name)}</h3><span class="big num" style="font-size:26px">${mp[m.id]||0} pts</span></div><span class="num">${cfg.season?`$${wallet(m.id,S.moves,cfg)} for the market`:`$${p.left} left`}, ${p.slots} open ${p.slots===1?'spot':'spots'}</span></header><div class="in"><p class="need">${needText(p.own)}</p><ul class="lst">${[...p.own].sort((a,b)=>b.price-a.price).map(s=>{const n=next(s.id);return`<li><span class="nm">${esc(s.name)}<small>${n?'Fights '+esc(day(n.date)):esc(s.div||'')}</small></span><span class="num" style="text-align:right"><b>${P[m.id+'|'+s.id]||0} pts</b><small>$${+s.price||0}</small></span></li>`}).join('')||'<li class="soft">No fighters yet.</li>'}${S.rentals.filter(x=>x.m===m.id).map(x=>`<li><span class="nm">${esc(x.name)}<small>PPV pick, ${esc(S.events.find(e=>e.id===x.e)?.name||'past event')}</small></span></li>`).join('')}${K[m.id]?`<li><span class="nm">Card money<small>All cards so far</small></span><b class="num">${K[m.id]} pts</b></li>`:''}</ul>${S.owner&&!cfg.season&&!p.own.length?`<button data-rm="${esc(m.id)}" style="margin-top:12px">Remove</button>`:''}</div></article>`}).join('')||'<p class="soft">Nobody has joined yet.</p>');
+}
+const links=id=>{const f=FEED.events.find(x=>x.id===id);return f?`<br><small>Card: ${[['UFC.com',f.ufc],['ESPN',f.espn]].filter(x=>x[1]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join(', ')}</small>`:''};
+const METH={ko:'KO/TKO',sub:'Submission',dec:'Decision',dq:'Disqualification'};
+/* home list: the league's own copy of a card if it has one, otherwise the announced card */
+function upcoming(){
+ const td=today(),mine=new Set(S.events.map(e=>e.id)),pr=b=>[slug(b.a),slug(b.b)].sort().join('|');
+ const l=[...S.events,...FEED.events.filter(e=>!mine.has(e.id))].filter(e=>e.date>=td).sort((a,b)=>a.date<b.date?-1:1);
+ const seen=new Set([...document.querySelectorAll('#uc details[open]')].map(d=>d.dataset.c));
+ put('uc',l.map(e=>{
+  const fd=FEED.events.find(x=>x.id===e.id),info=Object.fromEntries((fd?.bouts||[]).map(b=>[pr(b),b])),n=Math.round((dt(e.date)-dt(td))/864e5);
+  const fs=(e.bouts||[]).filter(b=>!b.res?.w).map(b=>{const x=info[pr(b)]||{},p=price(b),ago=x.added?(dt(td)-dt(x.added))/864e5:99,dv=x.div||BY[slug(b.a)]?.div||'';
+   return`<div class="f"><b>${esc(b.a)}</b><i>vs</i><b>${esc(b.b)}</b><small>${[ago<7?'<span class="new">New</span>':'',b.title?'<b class="tt">Title fight</b>':'',esc(dv),p?`<span class="num">${amer(p[0].a)} / ${amer(p[0].b)}</span>`:''].filter(Boolean).join(' &nbsp;')}</small></div>`});
+  return`<article class="${numbered(e)?'big1':''}"><div class="when"><span>${esc(day(e.date))}</span><span>${n?`${n} ${n===1?'day':'days'} to go`:'Tonight'}</span></div><h3>${esc(e.name)}</h3><p class="soft">${esc(e.venue||'Venue to be confirmed')}</p>${fs.length?`<div class="fs">${fs.slice(0,3).join('')}</div>${fs.length>3?`<details data-c="${esc(e.id)}"><summary>${fs.length-3} more ${fs.length===4?'fight':'fights'}</summary>${fs.slice(3).join('')}</details>`:''}`:'<p class="soft none">No fights announced yet.</p>'}</article>`}).join('')||'<p class="soft">No cards announced yet.</p>');
+ document.querySelectorAll('#uc details').forEach(d=>{if(seen.has(d.dataset.c))d.open=true});
+ $('ucn').textContent=FEED.checked?`Men’s fights only. Last checked ${day(FEED.checked)}.`:'';
+}
+/* ---------- card money ---------- */
+let cd=null;const cardNow=()=>S.events.filter(e=>nowMs()<cardShut(e)&&(e.bouts||[]).length).sort((a,b)=>a.date<b.date?-1:1)[0];
+const stakeOf=(eid,m)=>S.stakes.find(x=>x.e===eid&&x.m===m);
+/* what you've picked so far on this card: saved stakes on fighters still on it, then your unsaved taps */
+const ownerNow=(eid,id)=>(S.rentals.find(x=>x.e===eid&&x.id===id)||S.sales.find(x=>x.id===id))?.m;
+const cdraft=e=>{const ids=new Set(e.bouts.flatMap(b=>[slug(b.a),slug(b.b)]).filter(id=>!ownerNow(e.id,id)));if(cd?.e!==e.id||cd.m!==S.me){const o=stakeOf(e.id,S.me)?.on||{};cd={e:e.id,m:S.me,on:Object.fromEntries(Object.entries(o).filter(([k])=>ids.has(k)).map(([k,x])=>[k,{...x}])),dirty:false}}for(const k in cd.on)if(!ids.has(k)){delete cd.on[k];cd.dirty=true}return cd};
+function cardBox(e,next){
+ if(!cfg.card||!S.managers.length||!(e.bouts||[]).length)return'';const shut=nowMs()>=cardShut(e);
+ if(shut){const l=S.managers.map(m=>({m,k:stakeOf(e.id,m.id)})).filter(x=>x.k&&cardWon(e,x.k,cfg,S.rentals));if(!l.length)return'';
+  return`<div class="cm"><h4>Card money</h4><ul class="lst">${l.map(({m,k})=>{const w=cardWon(e,k,cfg,S.rentals);return`<li>${dot(m.id)}<span class="nm">${esc(m.name)}<small>${Object.entries(k.on).map(([id,x])=>{const b=hasFight(e,id),r=b?.res?.w,s=b&&slug(b.a)===id?'a':'b';return`$${x.amt} on ${esc(x.n)} ${amer(x.o)}${!r?'':ownedAtClose(e,b,s,S.rentals)?', void (owned)':r===s?', won':r==='draw'||r==='nc'?', no result':', lost'}`}).join('<br>')||'Nothing staked'}</small></span><b class="num">${w.done?`+${w.pts} pts`:''}</b></li>`}).join('')}</ul></div>`}
+ if(e.id!==next?.id)return'';
+ if(!cfg.season)return`<div class="cm"><h4>Card money</h4><p>Once the season starts, everyone gets $${cfg.card} for this card to put on one fighter nobody owns.</p></div>`;
+ if(!M(S.me))return`<div class="cm"><h4>Card money</h4><p>Enter your username on the Teams tab to use your $${cfg.card} for this card.</p></div>`;
+ const d=cdraft(e),left=cfg.card-stakeSum(d.on),pay=Object.values(d.on).reduce((t,x)=>t+cardPts(x.amt,x.o,cfg),0),fr=e.bouts.filter(b=>!b.res?.w&&['a','b'].some(s=>!ownerNow(e.id,slug(b[s])))),fs=fr.filter(price),no=fr.length-fs.length,lost=Object.entries(stakeOf(e.id,S.me)?.on||{}).filter(([k])=>ownerNow(e.id,k)),sd=new Date(cardShut(e)-6e4);
+ const cell=(b,s)=>{const id=slug(b[s]),x=d.on[id],o=price(b)[0][s],w=ownerNow(e.id,id);if(w)return`<div><span class="ownd"><span>${esc(b[s])}</span><small>${dot(w)} ${esc(mname(w))} owns him</small></span></div>`;return`<div><button type="button" class="bk ${x?'on':''}" id="bk-${esc(id)}" data-bk="${esc(id)}" aria-label="Put $10 more on ${esc(b[s])}, odds ${amer(x?.o||o)}"><span>${esc(b[s])}</span><b class="num">${x?`$${x.amt} at `:''}${amer(x?.o||o)}</b></button>${x?`<button type="button" class="ls" id="ls-${esc(id)}" data-ls="${esc(id)}" aria-label="Take $10 off ${esc(b[s])}">−</button>`:''}</div>`};
+ const inn=S.managers.filter(m=>stakeOf(e.id,m.id)).map(m=>esc(m.name));
+ return`<div class="cm"><div class="split"><h4>Card money</h4><b class="num">$${left} of $${cfg.card} left</b></div>${lost.length?`<p style="color:#ffc93c"><b>${lost.map(([k,x])=>`${esc(x.n)} now belongs to ${esc(mname(ownerNow(e.id,k)))}, so your $${x.amt} is back.`).join(' ')}</b></p>`:''}<p>Choose one fight. Tap a fighter nobody owns to put $10 on him, up to $${cfg.card}. Tap someone else to move it. Underdogs pay more, up to 15 points. Closes at midnight on ${esc(sd.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}.</p>${fs.map(b=>`<div class="cmf">${cell(b,'a')}${cell(b,'b')}</div>`).join('')||`<p class="soft">${fr.length?'No odds are listed yet, so check back closer to the card.':'Every fighter on this card is owned.'}</p>`}${no&&fs.length?`<p class="soft" style="margin-top:8px">${no} more ${no===1?'fight opens':'fights open'} when odds are listed.</p>`:''}${fs.length?`<div class="row"><button type="button" class="go" id="cdsave" ${d.dirty?'':'disabled'}>${d.dirty?'Save stakes':stakeOf(e.id,S.me)?'Saved':'Save stakes'}</button><span class="num">${pay?`Worth ${pay} ${pay===1?'point':'points'} if he wins`:''}</span></div>`:''}${inn.length?`<p class="soft" style="margin-top:8px">Saved so far: ${inn.join(', ')}. Everyone’s stakes show once this closes.</p>`:''}</div>`}
+function stakeTap(id,by){const e=cardNow();if(!e||!M(S.me))return;const d=cdraft(e),b=hasFight(e,id),p=b&&price(b);if(!p||ownerNow(e.id,id))return;const s=slug(b.a)===id?'a':'b',old=stakeOf(e.id,S.me)?.on?.[id],x=d.on[id],moved=x?0:stakeSum(d.on),amt=Math.max(0,Math.min(cfg.card,x?x.amt+by:moved||by));
+ if(x&&by>0&&amt===x.amt)return toast('That’s all your money for this card.');
+ d.on=amt?{[id]:{n:b[s],amt,o:old?.amt===amt?old.o:+p[0][s]}}:{};d.dirty=true;events()}
+async function stakeSave(){const e=cardNow(),d=cd;if(!e||!d||d.e!==e.id)return toast('This card has closed.');cdraft(e);await run(async()=>{await db.doc(`stakes/${e.id}_${d.m}`).set(clean({e:e.id,m:d.m,on:d.on,at:nowMs()}));d.dirty=false;toast('Stakes saved')});events()}
+function events(){
+ upcoming();const cnext=cardNow();if(cd&&!cd.dirty)cd=null;
+ $('evbtn').hidden=!S.owner;$('preset').hidden=true;const td=today();
+ const up=S.events.filter(e=>e.date>=td).sort((a,b)=>a.date<b.date?-1:1),past=S.events.filter(e=>!(e.date>=td)).sort((a,b)=>a.date<b.date?1:-1);
+ const side=(b,s,eid,pk)=>{const id=slug(b[s]),rn=S.rentals.find(x=>x.e===eid&&x.id===id),o=b.res?.w?b.res['o'+s]:(rn||S.sales.find(x=>x.id===id))?.m,v=o?score(b,s,cfg):null;return`<div><span class="${b.res?.w===s?'w':''}">${esc(b[s])}</span>${v!==null?` <b class="num">${v>0?'+':''}${v}</b>`:''}<br>${o?`<span class="ow">${dot(o)}${esc(mname(o))}${rn&&rn.m===o?' (PPV pick)':''}</span>`:'<small>Unowned</small>'}${pk&&!o&&!b.res?.w?` <button class="pk" data-pick="${esc(eid)}" data-f="${esc(b[s])}">Pick</button>`:''}</div>`};
+ put('el',[...up,...past].map(e=>{const open=numbered(e)&&e.date>=td&&S.managers.length&&cfg.ppv>0&&(e.bouts||[]).length,fw=fightWeek(e.date),tn=open&&td>=fw?ppvTurn(e,S.events,S.managers,S.rentals,cfg):null,pk=!!tn&&(S.owner||S.me===tn.m.id);return`<article><div class="row" style="justify-content:space-between;margin-bottom:12px"><div><h3>${esc(e.name)}</h3><span class="soft">${esc(day(e.date))}${e.venue?', '+esc(e.venue):''}</span>${links(e.id)}</div><div class="row">${S.owner&&S.rentals.some(x=>x.e===e.id)&&e.date>=td?`<button data-unpick="${esc(e.id)}">Undo last PPV pick</button>`:''}${S.owner?`<button data-ev="${esc(e.id)}">Edit card and results</button>`:''}</div></div>${open&&td<fw?`<p class="ppv"><b>PPV picks open ${esc(day(fw))}.</b> First pick: ${esc(ppvOrder(e,S.events,S.managers)[0].name)}.</p>`:open?`<p class="ppv">${tn?`<b>PPV picks, round ${tn.round} of ${cfg.ppv}: ${esc(tn.m.name)} to pick.</b> Order: ${ppvOrder(e,S.events,S.managers).map(m=>esc(m.name)).join(', ')}.`:'<b>PPV picks are complete.</b>'} Picks are free, last one night, and must be unowned.</p>`:''}${cardBox(e,cnext)}${(e.bouts||[]).map(b=>{const r=b.res;return`<div class="bout">${side(b,'a',e.id,pk)}<div class="m">${r?.w?r.w==='draw'?'Draw':r.w==='nc'?'No contest':`${METH[r.m]||''}${r.r?`<br>Round ${+r.r}`:''}`:'vs'}${b.title?'<br><b>Title fight</b>':''}${(x=>x?`<br><span class="num">${amer(x[0].a)} / ${amer(x[0].b)}</span><small>${x[1]} odds</small>`:'')(price(b))}</div>${side(b,'b',e.id,pk)}</div>`}).join('')||'<p class="soft">No fights added yet.</p>'}</article>`}).join('')||`<p class="soft">${S.owner?'Load the UFC fight cards to start, or add your own event.':'The host hasn’t added any events yet.'}</p>`);
+}
+function table(){
+ const{M:mp,F,K}=tally(S.events,S.sales,cfg,S.stakes,S.rentals),r=S.managers.map(m=>({m,p:mp[m.id]||0})).sort((a,b)=>b.p-a.p),mx=Math.max(1,...r.map(x=>x.p));
+ put('rank',r.map(x=>`<li><span class="big num">${1+r.filter(y=>y.p>x.p).length}</span><div><b>${esc(x.m.name)}</b>${K[x.m.id]?` <span class="soft">${K[x.m.id]} from card money</span>`:''}<div class="bar" style="width:${Math.max(0,x.p)/mx*100}%;background:${mcol(x.m.id)}"></div></div><span class="big num" style="text-align:right">${x.p}</span></li>`).join('')||'<li style="display:block">Add players to start the table.</li>');
+ put('topf',Object.values(F).sort((a,b)=>b.pts-a.pts).slice(0,10).map(f=>{const s=S.sales.find(x=>x.id===f.id);return`<li><span class="nm">${esc(f.name)}<small>${s?esc(mname(s.m)):'Not owned now'}</small></span><b class="num">${f.pts}</b></li>`}).join('')||'<li class="soft">Fighters rank here after the first results.</li>');
+ put('house',[`Each team buys ${cfg.spots} fighters with $${cfg.cash}: ${cfg.perdiv} from each of the ${DIVS.length} men’s divisions and ${cfg.spots-DIVS.length*cfg.perdiv} flex spots for any division.`,`No more than ${cfg.champs} champions and ${cfg.top} fighters ranked 1 to 10. At least ${cfg.unranked} must be unranked, meaning outside the top 15. Fighters ranked 11 to 15 have no limit.`,'A fighter counts by their ranking on the day you buy them.',`Fighters come up one at a time. Players take turns to bid or pass, with ${cfg.open} seconds a turn. Running out of time counts as a pass, and the last bid standing wins.`,`In the week of each numbered event, players take turns to pick ${cfg.ppv} unowned fighters each from that card, free, for that night only. These picks don’t count towards roster limits. First pick moves to the next player each time.`,...(cfg.card?[`Card money: everyone gets $${cfg.card} for every card, separate from draft and market money. Put it on one fight per card, on a fighter nobody owns. If someone buys or picks a fighter you’ve backed before stakes close, you get that money back to use again. Stakes close at the start of the day of the card.`,`The bigger the underdog, the more a win is worth. With all $${cfg.card} on him: ${[-500,-200,100,200,500].map(n=>`${n>0?'+':''}${n} earns ${cardPts(cfg.card,dec(n),cfg)}`).join(', ')}. 15 is the most, and smaller stakes earn less.`,'You keep the odds shown when you save. Losing costs no points, and unused card money doesn’t carry over.']:[]),'Fighters nobody owns score no fighter points. If one beats yours, you get 0 for the loss.',`Free agents: the market opens the Monday after each numbered event for 48 hours. You get $${cfg.fa} for the season plus anything left from the draft. Bid in the group chat from $1, or $${cfg.faChamp} for a champion. The top bid wins after 12 hours without a raise.`,`One in, one out, with ${cfg.faMax} signings each per window. A free agent counts at his ranking that day and scores from his next fight.`,'Drop refunds: half price if he’s cut, retired or has had no fight booked for six months, otherwise nothing. Dropped fighters wait for the next window.','New signings stay for three months or one fight, whichever comes first.','Trades can include fighters and money. Both rosters must stay legal, and there are no vetoes.'].map(x=>`<li><span class="nm">${esc(x)}</span></li>`).join(''));
+ put('rules',Object.keys(PTS).map(k=>`<li><span class="nm">${PTS[k][0]}</span><b class="num">${cfg.pts[k]>0?'+':''}${cfg.pts[k]}</b></li>`).join('')+(cfg.card?'<li><span class="nm">Card money on a winner</span><b class="num">+1 to +15</b></li>':''));
+}
+/* ---------- market ---------- */
+const at=ms=>new Date(ms).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const winNow=()=>{const w=windowsOf(S.events),n=nowMs(),cur=w.filter(x=>x.open<=n).pop(),next=w.find(x=>x.open>n);return{cur,next,open:!!cur&&n<cur.close}};
+const moveText=x=>x.type==='sign'?`${mname(x.m)} signed ${x.name} for $${x.price}${x.outName?` and dropped ${x.outName}${x.back?`, $${x.back} back`:''}`:''}`:`${mname(x.a)} traded ${x.an.concat(x.ac?['$'+x.ac]:[]).join(', ')||'nothing'} to ${mname(x.b)} for ${x.bn.concat(x.bc?['$'+x.bc]:[]).join(', ')||'nothing'}`;
+const signForm=()=>{const n=$('k-in').value.trim(),id=slug(n),out=$('k-out').value;return{m:$('k-m').value,id,name:BY[id]?.name||n,price:+$('k-p').value,slot:BY[id]?slotOf(id):{d:$('k-d').value||null,t:'U'},out,why:$('k-why').value}};
+const tradeForm=()=>{const g=k=>[...document.querySelectorAll(`#t-${k}l input:checked`)].map(i=>i.value);return{a:$('t-a').value,b:$('t-b').value,ag:g('a'),bg:g('b'),ac:+$('t-ac').value||0,bc:+$('t-bc').value||0}};
+const tradeIssue=q=>{const td=today();if(q.a===q.b)return'Choose two different players.';if(!q.ag.length&&!q.bg.length)return'Choose at least one fighter.';for(const v of[q.ac,q.bc])if(!Number.isInteger(v)||v<0)return'Money must be a whole number.';for(const[m,c]of[[q.a,q.ac],[q.b,q.bc]])if(c>wallet(m,S.moves,cfg))return`${mname(m)} only has $${wallet(m,S.moves,cfg)}.`;
+ for(const id of[...q.ag,...q.bg]){const x=S.sales.find(y=>y.id===id),e=unscored(id,S.events,td),l=lockedTo(x,S.events,td);if(e)return`Enter the result of ${x.name}’s fight at ${e.name} first.`;if(l)return`${x.name} was signed recently and must stay until ${day(l)} or his next fight.`}
+ for(const[m,o,i]of[[q.a,q.ag,q.bg],[q.b,q.bg,q.ag]]){const bad=rosterIssue(S.sales.filter(x=>x.m===m&&!o.includes(x.id)||i.includes(x.id)),cfg);if(bad)return`${mname(m)} ${bad}.`}return''};
+function market(){
+ const on=!!cfg.season,w=winNow(),full=S.managers.length&&S.managers.every(m=>S.sales.filter(x=>x.m===m.id).length>=cfg.spots);
+ put('mkstate',!on?`<h3>The market opens after your draft</h3><p>${full?'Every team is full, so the host can start the season.':'Finish filling the teams first.'}</p>`:w.open?`<h3>Market open until ${esc(at(w.cur.close))}</h3><p>Post a name and a bid in the group chat. The highest bid wins after 12 hours without a raise.</p>`:`<h3>Market closed to new names</h3><p>${w.next?`Next window: ${esc(at(w.next.open))}, after ${esc(w.next.name)}.`:'Add the next numbered event to see when it opens.'}${w.cur?' Bidding that began in the last window can still finish and be recorded.':''}</p>`);
+ $('startseason').hidden=!S.owner||on||!S.managers.length;$('copymk').hidden=!on;$('fsign').hidden=$('ftrade').hidden=!S.owner||!on;$('undomove').hidden=!S.owner||!S.moves.length;
+ put('mkcash',S.managers.map(m=>{const k=w.cur?S.moves.filter(x=>x.type==='sign'&&x.w===w.cur.id&&x.m===m.id).length:0;return`<li>${dot(m.id)}<span class="nm">${esc(m.name)}${on&&w.open?`<small>${cfg.faMax-k} ${cfg.faMax-k===1?'signing':'signings'} left this window</small>`:''}</span><b class="num">$${on?wallet(m.id,S.moves,cfg):cfg.fa+purse(m.id,S.sales,cfg).left}</b></li>`}).join('')||'<li class="soft">Add players first.</li>');
+ const log=[...S.moves].sort((a,b)=>b.at-a.at||(a.id<b.id?1:-1));put('mklog',log.map(x=>`<li><span class="nm">${esc(moveText(x))}<small>${esc(day(dayOf(x.at)))}</small></span></li>`).join('')||'<li class="soft">Nothing yet.</li>');
+ if(!S.owner||!on)return;opts('k-m');opts('t-a');opts('t-b');if(!$('t-b')._set&&S.managers[1]){$('t-b').value=S.managers[1].id;$('t-b')._set=1}
+ const td=today(),mine=m=>S.sales.filter(x=>x.m===m).sort((a,b)=>a.name<b.name?-1:1),keep=$('k-out').value;
+ put('k-out','<option value="">Nobody, there’s a free spot</option>'+mine($('k-m').value).map(x=>`<option value="${esc(x.id)}">${esc(x.name)} ($${+x.price||0})${lockedTo(x,S.events,td)?', must stay':''}</option>`).join(''));$('k-out').value=S.sales.some(x=>x.id===keep&&x.m===$('k-m').value)?keep:'';
+ for(const k of['a','b']){const ch=new Set([...document.querySelectorAll(`#t-${k}l input:checked`)].map(i=>i.value));put(`t-${k}l`,mine($('t-'+k).value).map(x=>`<label class="ck"><input type="checkbox" value="${esc(x.id)}">${esc(x.name)}</label>`).join('')||'<p class="soft">No fighters.</p>');document.querySelectorAll(`#t-${k}l input`).forEach(i=>i.checked=ch.has(i.value))}
+ hints();
+}
+function hints(){const q=signForm();$('fissue').textContent=q.id?signIssue(q,S,cfg,today(),nowMs()):'';const t=tradeForm();$('tissue').textContent=t.ag.length||t.bg.length?tradeIssue(t):''}
+$('fsign').oninput=$('ftrade').oninput=e=>['k-m','t-a','t-b'].includes(e.target.id)?market():hints();
+/* the move is written first, with what each fighter looked like before, so Undo can always put things back */
+const mkMove=async(mv,after)=>{const id='v'+Date.now().toString(36);mv.prev=Object.fromEntries(Object.keys(after).map(k=>{const x=S.sales.find(y=>y.id===k);if(!x)return[k,null];const{id:_,...d}=x;return[k,d]}));await db.doc('league/moves/items/'+id).set(clean({...mv,at:nowMs()}));for(const[k,d]of Object.entries(after))d?await db.doc('sales/'+k).set(clean(d)):await db.doc('sales/'+k).delete()};
+$('fsign').onsubmit=e=>{e.preventDefault();const q=signForm(),td=today();if(!q.id)return toast('Enter the fighter’s name.');const bad=signIssue(q,S,cfg,td,nowMs());if(bad)return toast(bad);const o=S.sales.find(x=>x.id===q.out),back=o?refundOf(o,q.why):0;run(async()=>{await mkMove({type:'sign',w:winNow().cur.id,m:q.m,in:q.id,name:q.name,price:q.price,...(o?{out:o.id,outName:o.name,why:q.why,back}:{}),cash:{[q.m]:back-q.price}},{...(o?{[o.id]:null}:{}),[q.id]:{name:q.name,div:q.slot.d||'Not ranked',...q.slot,m:q.m,price:q.price,at:nowMs(),from:td,signed:td}});toast(`${mname(q.m)} signs ${q.name}`);$('k-in').value='';$('k-p').value=1;hints()})};
+$('ftrade').onsubmit=e=>{e.preventDefault();const q=tradeForm(),bad=tradeIssue(q);if(bad)return toast(bad);const nm=l=>l.map(id=>S.sales.find(x=>x.id===id).name),to=(l,m)=>Object.fromEntries(l.map(id=>{const{id:_,...d}=S.sales.find(x=>x.id===id);return[id,{...d,m,from:today()}]}));run(async()=>{await mkMove({type:'trade',a:q.a,b:q.b,an:nm(q.ag),bn:nm(q.bg),ac:q.ac,bc:q.bc,cash:{[q.a]:q.bc-q.ac,[q.b]:q.ac-q.bc}},{...to(q.ag,q.b),...to(q.bg,q.a)});$('t-ac').value=$('t-bc').value=0;toast('Trade recorded')})};
+$('undomove').onclick=e=>{const x=[...S.moves].sort((a,b)=>b.at-a.at||(a.id<b.id?1:-1))[0];if(x)twice(e.target,'Tap again to undo',()=>run(async()=>{for(const[k,d]of Object.entries(x.prev))d?await db.doc('sales/'+k).set(clean(d)):await db.doc('sales/'+k).delete();await db.doc('league/moves/items/'+x.id).delete()}))};
+$('startseason').onclick=e=>twice(e.target,S.managers.every(m=>S.sales.filter(x=>x.m===m.id).length>=cfg.spots)?'Tap again to start':'Some teams aren’t full. Tap again to start',()=>run(async()=>{if(live()||going()?.on)return toast('Pause the auction first.');await db.doc('league/main').update({season:{start:today(),left:Object.fromEntries(S.managers.map(m=>[m.id,purse(m.id,S.sales,cfg).left]))}})}));
+$('reopen').onclick=e=>twice(e.target,'Tap again to reopen',()=>run(async()=>{await db.doc('league/main').update({season:null});$('dset').close()}));
+$('copymk').onclick=async()=>{const w=winNow(),t=[w.open?`Market open until ${at(w.cur.close)}`:w.next?`Market closed. Next window: ${at(w.next.open)}`:'Market closed',...S.managers.map(m=>`${m.name}: $${wallet(m.id,S.moves,cfg)}`),...(w.cur?S.moves.filter(x=>x.w===w.cur.id||x.at>=w.cur.open).sort((a,b)=>a.at-b.at).map(moveText):[])].join('\n');try{await navigator.clipboard.writeText(t);toast('Copied. Paste it in the chat.')}catch{toast('Copying isn’t allowed here.')}};
+
+const note=t=>{$('note').hidden=!t;$('notet').textContent=t||''};
+
+const info=id=>({...BY[id]});
+window.onArenaFrame=()=>{const c=$('av');if(c&&live())window.Emblem?.draw(c,info(S.cur.lot))};
+/* ---------- auction ---------- */
+/* two-note 8-bit chime on your turn; browsers only allow sound after a first tap or click */
+let ac=null,wasMine=false;addEventListener('pointerdown',()=>{try{ac??=new AudioContext();ac.resume()}catch{}});
+const beep=()=>{if(ac?.state!=='running')return;[[660,0],[990,.13],[1320,.26]].forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.12);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.13)})};
+const bidLabel=()=>{$('bidgo').textContent=`Bid $${$('bidamt').value||''}`};
+const nudge=d=>{const i=$('bidamt');i.value=Math.max(+i.min||1,Math.min(+i.max||1,(+i.value||0)+d));bidLabel()};
+$('less').onclick=()=>nudge(-1);$('more').onclick=()=>nudge(1);$('bidamt').oninput=bidLabel;
+/* whoever's turn it is writes the next state, after re-reading the current one, so a late click can't jump the queue */
+async function turn(amt){const n=S.cur.n,k=S.cur.k;await run(async()=>{if(!canAct())return;const c=(await db.doc('auction/current').get()).data();if(c?.n!==n||c.k!==k)return toast('Too late, the turn has moved on.');const low=(c.high?.amt||0)+1,top=lim(c.turn);if(amt!==null&&(!Number.isInteger(amt)||amt<low||amt>top))return toast(`Bid between $${low} and $${top}.`);await db.doc('auction/current').set(clean(lotStep(c,amt,lim)))})}
+$('fbid').onsubmit=e=>{e.preventDefault();turn(+$('bidamt').value)};
+$('pass').onclick=()=>turn(null);
+$('gobtn').onclick=()=>run(async()=>{const g=going();if(g?.on)return db.doc('league/run').update({on:false});if(g&&!g.done)return db.doc('league/run').update({on:true});const queue=lineup(POOL);if(!queue.length)return toast('The fighter list hasn’t loaded.');await db.doc('auction/current').set({});await db.doc('league/run').set({v:2,on:true,queue,passed:[],count:0,sold:false,last:''});$('scene').scrollIntoView({block:'start'})});
+/* the host's page keeps time, records each sale and brings up the next fighter. The lease stops a second tab doing it too */
+async function keepTime(){const g=going();if(busyTick||!S.owner||!g?.on||!S.league||cfg.season||Date.now()<retryAt)return;const now=Date.now(),cur=S.cur,on=live();
+ if(on&&cur.turn&&now<end+900)return;if(on&&!cur.turn&&!shut)return void(shut=now);if(!on&&!idle)return void(idle=now);if(!on&&now<idle+GAP)return;
+ busyTick=true;try{if(!(await db.doc('league/run').acquire({holder:TAB,ttlMs:4000})).acquired)return;
+  if(on){const c=(await db.doc('auction/current').get()).data();if(c?.n!==cur.n||c.k!==cur.k)return;
+   if(c.turn){await db.doc('auction/current').set(clean(lotStep(c,null,lim)));return}
+   const h=c.high&&c.high.amt<=lim(c.high.m)?c.high:null;if(h)await db.doc('sales/'+c.lot).set({name:c.name,div:BY[c.lot]?.div||'Not ranked',d:c.d??null,t:c.t,m:h.m,price:h.amt,at:nowMs()});
+   await db.doc('league/run').update({count:(g.count||0)+1,last:h?`${c.name} sold to ${mname(h.m)} for $${h.amt}`:`No bids for ${c.name}`,...(h?{sold:true}:{passed:[...(g.passed||[]),c.lot]})});await db.doc('auction/current').set({});shut=0;idle=Date.now();return}
+  const id=queueNow()[0];
+  /* at the end of the list, unsold fighters come round again, unless a whole pass went by with no sales */
+  if(!id){const again=g.sold&&(g.passed||[]).length&&S.managers.some(m=>purse(m.id,S.sales,cfg).slots);await db.doc('league/run').update(again?{passed:[],sold:false}:{on:false,done:true});return}
+  const ms=S.managers.map(m=>m.id),k=(g.count||0)%ms.length,base={lot:id,name:BY[id].name,...slotOf(id),n:Date.now()};
+  await db.doc('auction/current').set(clean(lotOpen(base,[...ms.slice(k),...ms.slice(0,k)],m=>limit(m,base,S.sales,cfg))));idle=0;shut=0
+ }catch{retryAt=Date.now()+3000}finally{busyTick=false}}
+setInterval(()=>{keepTime();const on=live(),l=Math.max(0,end-Date.now()),go=on&&going()?.on&&S.cur.turn;$('clock').style.width=go?Math.min(100,l/span*100)+'%':'0';$('bars').textContent=$('secs').textContent=go?Math.ceil(l/1e3)+'s':''},150);
+$('q').oninput=$('div').onchange=$('look').ontoggle=()=>S.league&&pool();
+$('undo').onclick=e=>{const x=lastSale();if(!x)return toast('There’s no sale to undo.');if(cfg.season)return toast('The draft is finished. Use Undo on the Market tab.');twice(e.target,`Undo ${x.name}?`,()=>run(async()=>{await db.doc('sales/'+x.id).delete();$('dset').close();toast(`${x.name} is back in the auction`)}))};
+
+/* ---------- league, teams ---------- */
+$('fsetup').onsubmit=e=>{e.preventDefault();run(async()=>{await db.doc('league/main').set({name:$('s-name').value.trim(),budget:+$('s-budget').value});await League.code($('s-code').value.trim());synced1=false;await saveEvents();location.hash='#home'})};
+const teamId=n=>'m-'+(slug(n)||[...n].map(c=>c.codePointAt(0).toString(16)).join(''));
+$('fjoin').onsubmit=e=>{e.preventDefault();const name=$('j-name').value.trim().replace(/\s+/g,' '),pin=$('j-pin').value.trim(),code=$('j-code').value.trim();if(!name)return;const id=teamId(name),old=M(id),many=S.owner&&S.league.oneScreen;
+ const done=m=>{for(const k of['j-name','j-pin','j-code'])$(k).value='';S.switching=false;if(!many||!M(S.me))S.me=id;toast(m);draw()};
+ if(old&&many)return toast('That username is taken.');if(!old&&!joinable())return toast('The draft has started. Enter the username you joined with.');if(!old&&!code&&!S.owner)return toast('Enter the join code from your host.');
+ run(async()=>{try{if(old)await League.enter(id,pin);else await League.join(id,name,pin,code)}catch(x){if(x.code!=='permission-denied')throw x;return toast(old?'Wrong PIN for that username.':'That join code isn’t right.')}done(old?`Welcome back, ${old.name}`:`${name} is in`)})};
+const joinable=()=>!cfg.season&&!S.sales.length&&!going();
+const joinBox=()=>{const many=S.owner&&!!S.league?.oneScreen&&joinable()&&location.hash==='#teams',show=!!S.league&&S.synced&&(!M(S.me)&&!(S.owner&&S.league.oneScreen&&S.managers.length)||S.switching||many);$('join').hidden=!show;$('jt').textContent=many&&M(S.me)?'Add a player':'Pick your username';$('jp').textContent=many&&M(S.me)?'Their username is their team name.':joinable()?'It’s your team name too. Already joined? Enter the same username and PIN.':'Enter the username and PIN you joined with.';$('youare').hidden=!M(S.me);put('youare',M(S.me)?`You’re playing as <b>${esc(mname(S.me))}</b>. <button id="switch">Switch</button>`:'')};
+$('youare').onclick=e=>{if(e.target.id==='switch'){S.switching=true;draw();$('j-name').focus()}};
+$('tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rm)twice(b,'Tap again to remove',()=>run(()=>live()?toast('Finish the current lot first.'):[...S.rentals,...S.stakes].some(x=>x.m===b.dataset.rm)?toast('This player has PPV picks or card money on record.'):League.remove(b.dataset.rm)))};
+
+
+/* ---------- event editor ---------- */
+const bid0=()=>'b'+Math.random().toString(36).slice(2,9),bout=(a='',b='')=>({id:bid0(),a,b,title:false,res:null});
+const sel=(k,i,v,o)=>`<select id="x${i}-${k}" data-k="${k}" aria-label="${{w:'Result',m:'Method',r:'Round'}[k]}">${o.map(([x,t])=>`<option value="${x}" ${String(v??'')===String(x)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+const ck=(k,i,v,t)=>`<label class="ck"><input type="checkbox" id="x${i}-${k}" data-k="${k}" ${v?'checked':''}>${esc(t)}</label>`;
+function boxes(){$('bx').innerHTML=draft.bouts.map((b,i)=>{const r=b.res||{},A=b.a||'Fighter A',B=b.b||'Fighter B';return`<div class="bx" data-i="${i}"><div class="row"><input class="grow" style="flex:1 1 180px" id="x${i}-a" data-k="a" list="names" value="${esc(b.a)}" placeholder="Fighter A" aria-label="Fighter A"><span>vs</span><input style="flex:1 1 180px" id="x${i}-b" data-k="b" list="names" value="${esc(b.b)}" placeholder="Fighter B" aria-label="Fighter B"></div><div class="three">${sel('w',i,r.w,[['','No result yet'],['a',A+' won'],['b',B+' won'],['draw','Draw'],['nc','No contest']])}${sel('m',i,r.m,[['dec','Decision'],['ko','KO/TKO'],['sub','Submission'],['dq','Disqualification']])}${sel('r',i,r.r,[['','Round'],[1,'Round 1'],[2,'Round 2'],[3,'Round 3'],[4,'Round 4'],[5,'Round 5']])}</div><div class="row">${ck('title',i,b.title,'Title fight')}${ck('bonusa',i,r.bonusa,A+' bonus')}${ck('bonusb',i,r.bonusb,B+' bonus')}${ck('missa',i,r.missa,A+' missed weight')}${ck('missb',i,r.missb,B+' missed weight')}${ck('rka',i,rankedIn(b,'a'),A+' ranked')}${ck('rkb',i,rankedIn(b,'b'),B+' ranked')}<button type="button" data-del="${i}">Remove fight</button></div><div class="row"><span>bet365 odds</span>${['a','b'].map(s=>`<input style="flex:1 1 110px" id="x${i}-o${s}" data-k="o${s}" value="${esc(amer(b.b365?.[s]))}" placeholder="e.g. ${s==='a'?'-130':'+110'}" aria-label="bet365 odds, ${s==='a'?esc(A):esc(B)}">`).join('')}</div></div>`}).join('')}
+function relabel(i,b){const A=b.a||'Fighter A',B=b.b||'Fighter B',w=$(`x${i}-w`);w.options[1].text=A+' won';w.options[2].text=B+' won';for(const[k,t]of[['bonusa',A+' bonus'],['bonusb',B+' bonus'],['missa',A+' missed weight'],['missb',B+' missed weight'],['rka',A+' ranked'],['rkb',B+' ranked']])$(`x${i}-${k}`).nextSibling.data=t;for(const s of['a','b'])$(`x${i}-rk${s}`).checked=rankedIn(b,s)}
+function edit(ev){draft=clean(ev);$('e-name').value=draft.name;$('e-date').value=draft.date;$('delev').hidden=!S.events.some(e=>e.id===draft.id);boxes();if(!$('dev').open)$('dev').showModal()}
+$('bx').onchange=e=>{const k=e.target.dataset.k,b=draft.bouts[e.target.closest('[data-i]')?.dataset.i];if(!b)return;const v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='a'||k==='b')delete b['rk'+k];if(['a','b','title','rka','rkb'].includes(k))b[k]=typeof v==='string'?v.trim():v;else if(k==='oa'||k==='ob'){const n=odds(v);if(Number.isNaN(n)){e.target.value='';toast('Enter odds like -130 or +110.')}b.b365={...b.b365,[k[1]]:n||null}}else{b.res??={m:'dec'};b.res[k]=v}if(k==='a'||k==='b')relabel(e.target.closest('[data-i]').dataset.i,b)};
+$('bx').onclick=e=>{const d=e.target.dataset.del;if(d!==undefined){draft.bouts.splice(+d,1);boxes()}};
+$('e-name').oninput=e=>draft.name=e.target.value;$('e-date').oninput=e=>draft.date=e.target.value;
+$('addb').onclick=()=>{draft.bouts.push(bout());boxes()};
+$('pasteb').onclick=()=>{const l=$('e-paste').value.split('\n').map(x=>x.split(/\s+(?:vs?\.?|versus)\s+/i).map(y=>y.trim())).filter(x=>x.length===2&&x[0]&&x[1]);if(!l.length)return toast('Write each fight as “Fighter A vs Fighter B”.');draft.bouts.push(...l.map(x=>bout(...x)));$('e-paste').value='';boxes()};
+$('newev').onclick=()=>edit({id:'e'+Date.now().toString(36),name:'',date:today(),bouts:[bout()]});
+async function pickPpv(eid,name){const e=S.events.find(x=>x.id===eid),id=slug(name);await run(async()=>{const picks=(await db.collection('rentals').get()).docs.map(d=>d.data()),t=ppvTurn(e,S.events,S.managers,picks,cfg);if(!t||today()<fightWeek(e.date)||!(S.owner||S.me===t.m.id))return toast('It isn’t your turn to pick.');if(S.sales.some(x=>x.id===id)||picks.some(x=>x.e===eid&&x.id===id))return toast('That fighter is taken.');await db.doc(`rentals/${eid}_${id}`).set({e:eid,id,name,m:t.m.id,at:Date.now()});toast(`${t.m.name} picks ${name}`)})}
+$('el').onclick=e=>{const bk=e.target.closest('[data-bk],[data-ls],#cdsave');if(bk)return bk.id==='cdsave'?stakeSave():stakeTap(bk.dataset.bk||bk.dataset.ls,bk.dataset.bk?10:-10);const x=e.target.dataset;if(x.pick)return pickPpv(x.pick,x.f);if(x.unpick){const l=S.rentals.filter(p=>p.e===x.unpick).sort((a,b)=>b.at-a.at)[0];return void(l&&twice(e.target,`Undo ${l.name}?`,()=>run(()=>db.doc(`rentals/${l.e}_${l.id}`).delete())))}const id=e.target.dataset.ev;if(id)edit(S.events.find(x=>x.id===id))};
+$('fev').onsubmit=e=>{e.preventDefault();const d=clean(draft);d.bouts=d.bouts.filter(b=>b.a||b.b);if(d.bouts.some(b=>!b.a||!b.b))return toast('Each fight needs two fighters.');const bad=d.bouts.find(b=>b.res?.w&&'ab'.includes(b.res.w)&&['ko','sub'].includes(b.res.m)&&!b.res.r);if(bad)return toast(`Add the round for ${bad.a} vs ${bad.b}.`);stamp(d,S.events.find(x=>x.id===d.id),S.sales,S.rentals);const{id,...body}=d;run(async()=>{await db.doc('events/'+id).set(body);$('dev').close();const no=d.bouts.filter(b=>b.res?.w&&!price(b)).length;if(no)toast(`Saved. ${no} finished ${no===1?'fight has':'fights have'} no odds, so no underdog bonus.`)})};
+$('delev').onclick=e=>twice(e.target,'Tap again to delete',()=>run(async()=>{await db.doc('events/'+draft.id).delete();$('dev').close()}));
+$('preset').onclick=()=>run(async()=>{let n=0;for(const f of FEED.events){const old=S.events.find(x=>x.id===f.id),d=merge(f,old,S.sales,bid0,S.rentals);if(old&&JSON.stringify(d.bouts)===JSON.stringify(old.bouts)&&old.date===d.date&&old.name===d.name)continue;await db.doc('events/'+f.id).set(clean(d));n++}toast(n?`${n} ${n===1?'event':'events'} updated`:'Everything is already up to date')});
+$('dev').onclose=()=>draft=null;document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* ---------- settings ---------- */
+$('openset').onclick=()=>{League.code().then(c=>$('g-code').value=c).catch(()=>{});$('g-name').value=cfg.name;$('g-num').innerHTML=Object.keys(NUM).map(k=>`<label>${NUM[k][0]}<input id="g-${k}" type="number" min="${NUM[k][2]}" max="${NUM[k][3]}" value="${cfg[k]}" required></label>`).join('');$('g-pts').innerHTML=Object.keys(PTS).map(k=>`<label>${PTS[k][0]}<input id="p-${k}" type="number" min="-50" max="100" value="${cfg.pts[k]}" required></label>`).join('');$('g-one').checked=!!S.league.oneScreen;$('reopen').hidden=!cfg.season||S.moves.length>0;$('undo').hidden=!S.sales.length||!!cfg.season;$('dset').showModal()};
+
+$('fset').onsubmit=e=>{e.preventDefault();const d={name:$('g-name').value.trim(),pts:{},oneScreen:$('g-one').checked,season:S.league.season||null};for(const k in NUM)d[k]=+$('g-'+k).value;for(const k in PTS)d.pts[k]=+$('p-'+k).value;const n=DIVS.length*d.perdiv+d.flex;if(!n)return toast('Teams need at least one spot.');if(d.unranked>n)return toast(`Teams only have ${n} spots, so ask for fewer unranked fighters.`);if(d.budget<n)return toast(`Teams need at least $${n} to fill every spot.`);run(async()=>{await db.doc('league/main').set(d);await League.code($('g-code').value.trim());$('dset').close()})};
+$('wipe').onclick=e=>twice(e.target,'Tap again: every team is emptied',()=>run(async()=>{await db.doc('auction/current').set({});for(const s of S.sales)await db.doc('sales/'+s.id).delete();for(const x of S.rentals)await db.doc(`rentals/${x.e}_${x.id}`).delete();for(const x of S.stakes)await db.doc('stakes/'+x.id).delete();for(const x of S.moves)await db.doc('league/moves/items/'+x.id).delete();await db.doc('league/main').update({season:null});await db.doc('league/run').delete();$('dset').close();toast('All sales cleared')}));
+
+/* ---------- start ---------- */
+
+const loadFeed=async()=>{try{const q=await fetch('data/ufc.json');if(!q.ok)throw 0;FEED=await q.json()}catch{$('psrc').textContent='The fighter list didn’t load. Reload the page to try again.';return}
+ POOL=buildPool(FEED,today());BY=Object.fromEntries(POOL.map(f=>[f.id,f]));
+ $('k-d').innerHTML='<option value="">In the pool</option>'+DIVS.map(d=>`<option>${esc(d)}</option>`).join('');
+ $('names').innerHTML=POOL.map(f=>`<option value="${esc(f.name)}">`).join('');
+ $('div').innerHTML='<option value="">All divisions</option>'+Object.keys(FEED.rankings).map(d=>`<option>${esc(d)}</option>`).join('');
+ $('psrc').textContent=`Rankings from UFC.com (${day(FEED.ranked)}). Records from ESPN, Wikipedia and UFC.com, and some miss recent fights. Fighting styles are UFC.com’s own labels unless marked “our label”. Fight cards from UFC.com and ESPN, checked ${day(FEED.checked)}.`};
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
+addEventListener('hashchange',()=>{views();if(S.league)joinBox()});views();
+const start=async d=>{
+ await loadFeed();draw();
+ const timer=setTimeout(()=>note('Still trying to reach the league. Check your internet connection.'),10000);
+ try{await League.ready;db=League.db;S.owner=await League.isHost();S.me=await League.mine()}catch(e){clearTimeout(timer);console.error(e);note('The league couldn’t be reached. Refresh the page to try again.');return}
+ $('hostgo').hidden=false;$('hostgo').textContent=League.google()?'Host sign out':'Host sign in';$('hostgo').onclick=()=>(League.google()?League.hostOut():League.hostIn()).catch(e=>toast(/popup/.test(e.code)?'The sign-in window was closed or blocked. Allow pop-ups and try again.':'Sign-in didn’t work. Try again.'));
+ if(League.google()&&!S.owner)toast('That Google account isn’t the host’s.');
+ const got=new Set();
+ const dead=()=>{clearTimeout(timer);note('The connection to the league was lost. Reopen the page to carry on.')};
+ const ok=(k,s)=>{if(!s.metadata?.fromCache)got.add(k);if(got.size===9){clearTimeout(timer);note('');S.synced=true}if(got.size===9||S.league)draw();if(got.size===9)saveEvents()};
+ db.doc('league/main').onSnapshot(s=>{if(s.exists)S.league=s.data();else if(!s.metadata?.fromCache)S.league=null;ok('l',s)},dead);
+ db.doc('league/run').onSnapshot(s=>{S.run=s.exists?s.data():null;ok('r',s)},dead);
+ db.doc('auction/current').onSnapshot(s=>{S.cur=s.data()||{};ok('c',s)},dead);
+ for(const k of['managers','sales','rentals','stakes','events','moves'])db.collection(k==='moves'?'league/moves/items':k).onSnapshot(s=>{const was=S[k]?.length;S[k==='events'?'raw':k]=s.docs.map(x=>k==='rentals'?x.data():{...x.data(),id:x.id});if(k==='sales'&&got.has(k)&&S[k].length>was&&!cfg.season)window.Arena?.sold();if(k==='managers')S[k].sort((a,b)=>a.at-b.at);ok(k,s)},dead);
+};
+start({});
+}
+</script>
+</body>
+</html>

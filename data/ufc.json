@@ -1,0 +1,3203 @@
+{
+ "checked": "2026-12-23",
+ "ranked": "2026-12-12",
+ "rankings": {
+  "Heavyweight": [
+   [
+    "C",
+    "Ciryl Gane"
+   ],
+   [
+    "1",
+    "Tom Aspinall"
+   ],
+   [
+    "2",
+    "Alexander Volkov"
+   ],
+   [
+    "3",
+    "Alex Pereira"
+   ],
+   [
+    "4",
+    "Josh Hokit"
+   ],
+   [
+    "5",
+    "Sergei Pavlovich"
+   ],
+   [
+    "6",
+    "Curtis Blaydes"
+   ],
+   [
+    "7",
+    "Johnny Walker"
+   ],
+   [
+    "8",
+    "Rizvan Kuniev"
+   ],
+   [
+    "9",
+    "Waldo Cortes Acosta"
+   ],
+   [
+    "10",
+    "Vitor Petrino"
+   ],
+   [
+    "11",
+    "Serghei Spivac"
+   ],
+   [
+    "12",
+    "Ante Delija"
+   ],
+   [
+    "13",
+    "Valter Walker"
+   ],
+   [
+    "14",
+    "Tyrell Fortune"
+   ],
+   [
+    "15",
+    "Derrick Lewis"
+   ]
+  ],
+  "Light heavyweight": [
+   [
+    "C",
+    "Carlos Ulberg"
+   ],
+   [
+    "1",
+    "Magomed Ankalaev"
+   ],
+   [
+    "2",
+    "Navajo Stirling"
+   ],
+   [
+    "3",
+    "Jiří Procházka"
+   ],
+   [
+    "4",
+    "Alex Pereira"
+   ],
+   [
+    "5",
+    "Khalil Rountree Jr."
+   ],
+   [
+    "6",
+    "Dominick Reyes"
+   ],
+   [
+    "7",
+    "Paulo Costa"
+   ],
+   [
+    "8",
+    "Bogdan Guskov"
+   ],
+   [
+    "9",
+    "Azamat Murzakanov"
+   ],
+   [
+    "10",
+    "Robert Whittaker"
+   ],
+   [
+    "11",
+    "Jan Błachowicz"
+   ],
+   [
+    "12",
+    "Abdul Rakhman Yakhyaev"
+   ],
+   [
+    "13",
+    "Alonzo Menifield"
+   ],
+   [
+    "14",
+    "Reinier de Ridder"
+   ],
+   [
+    "15",
+    "Nikita Krylov"
+   ]
+  ],
+  "Middleweight": [
+   [
+    "C",
+    "Sean Strickland"
+   ],
+   [
+    "1",
+    "Khamzat Chimaev"
+   ],
+   [
+    "2",
+    "Dricus Du Plessis"
+   ],
+   [
+    "3",
+    "Nassourdine Imavov"
+   ],
+   [
+    "4",
+    "Brendan Allen"
+   ],
+   [
+    "5",
+    "Caio Borralho"
+   ],
+   [
+    "6",
+    "Joe Pyfer"
+   ],
+   [
+    "7",
+    "Gregory Rodrigues"
+   ],
+   [
+    "8",
+    "Anthony Hernandez"
+   ],
+   [
+    "9",
+    "Christian Leroy Duncan"
+   ],
+   [
+    "10",
+    "Roman Kopylov"
+   ],
+   [
+    "11",
+    "Ikram Aliskerov"
+   ],
+   [
+    "12",
+    "Abus Magomedov"
+   ],
+   [
+    "13",
+    "Israel Adesanya"
+   ],
+   [
+    "14",
+    "Bo Nickal"
+   ],
+   [
+    "15",
+    "Shara Magomedov"
+   ]
+  ],
+  "Welterweight": [
+   [
+    "C",
+    "Islam Makhachev"
+   ],
+   [
+    "1",
+    "Ian Machado Garry"
+   ],
+   [
+    "2",
+    "Carlos Prates"
+   ],
+   [
+    "3",
+    "Michael Morales"
+   ],
+   [
+    "4",
+    "Jack Della Maddalena"
+   ],
+   [
+    "5",
+    "Gabriel Bonfim"
+   ],
+   [
+    "6",
+    "Sean Brady"
+   ],
+   [
+    "7",
+    "Belal Muhammad"
+   ],
+   [
+    "8",
+    "Leon Edwards"
+   ],
+   [
+    "9",
+    "Mike Malott"
+   ],
+   [
+    "10",
+    "Kamaru Usman"
+   ],
+   [
+    "11",
+    "Uroš Medić"
+   ],
+   [
+    "12",
+    "Yaroslav Amosov"
+   ],
+   [
+    "13",
+    "Joaquin Buckley"
+   ],
+   [
+    "14",
+    "Kevin Holland"
+   ],
+   [
+    "15",
+    "Daniel Rodriguez"
+   ]
+  ],
+  "Lightweight": [
+   [
+    "C",
+    "Justin Gaethje"
+   ],
+   [
+    "1",
+    "Ilia Topuria"
+   ],
+   [
+    "2",
+    "Arman Tsarukyan"
+   ],
+   [
+    "3",
+    "Charles Oliveira"
+   ],
+   [
+    "4",
+    "Diego Lopes"
+   ],
+   [
+    "5",
+    "Paddy Pimblett"
+   ],
+   [
+    "6",
+    "Max Holloway"
+   ],
+   [
+    "7",
+    "Benoît Saint Denis"
+   ],
+   [
+    "8",
+    "Quillan Salkilld"
+   ],
+   [
+    "9",
+    "Mauricio Ruffy"
+   ],
+   [
+    "10",
+    "Salahdine Parnasse"
+   ],
+   [
+    "11",
+    "Mateusz Gamrot"
+   ],
+   [
+    "12",
+    "Tom Nolan"
+   ],
+   [
+    "13",
+    "Rafael Fiziev"
+   ],
+   [
+    "14",
+    "Dan Hooker"
+   ],
+   [
+    "15",
+    "Renato Moicano"
+   ]
+  ],
+  "Featherweight": [
+   [
+    "C",
+    "Alexander Volkanovski"
+   ],
+   [
+    "1",
+    "Movsar Evloev"
+   ],
+   [
+    "2",
+    "Diego Lopes"
+   ],
+   [
+    "3",
+    "Lerone Murphy"
+   ],
+   [
+    "4",
+    "Jean Silva"
+   ],
+   [
+    "5",
+    "Kevin Vallejos"
+   ],
+   [
+    "6",
+    "Aljamain Sterling"
+   ],
+   [
+    "7",
+    "Arnold Allen"
+   ],
+   [
+    "8",
+    "Yair Rodriguez"
+   ],
+   [
+    "9",
+    "Youssef Zalal"
+   ],
+   [
+    "10",
+    "Steve Garcia"
+   ],
+   [
+    "11",
+    "Aaron Pico"
+   ],
+   [
+    "12",
+    "Patricio Pitbull"
+   ],
+   [
+    "13",
+    "Pat Sabatini"
+   ],
+   [
+    "14",
+    "David Onama"
+   ],
+   [
+    "15",
+    "Josh Emmett"
+   ]
+  ],
+  "Bantamweight": [
+   [
+    "C",
+    "Petr Yan"
+   ],
+   [
+    "1",
+    "Merab Dvalishvili"
+   ],
+   [
+    "2",
+    "Sean O'Malley"
+   ],
+   [
+    "3",
+    "Song Yadong"
+   ],
+   [
+    "4",
+    "Umar Nurmagomedov"
+   ],
+   [
+    "5",
+    "Mario Bautista"
+   ],
+   [
+    "6",
+    "Cory Sandhagen"
+   ],
+   [
+    "7",
+    "Payton Talbott"
+   ],
+   [
+    "8",
+    "David Martinez"
+   ],
+   [
+    "9",
+    "Aiemann Zahabi"
+   ],
+   [
+    "10",
+    "Raul Rosas Jr."
+   ],
+   [
+    "11",
+    "Marlon Vera"
+   ],
+   [
+    "12",
+    "Deiveson Figueiredo"
+   ],
+   [
+    "12",
+    "Marcus McGhee"
+   ],
+   [
+    "14",
+    "Raoni Barcelos"
+   ],
+   [
+    "15",
+    "Bryce Mitchell"
+   ]
+  ],
+  "Flyweight": [
+   [
+    "C",
+    "Joshua Van"
+   ],
+   [
+    "1",
+    "Manel Kape"
+   ],
+   [
+    "2",
+    "Alexandre Pantoja"
+   ],
+   [
+    "3",
+    "Brandon Royval"
+   ],
+   [
+    "4",
+    "Tatsuro Taira"
+   ],
+   [
+    "5",
+    "Kyoji Horiguchi"
+   ],
+   [
+    "6",
+    "Lone'er Kavanagh"
+   ],
+   [
+    "7",
+    "Brandon Moreno"
+   ],
+   [
+    "8",
+    "Asu Almabayev"
+   ],
+   [
+    "9",
+    "Amir Albazi"
+   ],
+   [
+    "10",
+    "Ramazan Temirov"
+   ],
+   [
+    "11",
+    "Tim Elliott"
+   ],
+   [
+    "12",
+    "Steve Erceg"
+   ],
+   [
+    "13",
+    "Sumudaerji"
+   ],
+   [
+    "14",
+    "Tagir Ulanbekov"
+   ],
+   [
+    "15",
+    "Alex Perez"
+   ]
+  ]
+ },
+ "records": {
+  "Yair Rodriguez": "21-5",
+  "Steve Garcia": "19-6",
+  "Daniel Rodriguez": "20-6",
+  "Roberto Soldić": "22-4",
+  "Chidi Njokuani": "26-12",
+  "Ignacio Bahamondes": "18-7",
+  "Geoff Neal": "16-8",
+  "Chris Curtis": "32-13",
+  "Diego Ferreira": "20-7",
+  "MarQuel Mederos": "12-1-1",
+  "Magomed Zaynukov": "9-0",
+  "Piero Guaylupo": "12-0",
+  "Steven Asplund": "8-2",
+  "Gokhan Saricam": "12-2",
+  "Gilbert Urbina": "8-5",
+  "Robert Valentin": "13-6",
+  "Ryan Spann": "24-12",
+  "Louie Sutherland": "11-6",
+  "Alden Coria": "13-4",
+  "Michael Aljarouj": "13-4",
+  "Kennedy Nzechukwu": "14-7-1",
+  "Elisha Ellison": "5-3",
+  "Sam Hughes": "11-7",
+  "Karolina Kowalkiewicz": "16-10",
+  "John Garza": "6-2",
+  "Toshiomi Kazama": "11-5",
+  "Sean Brady": "19-2",
+  "Gabriel Bonfim": "20-1",
+  "Pat Sabatini": "22-5",
+  "Vinicius Oliveira": "24-4",
+  "Neil Magny": "32-15",
+  "Daniil Donchenko": "16-2",
+  "Azamat Bekoev": "20-5",
+  "Eric McConico": "11-5-1",
+  "Yadier del Valle": "11-1",
+  "Ezra Elliott": "8-0",
+  "Damian Piwowarczyk": "12-4",
+  "Felipe Franco": "11-3",
+  "Trent Miller": "10-3",
+  "Nick Klein": "6-4",
+  "Ramon Taveras": "10-4",
+  "Roman Puga": "6-1",
+  "Jamall Emmers": "23-8",
+  "Ramiro Jimenez": "11-0",
+  "Anna Melisano": "6-2",
+  "Marina Spasić": "7-2",
+  "Ty Miller": "8-0",
+  "Christopher Alvidrez": "7-1",
+  "Smilla Sundell": "3-0",
+  "Melissa Mullins": "7-3",
+  "Quillan Salkilld": "13-1",
+  "Benoît Saint Denis": "17-4",
+  "Bogdan Guskov": "18-4-1",
+  "Robert Whittaker": "28-9",
+  "Joe Pyfer": "16-3",
+  "Bo Nickal": "9-1"
+ },
+ "events": [
+  {
+   "id": "ufc-2027-01-16",
+   "date": "2027-01-16",
+   "name": "UFC Fight Night: Rodriguez vs. Garcia",
+   "venue": "American Airlines Center, Dallas",
+   "ufc": "https://www.ufc.com/event/ufc-fight-night-january-16-2027",
+   "espn": "https://www.espn.com/mma/fightcenter/_/id/600062421/league/ufc",
+   "bouts": [
+    {
+     "a": "Yair Rodriguez",
+     "b": "Steve Garcia",
+     "div": "Featherweight",
+     "ufc": {
+      "a": 1.77,
+      "b": 2.1
+     }
+    },
+    {
+     "a": "Daniel Rodriguez",
+     "b": "Roberto Soldić",
+     "div": "Welterweight"
+    },
+    {
+     "a": "Chidi Njokuani",
+     "b": "Ignacio Bahamondes",
+     "div": "Welterweight"
+    },
+    {
+     "a": "Geoff Neal",
+     "b": "Chris Curtis",
+     "div": "Welterweight"
+    },
+    {
+     "a": "Diego Ferreira",
+     "b": "MarQuel Mederos",
+     "div": "Lightweight"
+    },
+    {
+     "a": "Magomed Zaynukov",
+     "b": "Piero Guaylupo",
+     "div": "Lightweight"
+    },
+    {
+     "a": "Steven Asplund",
+     "b": "Gokhan Saricam",
+     "div": "Heavyweight"
+    },
+    {
+     "a": "Gilbert Urbina",
+     "b": "Robert Valentin",
+     "div": "Middleweight"
+    },
+    {
+     "a": "Ryan Spann",
+     "b": "Louie Sutherland",
+     "div": "Heavyweight"
+    },
+    {
+     "a": "Alden Coria",
+     "b": "Michael Aljarouj",
+     "div": "Flyweight"
+    },
+    {
+     "a": "Kennedy Nzechukwu",
+     "b": "Elisha Ellison",
+     "div": "Heavyweight"
+    },
+    {
+     "a": "John Garza",
+     "b": "Toshiomi Kazama",
+     "div": "Bantamweight"
+    }
+   ]
+  },
+  {
+   "id": "ufc-2027-01-23",
+   "date": "2027-01-23",
+   "name": "UFC Fight Night: Brady vs. Bonfim",
+   "venue": "Meta APEX, Las Vegas",
+   "ufc": "https://www.ufc.com/event/ufc-fight-night-january-23-2027",
+   "espn": "https://www.espn.com/mma/fightcenter/_/id/600062900/league/ufc",
+   "bouts": [
+    {
+     "a": "Sean Brady",
+     "b": "Gabriel Bonfim",
+     "div": "Welterweight",
+     "ufc": {
+      "a": 1.71,
+      "b": 2.2
+     }
+    },
+    {
+     "a": "Pat Sabatini",
+     "b": "Vinicius Oliveira",
+     "div": "Featherweight"
+    },
+    {
+     "a": "Neil Magny",
+     "b": "Daniil Donchenko",
+     "div": "Welterweight"
+    },
+    {
+     "a": "Azamat Bekoev",
+     "b": "Eric McConico",
+     "div": "Middleweight"
+    },
+    {
+     "a": "Yadier del Valle",
+     "b": "Ezra Elliott",
+     "div": "Featherweight"
+    },
+    {
+     "a": "Damian Piwowarczyk",
+     "b": "Felipe Franco",
+     "div": "Light heavyweight"
+    },
+    {
+     "a": "Trent Miller",
+     "b": "Nick Klein",
+     "div": "Middleweight"
+    },
+    {
+     "a": "Ramon Taveras",
+     "b": "Roman Puga",
+     "div": "Featherweight"
+    },
+    {
+     "a": "Jamall Emmers",
+     "b": "Ramiro Jimenez",
+     "div": "Featherweight"
+    },
+    {
+     "a": "Ty Miller",
+     "b": "Christopher Alvidrez",
+     "div": "Welterweight"
+    }
+   ]
+  },
+  {
+   "id": "ufc-2027-01-30",
+   "date": "2027-01-30",
+   "name": "UFC 336: Van vs. Kape",
+   "venue": "Scotiabank Arena, Toronto",
+   "ufc": "https://www.ufc.com/event/ufc-336",
+   "espn": "https://www.espn.com/mma/fightcenter/_/id/600062191/league/ufc",
+   "bouts": [
+    {
+     "a": "Joshua Van",
+     "b": "Manel Kape",
+     "div": "Flyweight",
+     "ufc": {
+      "a": 1.8,
+      "b": 2.05
+     },
+     "title": true
+    },
+    {
+     "a": "Carlos Prates",
+     "b": "Michael Morales",
+     "div": "Welterweight",
+     "ufc": {
+      "a": 1.62,
+      "b": 2.35
+     },
+     "title": true
+    },
+    {
+     "a": "Gable Steveson",
+     "b": "Terrance Chatman",
+     "div": "Heavyweight"
+    },
+    {
+     "a": "Lance Gibson Jr.",
+     "b": "Michael Johnson",
+     "div": "Lightweight"
+    },
+    {
+     "a": "Marc-Andre Barriault",
+     "b": "Tresean Gore",
+     "div": "Middleweight"
+    },
+    {
+     "a": "Serhiy Sidey",
+     "b": "Louis Lee Scott",
+     "div": "Bantamweight"
+    },
+    {
+     "a": "Tanner Boser",
+     "b": "José Montanha",
+     "div": "Heavyweight"
+    },
+    {
+     "a": "Cam Nelson",
+     "b": "Sean Clancy Jr.",
+     "div": "Welterweight"
+    },
+    {
+     "a": "Julien Leblanc",
+     "b": "Vlasto Čepo",
+     "div": "Middleweight"
+    }
+   ]
+  },
+  {
+   "id": "ufc-2027-02-06",
+   "date": "2027-02-06",
+   "name": "UFC Fight Night: Salkilld vs. Saint Denis",
+   "venue": "Afterpay Arena, Sydney",
+   "ufc": "https://www.ufc.com/event/ufc-fight-night-february-06-2027",
+   "espn": "https://www.espn.com/mma/fightcenter/_/id/600062420/league/ufc",
+   "bouts": [
+    {
+     "a": "Quillan Salkilld",
+     "b": "Benoît Saint Denis",
+     "div": "Lightweight",
+     "ufc": {
+      "a": 1.36,
+      "b": 3.3
+     }
+    },
+    {
+     "a": "Bogdan Guskov",
+     "b": "Robert Whittaker",
+     "div": "Light heavyweight",
+     "ufc": {
+      "a": 2.2,
+      "b": 1.71
+     }
+    },
+    {
+     "a": "Modestas Bukauskas",
+     "b": "Jimmy Crute",
+     "div": "Light heavyweight"
+    },
+    {
+     "a": "Ben Johnston",
+     "b": "Preston La Grange",
+     "div": "Middleweight"
+    },
+    {
+     "a": "Jonathan Micallef",
+     "b": "Sam Patterson",
+     "div": "Welterweight"
+    },
+    {
+     "a": "Marwan Rahiki",
+     "b": "JooSang Yoo",
+     "div": "Featherweight"
+    },
+    {
+     "a": "Kaan Ofli",
+     "b": "Joanderson Brito",
+     "div": "Featherweight"
+    }
+   ]
+  },
+  {
+   "id": "ufc-2027-02-13",
+   "date": "2027-02-13",
+   "name": "UFC Fight Night: Pyfer vs. Nickal",
+   "venue": "Rocket Arena, Cleveland",
+   "ufc": "https://www.ufc.com/event/ufc-fight-night-february-13-2027",
+   "espn": "https://www.espn.com/mma/fightcenter/_/id/600062901/league/ufc",
+   "bouts": [
+    {
+     "a": "Joe Pyfer",
+     "b": "Bo Nickal",
+     "div": "Middleweight",
+     "ufc": {
+      "a": 1.41,
+      "b": 3.0
+     }
+    },
+    {
+     "a": "Cody Garbrandt",
+     "b": "Carlos Vera",
+     "div": "Bantamweight"
+    },
+    {
+     "a": "Jovan Leka",
+     "b": "Thomas Petersen",
+     "div": "Heavyweight"
+    },
+    {
+     "a": "Taner Trembley",
+     "b": "Manolo Zecchini",
+     "div": "Featherweight"
+    },
+    {
+     "a": "Mitch Raposo",
+     "b": "Alex Perez",
+     "div": "Flyweight"
+    },
+    {
+     "a": "Sean King III",
+     "b": "Ollie Schmid",
+     "div": "Featherweight"
+    },
+    {
+     "a": "Cezary Oleksiejczuk",
+     "b": "Ryan Loder",
+     "div": "Middleweight"
+    }
+   ]
+  },
+  {
+   "id": "ufc-2027-02-20",
+   "date": "2027-02-20",
+   "name": "UFC 337: Strickland vs. Imavov 2",
+   "venue": "Kia Center, Orlando",
+   "ufc": "https://www.ufc.com/event/ufc-337",
+   "espn": "https://www.espn.com/mma/fightcenter/_/id/600062902/league/ufc",
+   "bouts": [
+    {
+     "a": "Sean Strickland",
+     "b": "Nassourdine Imavov",
+     "div": "Middleweight",
+     "ufc": {
+      "a": 1.77,
+      "b": 2.1
+     },
+     "title": true
+    },
+    {
+     "a": "Jorge Masvidal",
+     "b": "Mike Perry",
+     "div": "Welterweight",
+     "ufc": {
+      "a": 2.5,
+      "b": 1.56
+     }
+    },
+    {
+     "a": "Caio Borralho",
+     "b": "Gregory Rodrigues",
+     "div": "Middleweight"
+    },
+    {
+     "a": "Anthony Wint",
+     "b": "Allen Frye Jr.",
+     "div": "Heavyweight"
+    },
+    {
+     "a": "Charles Jourdain",
+     "b": "Rob Font",
+     "div": "Bantamweight"
+    },
+    {
+     "a": "Ryan Gandra",
+     "b": "Brunno Ferreira",
+     "div": "Middleweight"
+    },
+    {
+     "a": "Luis Hernandez",
+     "b": "Mickey Gall",
+     "div": "Middleweight"
+    },
+    {
+     "a": "Billy Quarantillo",
+     "b": "Adam Livingston",
+     "div": "Lightweight"
+    },
+    {
+     "a": "Mike Davis",
+     "b": "Richie Miranda",
+     "div": "Lightweight"
+    }
+   ]
+  },
+  {
+   "id": "ufc-2027-02-27",
+   "date": "2027-02-27",
+   "name": "UFC Fight Night: 27 February",
+   "venue": "Meta APEX, Las Vegas",
+   "ufc": "https://www.ufc.com/event/ufc-fight-night-february-27-2027",
+   "espn": "https://www.espn.com/mma/fightcenter/_/id/600063620/league/ufc",
+   "bouts": []
+  },
+  {
+   "id": "ufc-2027-03-06",
+   "date": "2027-03-06",
+   "name": "UFC Fight Night: 6 March",
+   "venue": "Meta APEX, Las Vegas",
+   "ufc": "https://www.ufc.com/event/ufc-fight-night-march-06-2027",
+   "espn": null,
+   "bouts": []
+  },
+  {
+   "id": "ufc-2027-03-20",
+   "date": "2027-03-20",
+   "name": "UFC Fight Night: London",
+   "venue": "The O2, London",
+   "ufc": null,
+   "espn": "https://www.espn.com/mma/fightcenter/_/id/600063764/league/ufc",
+   "bouts": []
+  },
+  {
+   "id": "ufc-2027-03-27",
+   "date": "2027-03-27",
+   "name": "UFC Fight Night: Japan",
+   "venue": "IG Arena, Nagoya",
+   "ufc": null,
+   "espn": "https://www.espn.com/mma/fightcenter/_/id/600063640/league/ufc",
+   "bouts": []
+  }
+ ],
+ "bio": {
+  "ciryl-gane": {
+   "rec": "14-2 (1 NC)",
+   "by": "w",
+   "nat": "France",
+   "style": "Muay Thai",
+   "url": "https://www.ufc.com/athlete/ciryl-gane"
+  },
+  "tom-aspinall": {
+   "rec": "15-3 (1 NC)",
+   "by": "w",
+   "nat": "England",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/tom-aspinall"
+  },
+  "alexander-volkov": {
+   "rec": "40-11",
+   "by": "w",
+   "nat": "Russia",
+   "style": "Brazilian Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/alexander-volkov"
+  },
+  "alex-pereira": {
+   "rec": "13-4",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/alex-pereira"
+  },
+  "josh-hokit": {
+   "rec": "10-0",
+   "by": "w",
+   "nat": "United States",
+   "style": "Wrestling",
+   "url": "https://www.ufc.com/athlete/josh-hokit"
+  },
+  "sergei-pavlovich": {
+   "rec": "21-3",
+   "by": "w",
+   "nat": "Russia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/sergei-pavlovich"
+  },
+  "curtis-blaydes": {
+   "rec": "20-6 (1 NC)",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/curtis-blaydes"
+  },
+  "johnny-walker": {
+   "rec": "22-10 (1 NC)",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/johnny-walker"
+  },
+  "rizvan-kuniev": {
+   "rec": "14-3-1 (1 NC)",
+   "by": "w",
+   "nat": "Russia",
+   "url": "https://www.ufc.com/athlete/rizvan-kuniev",
+   "style": "Grappler",
+   "own": 1
+  },
+  "waldo-cortes-acosta": {
+   "rec": "17-4",
+   "by": "w",
+   "nat": "Dominican Republic",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/waldo-cortes-acosta"
+  },
+  "vitor-petrino": {
+   "rec": "15-2",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/vitor-petrino"
+  },
+  "serghei-spivac": {
+   "rec": "18-7",
+   "by": "w",
+   "nat": "Moldova",
+   "style": "Sambo",
+   "url": "https://www.ufc.com/athlete/serghei-spivac"
+  },
+  "ante-delija": {
+   "rec": "26-8",
+   "by": "w",
+   "nat": "Croatia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/ante-delija"
+  },
+  "valter-walker": {
+   "rec": "16-1",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/valter-walker"
+  },
+  "tyrell-fortune": {
+   "rec": "18-4 (2 NC)",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/tyrell-fortune",
+   "style": "Wrestler",
+   "own": 1
+  },
+  "derrick-lewis": {
+   "rec": "29-14 (1 NC)",
+   "by": "w",
+   "nat": "United States",
+   "style": "Brawler",
+   "url": "https://www.ufc.com/athlete/derrick-lewis"
+  },
+  "carlos-ulberg": {
+   "rec": "15-1",
+   "by": "j",
+   "nat": "New Zealand",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/carlos-ulberg"
+  },
+  "magomed-ankalaev": {
+   "rec": "22-2-1 (1 NC)",
+   "by": "w",
+   "nat": "Russia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/magomed-ankalaev"
+  },
+  "navajo-stirling": {
+   "rec": "11-0",
+   "by": "w",
+   "nat": "New Zealand",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/navajo-stirling"
+  },
+  "jiri-prochazka": {
+   "rec": "32-6-1",
+   "by": "w",
+   "nat": "Czechia",
+   "style": "Karate",
+   "url": "https://www.ufc.com/athlete/jiri-prochazka"
+  },
+  "khalil-rountree-jr": {
+   "rec": "15-7 (1 NC)",
+   "by": "j",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/khalil-rountree-jr"
+  },
+  "dominick-reyes": {
+   "rec": "16-5",
+   "by": "w",
+   "nat": "United States",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/dominick-reyes"
+  },
+  "paulo-costa": {
+   "rec": "16-4",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/paulo-costa"
+  },
+  "bogdan-guskov": {
+   "rec": "18-4-1",
+   "by": "e",
+   "nat": "Uzbekistan",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/bogdan-guskov"
+  },
+  "azamat-murzakanov": {
+   "rec": "16-1",
+   "by": "w",
+   "nat": "Russia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/azamat-murzakanov"
+  },
+  "robert-whittaker": {
+   "rec": "28-9",
+   "by": "e",
+   "nat": "Australia",
+   "style": "Brazilian Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/robert-whittaker"
+  },
+  "jan-blachowicz": {
+   "rec": "29-12-2",
+   "by": "w",
+   "nat": "Poland",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/jan-blachowicz"
+  },
+  "abdul-rakhman-yakhyaev": {
+   "rec": "10-0",
+   "by": "w",
+   "nat": "Turkey",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/abdulrakhman-yakhyaev"
+  },
+  "alonzo-menifield": {
+   "rec": "19-6-1",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/alonzo-menifield"
+  },
+  "reinier-de-ridder": {
+   "rec": "22-4",
+   "by": "w",
+   "nat": "Netherlands",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/reinier-de-ridder"
+  },
+  "nikita-krylov": {
+   "rec": "31-12",
+   "by": "w",
+   "nat": "Russia",
+   "style": "Karate",
+   "url": "https://www.ufc.com/athlete/nikita-krylov"
+  },
+  "sean-strickland": {
+   "rec": "31-7",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/sean-strickland"
+  },
+  "khamzat-chimaev": {
+   "rec": "15-1",
+   "by": "w",
+   "nat": "United Arab Emirates",
+   "style": "Wrestler",
+   "url": "https://www.ufc.com/athlete/khamzat-chimaev"
+  },
+  "dricus-du-plessis": {
+   "rec": "24-3",
+   "by": "w",
+   "nat": "South Africa",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/dricus-du-plessis"
+  },
+  "nassourdine-imavov": {
+   "rec": "17-4 (1 NC)",
+   "by": "w",
+   "nat": "France",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/nassourdine-imavov"
+  },
+  "brendan-allen": {
+   "rec": "27-7",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/brendan-allen"
+  },
+  "caio-borralho": {
+   "rec": "18-2 (1 NC)",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/caio-borralho"
+  },
+  "joe-pyfer": {
+   "rec": "16-3",
+   "by": "e",
+   "nat": "United States",
+   "style": "Boxing",
+   "url": "https://www.ufc.com/athlete/joe-pyfer"
+  },
+  "gregory-rodrigues": {
+   "rec": "20-6",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Grappler",
+   "url": "https://www.ufc.com/athlete/gregory-rodrigues"
+  },
+  "anthony-hernandez": {
+   "rec": "15-4 (1 NC)",
+   "by": "w",
+   "nat": "United States",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/anthony-hernandez"
+  },
+  "christian-leroy-duncan": {
+   "rec": "15-2",
+   "by": "w",
+   "nat": "England",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/christian-leroy-duncan"
+  },
+  "roman-kopylov": {
+   "rec": "15-5",
+   "by": "w",
+   "nat": "Russia",
+   "url": "https://www.ufc.com/athlete/roman-kopylov",
+   "style": "Striker",
+   "own": 1
+  },
+  "ikram-aliskerov": {
+   "rec": "18-2",
+   "by": "w",
+   "nat": "Russia",
+   "style": "Sambo",
+   "url": "https://www.ufc.com/athlete/ikram-aliskerov"
+  },
+  "abus-magomedov": {
+   "rec": "29-7-1",
+   "by": "w",
+   "nat": "Germany",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/abus-magomedov"
+  },
+  "israel-adesanya": {
+   "rec": "24-6",
+   "by": "w",
+   "nat": "Nigeria",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/israel-adesanya"
+  },
+  "bo-nickal": {
+   "rec": "9-1",
+   "by": "e",
+   "nat": "United States",
+   "style": "Wrestler",
+   "url": "https://www.ufc.com/athlete/bo-nickal"
+  },
+  "shara-magomedov": {
+   "rec": "18-1",
+   "by": "w",
+   "nat": "Russia",
+   "url": "https://www.ufc.com/athlete/shara-magomedov",
+   "style": "Kickboxer",
+   "own": 1
+  },
+  "islam-makhachev": {
+   "rec": "29-1",
+   "by": "w",
+   "nat": "Russia",
+   "style": "Sambo",
+   "url": "https://www.ufc.com/athlete/islam-makhachev"
+  },
+  "ian-machado-garry": {
+   "rec": "17-2",
+   "by": "w",
+   "nat": "Ireland",
+   "url": "https://www.ufc.com/athlete/ian-machado-garry",
+   "style": "Striker",
+   "own": 1
+  },
+  "carlos-prates": {
+   "rec": "24-7",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/carlos-prates"
+  },
+  "michael-morales": {
+   "rec": "19-0",
+   "by": "w",
+   "nat": "Ecuador",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/michael-morales"
+  },
+  "jack-della-maddalena": {
+   "rec": "18-4",
+   "by": "w",
+   "nat": "Australia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/jack-della-maddalena"
+  },
+  "gabriel-bonfim": {
+   "rec": "20-1",
+   "by": "e",
+   "nat": "Brazil",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/gabriel-bonfim"
+  },
+  "sean-brady": {
+   "rec": "19-2",
+   "by": "e",
+   "nat": "United States",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/sean-brady"
+  },
+  "belal-muhammad": {
+   "rec": "24-6 (1 NC)",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/belal-muhammad",
+   "style": "Wrestler",
+   "own": 1
+  },
+  "leon-edwards": {
+   "rec": "22-6 (1 NC)",
+   "by": "w",
+   "nat": "England",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/leon-edwards"
+  },
+  "mike-malott": {
+   "rec": "14-2-1",
+   "by": "w",
+   "nat": "Canada",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/mike-malott"
+  },
+  "kamaru-usman": {
+   "rec": "21-5",
+   "by": "w",
+   "nat": "Nigeria",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/kamaru-usman"
+  },
+  "uros-medic": {
+   "rec": "14-3",
+   "by": "w",
+   "nat": "Serbia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/uros-medic"
+  },
+  "yaroslav-amosov": {
+   "rec": "30-1",
+   "by": "w",
+   "nat": "Ukraine",
+   "url": "https://www.ufc.com/athlete/yaroslav-amosov",
+   "style": "Sambo",
+   "own": 1
+  },
+  "joaquin-buckley": {
+   "rec": "21-8",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/joaquin-buckley"
+  },
+  "kevin-holland": {
+   "rec": "29-15 (1 NC)",
+   "by": "w",
+   "nat": "United States",
+   "style": "Kung Fu",
+   "url": "https://www.ufc.com/athlete/kevin-holland"
+  },
+  "daniel-rodriguez": {
+   "rec": "20-6",
+   "by": "e",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/daniel-rodriguez"
+  },
+  "justin-gaethje": {
+   "rec": "28-5",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/justin-gaethje"
+  },
+  "ilia-topuria": {
+   "rec": "17-1",
+   "by": "w",
+   "nat": "Georgia and Spain",
+   "style": "Brazilian Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/ilia-topuria"
+  },
+  "arman-tsarukyan": {
+   "rec": "24-3",
+   "by": "w",
+   "nat": "Armenia",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/arman-tsarukyan"
+  },
+  "charles-oliveira": {
+   "rec": "37-11 (1 NC)",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/charles-oliveira"
+  },
+  "diego-lopes": {
+   "rec": "28-8",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/diego-lopes"
+  },
+  "paddy-pimblett": {
+   "rec": "24-4",
+   "by": "w",
+   "nat": "England",
+   "url": "https://www.ufc.com/athlete/paddy-pimblett",
+   "style": "Brazilian Jiu-Jitsu",
+   "own": 1
+  },
+  "max-holloway": {
+   "rec": "28-9",
+   "by": "w",
+   "nat": "United States",
+   "style": "Muay Thai",
+   "url": "https://www.ufc.com/athlete/max-holloway"
+  },
+  "benoit-saint-denis": {
+   "rec": "17-4 (1 NC)",
+   "by": "e",
+   "nat": "France",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/benoit-saint-denis"
+  },
+  "quillan-salkilld": {
+   "rec": "13-1",
+   "by": "e",
+   "nat": "Australia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/quillan-salkilld"
+  },
+  "mauricio-ruffy": {
+   "rec": "14-3",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/mauricio-ruffy"
+  },
+  "salahdine-parnasse": {
+   "rec": "24-2",
+   "by": "w",
+   "nat": "France",
+   "style": "MMA",
+   "own": 1
+  },
+  "mateusz-gamrot": {
+   "rec": "26-5 (1 NC)",
+   "by": "w",
+   "nat": "Poland",
+   "style": "Wrestling",
+   "url": "https://www.ufc.com/athlete/mateusz-gamrot"
+  },
+  "tom-nolan": {
+   "rec": "11-1",
+   "by": "w",
+   "nat": "Australia",
+   "url": "https://www.ufc.com/athlete/tom-nolan",
+   "style": "Striker",
+   "own": 1
+  },
+  "rafael-fiziev": {
+   "rec": "14-5",
+   "by": "w",
+   "nat": "Azerbaijan",
+   "style": "Muay Thai",
+   "url": "https://www.ufc.com/athlete/rafael-fiziev"
+  },
+  "dan-hooker": {
+   "rec": "24-15",
+   "by": "w",
+   "nat": "New Zealand",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/dan-hooker"
+  },
+  "renato-moicano": {
+   "rec": "21-7-1",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/renato-moicano"
+  },
+  "alexander-volkanovski": {
+   "rec": "28-4",
+   "by": "w",
+   "nat": "Australia",
+   "url": "https://www.ufc.com/athlete/alexander-volkanovski",
+   "style": "MMA",
+   "own": 1
+  },
+  "movsar-evloev": {
+   "rec": "20-0",
+   "by": "w",
+   "nat": "Russia",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/movsar-evloev"
+  },
+  "lerone-murphy": {
+   "rec": "17-1-1",
+   "by": "w",
+   "nat": "England",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/lerone-murphy"
+  },
+  "jean-silva": {
+   "rec": "18-3",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/jean-silva"
+  },
+  "kevin-vallejos": {
+   "rec": "18-1",
+   "by": "w",
+   "nat": "Argentina",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/kevin-vallejos"
+  },
+  "aljamain-sterling": {
+   "rec": "26-5",
+   "by": "w",
+   "nat": "United States",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/aljamain-sterling"
+  },
+  "arnold-allen": {
+   "rec": "21-4",
+   "by": "w",
+   "nat": "England",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/arnold-allen"
+  },
+  "yair-rodriguez": {
+   "rec": "21-5",
+   "by": "e",
+   "nat": "Mexico",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/yair-rodriguez"
+  },
+  "youssef-zalal": {
+   "rec": "18-6-1",
+   "by": "w",
+   "nat": "Morocco",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/youssef-zalal"
+  },
+  "steve-garcia": {
+   "rec": "19-6",
+   "by": "e",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/steve-garcia"
+  },
+  "aaron-pico": {
+   "rec": "14-5",
+   "by": "w",
+   "nat": "United States",
+   "style": "Boxing",
+   "url": "https://www.ufc.com/athlete/aaron-pico"
+  },
+  "patricio-pitbull": {
+   "rec": "38-9",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/patricio-freire"
+  },
+  "pat-sabatini": {
+   "rec": "22-5",
+   "by": "e",
+   "nat": "United States",
+   "style": "Brazilian Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/pat-sabatini"
+  },
+  "david-onama": {
+   "rec": "14-3",
+   "by": "w",
+   "nat": "Uganda",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/david-onama"
+  },
+  "josh-emmett": {
+   "rec": "19-7",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/josh-emmett"
+  },
+  "petr-yan": {
+   "rec": "20-5",
+   "by": "w",
+   "nat": "Russia",
+   "style": "Boxer",
+   "url": "https://www.ufc.com/athlete/petr-yan"
+  },
+  "merab-dvalishvili": {
+   "rec": "21-5",
+   "by": "w",
+   "nat": "Georgia",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/merab-dvalishvili"
+  },
+  "sean-o-malley": {
+   "rec": "20-3 (1 NC)",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/sean-omalley",
+   "style": "Striker",
+   "own": 1
+  },
+  "song-yadong": {
+   "rec": "24-9-1 (1 NC)",
+   "by": "w",
+   "nat": "China",
+   "style": "Boxer",
+   "url": "https://www.ufc.com/athlete/song-yadong"
+  },
+  "umar-nurmagomedov": {
+   "rec": "20-2",
+   "by": "w",
+   "nat": "Russia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/umar-nurmagomedov"
+  },
+  "mario-bautista": {
+   "rec": "18-3",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/mario-bautista"
+  },
+  "cory-sandhagen": {
+   "rec": "18-7",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/cory-sandhagen"
+  },
+  "payton-talbott": {
+   "rec": "11-1",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/payton-talbott",
+   "style": "Striker",
+   "own": 1
+  },
+  "david-martinez": {
+   "rec": "15-1",
+   "by": "w",
+   "nat": "Mexico",
+   "url": "https://www.ufc.com/athlete/david-martinez",
+   "style": "Striker",
+   "own": 1
+  },
+  "aiemann-zahabi": {
+   "rec": "14-3",
+   "by": "w",
+   "nat": "Canada",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/aiemann-zahabi"
+  },
+  "raul-rosas-jr": {
+   "rec": "13-1",
+   "by": "j",
+   "nat": "Mexico",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/raul-rosas-jr"
+  },
+  "marlon-vera": {
+   "rec": "24-12-1",
+   "by": "w",
+   "nat": "Ecuador",
+   "style": "Grappler",
+   "url": "https://www.ufc.com/athlete/marlon-vera"
+  },
+  "deiveson-figueiredo": {
+   "rec": "25-7-1",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Boxing",
+   "url": "https://www.ufc.com/athlete/deiveson-figueiredo"
+  },
+  "marcus-mcghee": {
+   "rec": "11-2",
+   "by": "w",
+   "nat": "United States",
+   "style": "Brazilian Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/marcus-mcghee"
+  },
+  "raoni-barcelos": {
+   "rec": "22-5",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/raoni-barcelos"
+  },
+  "bryce-mitchell": {
+   "rec": "19-4",
+   "by": "j",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/bryce-mitchell"
+  },
+  "joshua-van": {
+   "rec": "18-2",
+   "by": "w",
+   "nat": "Myanmar",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/joshua-van"
+  },
+  "manel-kape": {
+   "rec": "23-7",
+   "by": "w",
+   "nat": "Angola",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/manel-kape"
+  },
+  "alexandre-pantoja": {
+   "rec": "30-7",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/alexandre-pantoja"
+  },
+  "brandon-royval": {
+   "rec": "18-9",
+   "by": "w",
+   "nat": "United States",
+   "style": "Brawler",
+   "url": "https://www.ufc.com/athlete/brandon-royval"
+  },
+  "tatsuro-taira": {
+   "rec": "18-2",
+   "by": "w",
+   "nat": "Japan",
+   "url": "https://www.ufc.com/athlete/tatsuro-taira",
+   "style": "Grappler",
+   "own": 1
+  },
+  "kyoji-horiguchi": {
+   "rec": "36-6 (1 NC)",
+   "by": "w",
+   "nat": "Japan",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/kyoji-horiguchi"
+  },
+  "lone-er-kavanagh": {
+   "rec": "10-2",
+   "by": "w",
+   "nat": "England",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/loneer-kavanagh"
+  },
+  "brandon-moreno": {
+   "rec": "24-10-2",
+   "by": "w",
+   "nat": "Mexico",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/brandon-moreno"
+  },
+  "asu-almabayev": {
+   "rec": "24-3",
+   "by": "w",
+   "nat": "Kazakhstan",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/asu-almabayev"
+  },
+  "amir-albazi": {
+   "rec": "17-3",
+   "by": "w",
+   "nat": "Iraq",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/amir-albazi"
+  },
+  "ramazan-temirov": {
+   "rec": "20-3",
+   "by": "w",
+   "nat": "Uzbekistan",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/ramazan-temirov"
+  },
+  "tim-elliott": {
+   "rec": "22-14-1",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/tim-elliott"
+  },
+  "steve-erceg": {
+   "rec": "14-5",
+   "by": "w",
+   "nat": "Australia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/steve-erceg"
+  },
+  "sumudaerji": {
+   "rec": "20-7 (1 NC)",
+   "by": "w",
+   "nat": "China",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/sumudaerji"
+  },
+  "tagir-ulanbekov": {
+   "rec": "17-3",
+   "by": "w",
+   "nat": "Russia",
+   "style": "Wrestling",
+   "url": "https://www.ufc.com/athlete/tagir-ulanbekov"
+  },
+  "alex-perez": {
+   "rec": "26-11 (1 NC)",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/alex-perez"
+  },
+  "roberto-soldic": {
+   "rec": "22-4",
+   "by": "e",
+   "nat": "Croatia"
+  },
+  "chidi-njokuani": {
+   "rec": "26-12 (1 NC)",
+   "by": "e",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/chidi-njokuani"
+  },
+  "ignacio-bahamondes": {
+   "rec": "18-7",
+   "by": "e",
+   "nat": "Chile",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/ignacio-bahamondes"
+  },
+  "geoff-neal": {
+   "rec": "16-8",
+   "by": "e",
+   "nat": "United States",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/geoff-neal"
+  },
+  "chris-curtis": {
+   "rec": "32-13 (1 NC)",
+   "by": "e",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/chris-curtis"
+  },
+  "diego-ferreira": {
+   "rec": "20-7",
+   "by": "e",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/diego-ferreira"
+  },
+  "marquel-mederos": {
+   "rec": "12-1-1",
+   "by": "e",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/marquel-mederos"
+  },
+  "magomed-zaynukov": {
+   "rec": "9-0",
+   "by": "e",
+   "nat": "Russia",
+   "url": "https://www.ufc.com/athlete/magomed-zaynukov"
+  },
+  "piero-guaylupo": {
+   "rec": "12-0",
+   "by": "e"
+  },
+  "steven-asplund": {
+   "rec": "8-2",
+   "by": "e",
+   "nat": "United States",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/steven-asplund"
+  },
+  "gokhan-saricam": {
+   "rec": "12-2",
+   "by": "e",
+   "nat": "Turkey",
+   "style": "Boxing",
+   "url": "https://www.ufc.com/athlete/gokhan-saricam"
+  },
+  "gilbert-urbina": {
+   "rec": "8-5",
+   "by": "e",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/gilbert-urbina"
+  },
+  "robert-valentin": {
+   "rec": "13-6",
+   "by": "e",
+   "nat": "Switzerland",
+   "url": "https://www.ufc.com/athlete/robert-valentin-frey"
+  },
+  "ryan-spann": {
+   "rec": "24-12",
+   "by": "e",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/ryan-spann"
+  },
+  "louie-sutherland": {
+   "rec": "11-6",
+   "by": "e",
+   "nat": "Scotland",
+   "style": "Brawler",
+   "url": "https://www.ufc.com/athlete/louie-sutherland"
+  },
+  "alden-coria": {
+   "rec": "13-4 (1 NC)",
+   "by": "e",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/alden-coria"
+  },
+  "michael-aljarouj": {
+   "rec": "13-4 (2 NC)",
+   "by": "e",
+   "nat": "France"
+  },
+  "kennedy-nzechukwu": {
+   "rec": "14-7-1",
+   "by": "e",
+   "nat": "Nigeria",
+   "style": "Wrestler",
+   "url": "https://www.ufc.com/athlete/kennedy-nzechukwu"
+  },
+  "elisha-ellison": {
+   "rec": "5-3",
+   "by": "e",
+   "nat": "United States",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/elisha-ellison"
+  },
+  "john-garza": {
+   "rec": "7-2",
+   "by": "w",
+   "nat": "United States"
+  },
+  "toshiomi-kazama": {
+   "rec": "11-5",
+   "by": "e",
+   "nat": "Japan",
+   "style": "Brazilian Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/toshiomi-kazama"
+  },
+  "vinicius-oliveira": {
+   "rec": "24-4",
+   "by": "e",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/vinicius-oliveira"
+  },
+  "neil-magny": {
+   "rec": "32-15",
+   "by": "e",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/neil-magny"
+  },
+  "daniil-donchenko": {
+   "rec": "16-2",
+   "by": "e",
+   "nat": "Ukraine",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/daniil-donchenko"
+  },
+  "azamat-bekoev": {
+   "rec": "20-5",
+   "by": "e",
+   "nat": "Russia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/azamat-bekoev"
+  },
+  "eric-mcconico": {
+   "rec": "11-5-1",
+   "by": "e",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/eric-mcconico"
+  },
+  "yadier-del-valle": {
+   "rec": "11-1",
+   "by": "e",
+   "nat": "Cuba",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/yadier-del-valle"
+  },
+  "ezra-elliott": {
+   "rec": "8-0",
+   "by": "e",
+   "nat": "United States"
+  },
+  "damian-piwowarczyk": {
+   "rec": "12-4",
+   "by": "e"
+  },
+  "felipe-franco": {
+   "rec": "11-3",
+   "by": "e",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/felipe-franco"
+  },
+  "trent-miller": {
+   "rec": "10-3",
+   "by": "e"
+  },
+  "nick-klein": {
+   "rec": "6-4",
+   "by": "e",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/nick-klein"
+  },
+  "ramon-taveras": {
+   "rec": "10-4",
+   "by": "e",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/ramon-taveras"
+  },
+  "roman-puga": {
+   "rec": "6-1",
+   "by": "e"
+  },
+  "jamall-emmers": {
+   "rec": "23-8",
+   "by": "e",
+   "nat": "United States",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/jamall-emmers"
+  },
+  "ramiro-jimenez": {
+   "rec": "11-0",
+   "by": "e",
+   "born": "Mexico",
+   "url": "https://www.ufc.com/athlete/ramiro-jimenez"
+  },
+  "ty-miller": {
+   "rec": "8-0",
+   "by": "e",
+   "nat": "United States",
+   "style": "Boxing",
+   "url": "https://www.ufc.com/athlete/ty-miller"
+  },
+  "christopher-alvidrez": {
+   "rec": "7-1",
+   "by": "e",
+   "born": "United States",
+   "url": "https://www.ufc.com/athlete/christopher-alvidrez"
+  },
+  "gable-steveson": {
+   "rec": "4-0",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/gable-steveson"
+  },
+  "terrance-chatman": {
+   "rec": "5-2",
+   "by": "w",
+   "nat": "United States"
+  },
+  "lance-gibson-jr": {
+   "rec": "10-2",
+   "by": "w",
+   "nat": "Canada",
+   "url": "https://www.ufc.com/athlete/lance-gibson-jr"
+  },
+  "michael-johnson": {
+   "rec": "25-20",
+   "by": "j",
+   "nat": "United States",
+   "style": "Boxing",
+   "url": "https://www.ufc.com/athlete/michael-johnson"
+  },
+  "marc-andre-barriault": {
+   "rec": "17-11 (1 NC)",
+   "by": "j",
+   "nat": "Canada",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/marc-andre-barriault"
+  },
+  "tresean-gore": {
+   "rec": "7-4",
+   "by": "w",
+   "nat": "United States",
+   "style": "Boxing",
+   "url": "https://www.ufc.com/athlete/tresean-gore"
+  },
+  "serhiy-sidey": {
+   "rec": "12-2",
+   "by": "w",
+   "nat": "Canada",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/serhiy-sidey"
+  },
+  "louis-lee-scott": {
+   "born": "England",
+   "url": "https://www.ufc.com/athlete/louis-lee-scott"
+  },
+  "tanner-boser": {
+   "rec": "22-11-1",
+   "by": "w",
+   "nat": "Canada",
+   "style": "Karate",
+   "url": "https://www.ufc.com/athlete/tanner-boser"
+  },
+  "jose-montanha": {
+   "url": "https://www.ufc.com/athlete/jose-montanha"
+  },
+  "cam-nelson": {
+   "rec": "8-1",
+   "by": "w",
+   "nat": "Canada"
+  },
+  "sean-clancy-jr": {},
+  "julien-leblanc": {
+   "rec": "10-3",
+   "by": "w",
+   "nat": "Canada",
+   "url": "https://www.ufc.com/athlete/julien-leblanc"
+  },
+  "vlasto-cepo": {
+   "rec": "14-4",
+   "by": "w",
+   "nat": "Serbia",
+   "url": "https://www.ufc.com/athlete/vlasto-cepo"
+  },
+  "modestas-bukauskas": {
+   "rec": "21-7",
+   "by": "w",
+   "nat": "Lithuania",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/modestas-bukauskas"
+  },
+  "jimmy-crute": {
+   "rec": "14-4-2",
+   "by": "w",
+   "nat": "Australia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/jim-crute"
+  },
+  "ben-johnston": {
+   "rec": "5-2",
+   "by": "w",
+   "nat": "Australia",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/benjamin-johnston"
+  },
+  "preston-la-grange": {},
+  "jonathan-micallef": {
+   "rec": "10-1",
+   "by": "w",
+   "nat": "Australia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/jonathan-micallef"
+  },
+  "sam-patterson": {
+   "rec": "15-3-1",
+   "by": "w",
+   "nat": "England",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/sam-patterson"
+  },
+  "marwan-rahiki": {
+   "rec": "9-0",
+   "by": "w",
+   "nat": "Morocco",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/marwan-rahiki"
+  },
+  "joosang-yoo": {
+   "rec": "9-1",
+   "by": "w",
+   "nat": "South Korea",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/joo-sang-yoo"
+  },
+  "kaan-ofli": {
+   "rec": "15-4-1",
+   "by": "j",
+   "nat": "Australia",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/kaan-ofli"
+  },
+  "joanderson-brito": {
+   "rec": "19-5-1",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/joanderson-brito"
+  },
+  "cody-garbrandt": {
+   "rec": "15-8",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/cody-garbrandt"
+  },
+  "carlos-vera": {
+   "rec": "12-4",
+   "by": "w",
+   "nat": "Ecuador",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/carlos-vera"
+  },
+  "jovan-leka": {
+   "rec": "14-2",
+   "by": "w",
+   "nat": "Serbia",
+   "url": "https://www.ufc.com/athlete/jovan-leka"
+  },
+  "thomas-petersen": {
+   "rec": "11-5",
+   "by": "w",
+   "nat": "United States",
+   "style": "Boxer",
+   "url": "https://www.ufc.com/athlete/thomas-petersen"
+  },
+  "taner-trembley": {},
+  "manolo-zecchini": {
+   "rec": "11-5",
+   "by": "w",
+   "nat": "Italy",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/manolo-zecchini"
+  },
+  "mitch-raposo": {
+   "rec": "11-3",
+   "by": "j",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/mitch-raposo"
+  },
+  "sean-king-iii": {},
+  "ollie-schmid": {
+   "rec": "4-3",
+   "by": "w",
+   "nat": "Hungary",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/ollie-schmid"
+  },
+  "cezary-oleksiejczuk": {
+   "rec": "17-3",
+   "by": "w",
+   "nat": "Poland",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/cezary-oleksiejczuk"
+  },
+  "ryan-loder": {
+   "rec": "8-3",
+   "by": "j",
+   "nat": "United States",
+   "style": "Wrestling",
+   "url": "https://www.ufc.com/athlete/ryan-loder"
+  },
+  "jorge-masvidal": {
+   "rec": "35-17",
+   "by": "j",
+   "nat": "United States",
+   "style": "Boxer",
+   "url": "https://www.ufc.com/athlete/jorge-masvidal"
+  },
+  "mike-perry": {
+   "rec": "14-8",
+   "by": "j",
+   "nat": "United States",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/mike-perry"
+  },
+  "anthony-wint": {
+   "rec": "8-0",
+   "by": "w",
+   "nat": "United States"
+  },
+  "allen-frye-jr": {
+   "rec": "6-1",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/allen-frye-jr"
+  },
+  "charles-jourdain": {
+   "rec": "18-8-1",
+   "by": "w",
+   "nat": "Canada",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/charles-jourdain"
+  },
+  "rob-font": {
+   "rec": "22-10",
+   "by": "w",
+   "nat": "United States",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/rob-font"
+  },
+  "ryan-gandra": {
+   "rec": "10-1",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/ryan-gandra"
+  },
+  "brunno-ferreira": {
+   "rec": "15-4",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Grappler",
+   "url": "https://www.ufc.com/athlete/brunno-ferreira"
+  },
+  "luis-hernandez": {},
+  "mickey-gall": {
+   "rec": "7-7",
+   "by": "w",
+   "nat": "United States",
+   "style": "Brazilian Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/mickey-gall"
+  },
+  "billy-quarantillo": {
+   "rec": "18-8",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/billy-quarantillo"
+  },
+  "adam-livingston": {},
+  "mike-davis": {
+   "rec": "12-4",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/mike-davis"
+  },
+  "richie-miranda": {
+   "rec": "13-2",
+   "by": "w",
+   "nat": "United States"
+  },
+  "dustin-jacoby": {
+   "rec": "22-9-1",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/dustin-jacoby"
+  },
+  "ion-cutelaba": {
+   "rec": "20-12-1 (1 NC)",
+   "by": "w",
+   "nat": "Moldova",
+   "style": "Sambo",
+   "url": "https://www.ufc.com/athlete/ion-cutelaba"
+  },
+  "volkan-oezdemir": {
+   "rec": "21-8",
+   "by": "w",
+   "nat": "Switzerland",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/volkan-oezdemir"
+  },
+  "roman-dolidze": {
+   "rec": "15-6",
+   "by": "w",
+   "nat": "Georgia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/roman-dolidze"
+  },
+  "junior-tafa": {
+   "rec": "7-6",
+   "by": "w",
+   "nat": "Australia",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/junior-tafa"
+  },
+  "rodolfo-bellato": {
+   "rec": "13-3-1 (1 NC)",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/rodolfo-bellato"
+  },
+  "zhang-mingyang": {
+   "rec": "19-8",
+   "by": "w",
+   "nat": "China",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/zhang-mingyang"
+  },
+  "brendson-ribeiro": {
+   "rec": "17-11 (1 NC)",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/brendson-ribeiro"
+  },
+  "ibo-aslan": {
+   "rec": "14-4",
+   "by": "w",
+   "nat": "Turkey",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/ibo-aslan"
+  },
+  "oumar-sy": {
+   "rec": "12-3",
+   "by": "w",
+   "nat": "France",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/oumar-sy"
+  },
+  "bruno-lopes": {
+   "rec": "14-4",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/bruno-lopes"
+  },
+  "billy-elekana": {
+   "rec": "10-2",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/billy-elekana"
+  },
+  "julius-walker": {
+   "rec": "7-3",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/julius-walker"
+  },
+  "diyar-nurgozhay": {
+   "rec": "12-2",
+   "by": "w",
+   "nat": "Kazakhstan",
+   "url": "https://www.ufc.com/athlete/diyar-nurgozhay"
+  },
+  "uran-satybaldiev": {
+   "rec": "10-1",
+   "by": "w",
+   "nat": "Kyrgyzstan",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/uran-satybaldiev"
+  },
+  "kevin-christian": {
+   "rec": "9-4",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/kevin-christian"
+  },
+  "iwo-baraniewski": {
+   "rec": "9-0",
+   "by": "w",
+   "nat": "Poland",
+   "style": "Judo",
+   "url": "https://www.ufc.com/athlete/iwo-baraniewski"
+  },
+  "luke-fernandez": {
+   "rec": "6-1",
+   "by": "w",
+   "nat": "United States",
+   "style": "Boxer",
+   "url": "https://www.ufc.com/athlete/luke-fernandez"
+  },
+  "rafael-tobias": {
+   "rec": "14-3",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/rafael-tobias"
+  },
+  "christian-edwards": {
+   "rec": "8-5",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/christian-edwards"
+  },
+  "levi-rodrigues-jr": {
+   "rec": "5-2 (1 NC)",
+   "by": "w",
+   "nat": "Brazil",
+   "url": "https://www.ufc.com/athlete/levi-rodrigues-jr"
+  },
+  "magomed-tuchalov": {
+   "rec": "6-0",
+   "by": "w",
+   "nat": "Russia",
+   "url": "https://www.ufc.com/athlete/magomed-tuchalov"
+  },
+  "muhammad-saidov": {
+   "rec": "10-0",
+   "by": "w",
+   "nat": "Russia"
+  },
+  "lucas-fernando": {
+   "rec": "14-3",
+   "by": "w",
+   "nat": "Brazil",
+   "url": "https://www.ufc.com/athlete/lucas-fernando"
+  },
+  "liu-ce": {
+   "rec": "4-1",
+   "by": "w",
+   "nat": "China"
+  },
+  "jamahal-hill": {
+   "rec": "13-3 (1 NC)",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/jamahal-hill"
+  },
+  "joseph-morales": {
+   "rec": "15-2",
+   "by": "j",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/joseph-morales"
+  },
+  "kai-kara-france": {
+   "rec": "25-12 (1 NC)",
+   "by": "w",
+   "nat": "New Zealand",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/kai-kara-france"
+  },
+  "bruno-gustavo-da-silva": {
+   "rec": "15-9-2 (1 NC)",
+   "by": "w",
+   "nat": "Brazil"
+  },
+  "ode-osbourne": {
+   "rec": "13-9 (2 NC)",
+   "by": "w",
+   "nat": "Jamaica",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/ode-osbourne"
+  },
+  "cody-durden": {
+   "rec": "18-11-1",
+   "by": "w",
+   "nat": "United States",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/cody-durden"
+  },
+  "charles-johnson": {
+   "rec": "20-9",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/charles-johnson"
+  },
+  "alessandro-costa": {
+   "rec": "17-5",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/alessandro-costa"
+  },
+  "park-hyun-sung": {
+   "rec": "10-2",
+   "by": "w",
+   "nat": "South Korea"
+  },
+  "clayton-carpenter": {
+   "rec": "8-3",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/clayton-carpenter"
+  },
+  "edgar-chairez": {
+   "rec": "14-6",
+   "by": "w",
+   "nat": "Mexico",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/edgar-chairez"
+  },
+  "kevin-borjas": {
+   "rec": "11-6",
+   "by": "w",
+   "nat": "Peru",
+   "url": "https://www.ufc.com/athlete/kevin-borjas"
+  },
+  "ronaldo-rodriguez": {
+   "rec": "17-3",
+   "by": "w",
+   "nat": "Mexico",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/luis-rodriguez"
+  },
+  "andre-lima": {
+   "rec": "12-1",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/andre-lima"
+  },
+  "rei-tsuruya": {
+   "rec": "12-1",
+   "by": "w",
+   "nat": "Japan",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/rei-tsuruya"
+  },
+  "lucas-rocha": {
+   "rec": "18-2",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Muay Thai",
+   "url": "https://www.ufc.com/athlete/lucas-rocha"
+  },
+  "jose-ochoa": {
+   "rec": "9-2",
+   "by": "w",
+   "nat": "Peru",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/jose-ochoa"
+  },
+  "nyamjargal-tumendemberel": {
+   "rec": "10-1",
+   "by": "w",
+   "nat": "Mongolia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/nyamjargal-tumendemberel"
+  },
+  "choi-dong-hun": {
+   "rec": "9-0",
+   "by": "w",
+   "nat": "South Korea"
+  },
+  "alibi-idiris": {
+   "rec": "11-1 (1 NC)",
+   "by": "j",
+   "nat": "Kazakhstan",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/alibi-idiris"
+  },
+  "imanol-rodriguez": {
+   "rec": "7-0",
+   "by": "w",
+   "nat": "Mexico",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/imanol-rodriguez"
+  },
+  "eduardo-henrique": {
+   "rec": "15-3",
+   "by": "w",
+   "nat": "Brazil"
+  },
+  "namsrai-batbayar": {
+   "rec": "10-2",
+   "by": "w",
+   "nat": "Mongolia"
+  },
+  "bilal-hasan": {
+   "rec": "10-0 (1 NC)",
+   "by": "w",
+   "nat": "Indonesia"
+  },
+  "nilson-rojas": {
+   "rec": "9-1",
+   "by": "w",
+   "nat": "Peru"
+  },
+  "fabia-sintes": {
+   "rec": "12-3",
+   "by": "w",
+   "nat": "Spain"
+  },
+  "davey-grant": {
+   "rec": "18-8",
+   "by": "w",
+   "nat": "England",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/davey-grant"
+  },
+  "farid-basharat": {
+   "rec": "16-0",
+   "by": "w",
+   "nat": "Afghanistan",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/farid-basharat"
+  },
+  "ricky-simon": {
+   "rec": "22-7-1",
+   "by": "w",
+   "nat": "United States",
+   "style": "Wrestling",
+   "url": "https://www.ufc.com/athlete/ricky-simon"
+  },
+  "said-nurmagomedov": {
+   "rec": "18-5",
+   "by": "w",
+   "nat": "Russia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/said-nurmagomedov"
+  },
+  "montel-jackson": {
+   "rec": "15-4",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/montel-jackson"
+  },
+  "chris-gutierrez": {
+   "rec": "22-7-2",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/chris-gutierrez"
+  },
+  "jonathan-martinez": {
+   "rec": "19-6",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/jonathan-martinez"
+  },
+  "alateng-heili": {
+   "rec": "17-10-2",
+   "by": "w",
+   "nat": "China",
+   "style": "Wrestling",
+   "url": "https://www.ufc.com/athlete/heili-alateng"
+  },
+  "kyler-phillips": {
+   "rec": "12-5",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/kyler-phillips"
+  },
+  "john-castaneda": {
+   "rec": "21-8-1",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/john-castaneda"
+  },
+  "adrian-yanez": {
+   "rec": "18-6-1",
+   "by": "w",
+   "nat": "United States",
+   "style": "Boxer",
+   "url": "https://www.ufc.com/athlete/adrian-yanez"
+  },
+  "saimon-oliveira": {
+   "rec": "18-7",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/saimon-oliveira"
+  },
+  "victor-henry": {
+   "rec": "25-7 (1 NC)",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/victor-henry"
+  },
+  "chad-anheliger": {
+   "rec": "13-8",
+   "by": "w",
+   "nat": "Canada",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/chad-anheliger"
+  },
+  "garrett-armfield": {
+   "rec": "10-5",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/garrett-armfield"
+  },
+  "da-mon-blackshear": {
+   "rec": "17-8-1",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/damon-blackshear"
+  },
+  "cristian-quinonez": {
+   "rec": "19-5",
+   "by": "w",
+   "nat": "Mexico",
+   "style": "Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/cristian-quinonez"
+  },
+  "cameron-saaiman": {
+   "rec": "9-3",
+   "by": "w",
+   "nat": "South Africa",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/cameron-saaiman"
+  },
+  "rinya-nakamura": {
+   "rec": "10-1",
+   "by": "w",
+   "nat": "Japan",
+   "style": "Wrestler",
+   "url": "https://www.ufc.com/athlete/rinya-nakamura"
+  },
+  "jafel-filho": {
+   "rec": "17-5",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Grappler",
+   "url": "https://www.ufc.com/athlete/jafel-filho"
+  },
+  "muin-gafurov": {
+   "rec": "20-7",
+   "by": "w",
+   "nat": "Tajikistan",
+   "style": "Sambo",
+   "url": "https://www.ufc.com/athlete/muin-gafurov"
+  },
+  "rafael-estevam": {
+   "rec": "14-1",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/rafael-estevam"
+  },
+  "timothy-cuamba": {
+   "rec": "10-4",
+   "by": "w",
+   "nat": "United States",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/timothy-cuamba"
+  },
+  "bernardo-sopaj": {
+   "rec": "13-3",
+   "by": "w",
+   "nat": "Albania"
+  },
+  "angel-pacheco": {
+   "rec": "7-4",
+   "by": "w",
+   "nat": "United States",
+   "style": "Boxing",
+   "url": "https://www.ufc.com/athlete/angel-pacheco"
+  },
+  "jean-matsumoto": {
+   "rec": "18-2",
+   "by": "w",
+   "nat": "Brazil",
+   "style": "Muay Thai",
+   "url": "https://www.ufc.com/athlete/jean-matsumoto"
+  },
+  "lee-chang-ho": {
+   "rec": "11-2",
+   "by": "w",
+   "nat": "South Korea",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/chang-ho-lee"
+  },
+  "xiao-long": {
+   "rec": "27-12",
+   "by": "w",
+   "nat": "China",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/xiao-long"
+  },
+  "cody-haddon": {
+   "rec": "9-1",
+   "by": "w",
+   "nat": "Australia",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/cody-haddon"
+  },
+  "you-su-young": {
+   "rec": "16-4 (2 NC)",
+   "by": "w",
+   "nat": "South Korea"
+  },
+  "kai-asakura": {
+   "rec": "23-6",
+   "by": "w",
+   "nat": "Japan",
+   "url": "https://www.ufc.com/athlete/kai-asakura"
+  },
+  "colby-thicknesse": {
+   "rec": "9-1",
+   "by": "w",
+   "nat": "Australia",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/colby-thicknesse"
+  },
+  "aleksandre-topuria": {
+   "rec": "7-1",
+   "by": "w",
+   "nat": "Georgia",
+   "style": "Boxing",
+   "url": "https://www.ufc.com/athlete/aleksandre-topuria"
+  },
+  "elijah-smith": {
+   "rec": "10-1",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/elijah-smith"
+  },
+  "josias-musasa": {
+   "rec": "8-2",
+   "by": "w",
+   "nat": "DR Congo",
+   "style": "Kickboxer",
+   "url": "https://www.ufc.com/athlete/josias-musasa"
+  },
+  "luis-gurule": {
+   "rec": "11-4",
+   "by": "w",
+   "nat": "United States",
+   "url": "https://www.ufc.com/athlete/luis-gurule"
+  },
+  "malcolm-wellmaker": {
+   "rec": "10-2",
+   "by": "w",
+   "nat": "United States",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/malcolm-wellmaker"
+  },
+  "john-yannis": {
+   "rec": "10-5",
+   "by": "w",
+   "nat": "United States",
+   "style": "Freestyle",
+   "url": "https://www.ufc.com/athlete/john-yannis"
+  },
+  "santiago-luna": {
+   "rec": "8-1",
+   "by": "w",
+   "nat": "Mexico",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/santiago-luna"
+  },
+  "jakub-wiklacz": {
+   "rec": "18-3-2",
+   "by": "w",
+   "nat": "Poland",
+   "style": "Grappler",
+   "url": "https://www.ufc.com/athlete/jakub-wiklacz"
+  },
+  "ethyn-ewing": {
+   "rec": "10-2",
+   "by": "w",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/ethyn-ewing"
+  },
+  "lawrence-lui": {
+   "rec": "8-2",
+   "by": "w",
+   "nat": "New Zealand",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/lawrence-lui"
+  },
+  "hecher-sosa": {
+   "rec": "15-1",
+   "by": "j",
+   "nat": "Spain",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/hecher-sosa"
+  },
+  "jamie-siraj": {
+   "rec": "14-4",
+   "by": "w",
+   "nat": "Canada",
+   "url": "https://www.ufc.com/athlete/jamie-siraj"
+  },
+  "mark-vologdin": {
+   "rec": "12-5-2",
+   "by": "w",
+   "nat": "Russia",
+   "style": "Karate",
+   "url": "https://www.ufc.com/athlete/mark-vologdin"
+  },
+  "adrian-luna-martinetti": {
+   "rec": "17-2",
+   "by": "j",
+   "nat": "Ecuador",
+   "url": "https://www.ufc.com/athlete/juan-martinetti"
+  },
+  "juan-diaz": {
+   "rec": "16-1-1",
+   "by": "w",
+   "nat": "Peru",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/juan-diaz"
+  },
+  "abdul-hussein": {
+   "rec": "16-2",
+   "by": "w",
+   "nat": "Finland"
+  },
+  "borislav-nikolic": {
+   "rec": "17-2",
+   "by": "w",
+   "nat": "Serbia"
+  },
+  "hector-santiago": {
+   "rec": "7-1",
+   "by": "w",
+   "nat": "Brazil"
+  },
+  "francesco-nuzzi": {
+   "rec": "12-2 (2 NC)",
+   "by": "w",
+   "nat": "Italy"
+  }
+ },
+ "others": {
+  "Light heavyweight": [
+   "Dustin Jacoby",
+   "Ion Cuțelaba",
+   "Volkan Oezdemir",
+   "Roman Dolidze",
+   "Junior Tafa",
+   "Rodolfo Bellato",
+   "Zhang Mingyang",
+   "Brendson Ribeiro",
+   "İbo Aslan",
+   "Oumar Sy",
+   "Bruno Lopes",
+   "Billy Elekana",
+   "Julius Walker",
+   "Diyar Nurgozhay",
+   "Uran Satybaldiev",
+   "Kevin Christian",
+   "Iwo Baraniewski",
+   "Luke Fernandez",
+   "Rafael Tobias",
+   "Christian Edwards",
+   "Levi Rodrigues Jr.",
+   "Magomed Tuchalov",
+   "Muhammad Saidov",
+   "Lucas Fernando",
+   "Liu Ce",
+   "Jamahal Hill"
+  ],
+  "Flyweight": [
+   "Joseph Morales",
+   "Kai Kara-France",
+   "Bruno Gustavo da Silva",
+   "Ode' Osbourne",
+   "Cody Durden",
+   "Charles Johnson",
+   "Alessandro Costa",
+   "Park Hyun-sung",
+   "Clayton Carpenter",
+   "Édgar Cháirez",
+   "Kevin Borjas",
+   "Ronaldo Rodríguez",
+   "André Lima",
+   "Rei Tsuruya",
+   "Lucas Rocha",
+   "Jose Ochoa",
+   "Nyamjargal Tumendemberel",
+   "Choi Dong-hun",
+   "Alibi Idiris",
+   "Imanol Rodríguez",
+   "Eduardo Henrique",
+   "Namsrai Batbayar",
+   "Bilal Hasan",
+   "Nilson Rojas",
+   "Fabià Sintes"
+  ],
+  "Bantamweight": [
+   "Davey Grant",
+   "Farid Basharat",
+   "Ricky Simón",
+   "Said Nurmagomedov",
+   "Montel Jackson",
+   "Chris Gutiérrez",
+   "Jonathan Martinez",
+   "Alateng Heili",
+   "Kyler Phillips",
+   "John Castañeda",
+   "Adrian Yañez",
+   "Saimon Oliveira",
+   "Victor Henry",
+   "Chad Anheliger",
+   "Garrett Armfield",
+   "Da'Mon Blackshear",
+   "Cristian Quiñónez",
+   "Cameron Saaiman",
+   "Rinya Nakamura",
+   "Jafel Filho",
+   "Muin Gafurov",
+   "Rafael Estevam",
+   "Timothy Cuamba",
+   "Bernardo Sopaj",
+   "Angel Pacheco",
+   "Jean Matsumoto",
+   "Lee Chang-ho",
+   "Xiao Long",
+   "Cody Haddon",
+   "You Su-young",
+   "Kai Asakura",
+   "Colby Thicknesse",
+   "Aleksandre Topuria",
+   "Elijah Smith",
+   "Josias Musasa",
+   "Luis Gurule",
+   "Malcolm Wellmaker",
+   "John Yannis",
+   "Santiago Luna",
+   "Jakub Wikłacz",
+   "Ethyn Ewing",
+   "Lawrence Lui",
+   "Hecher Sosa",
+   "Jamie Siraj",
+   "Mark Vologdin",
+   "Adrián Luna Martinetti",
+   "Juan Díaz",
+   "Abdul Hussein",
+   "Borislav Nikolić",
+   "Hector Santiago",
+   "Francesco Nuzzi"
+  ]
+ }
+}
