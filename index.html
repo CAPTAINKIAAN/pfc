@@ -50,6 +50,8 @@ ul{list-style:none;margin:0;padding:0}
 #top>header{position:absolute;inset:0 0 auto;z-index:2;color:#fff;background:linear-gradient(#0d0820e6 0 72%,#0d082000)}#top{position:relative}
 #top>header .band{padding-block:18px 0}
 header h1{text-shadow:3px 3px 0 #a83d6e;font-size:clamp(20px,3.4vw,30px);overflow-wrap:anywhere}
+.snd{display:inline-flex;align-items:center;gap:8px;min-width:44px;justify-content:center;padding:6px 10px;color:#fff1e0}.snd svg{width:20px;height:20px;fill:currentColor;shape-rendering:crispEdges}.snd[aria-pressed=true]{background:#ffc93c;color:#0d0820;border-color:#fff1e0}.snd[aria-pressed=false]{color:var(--soft)}.snd[aria-pressed=false] span{text-decoration:line-through;text-decoration-thickness:2px}
+@media(max-width:600px){header .band>.row:not(:has(#openset:not([hidden]))){flex-wrap:nowrap;align-items:flex-start}#hdr{gap:6px;flex:none}.snd span{display:none}.snd[aria-pressed=false] svg{opacity:.45}}
 nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
 nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border:3px solid transparent}
 nav a[aria-current]{background:#ffc93c;color:#0d0820;border-color:#0d0820}
@@ -57,7 +59,7 @@ nav a[aria-current]{background:#ffc93c;color:#0d0820;border-color:#0d0820}
 </style>
 <div id="top"><header><div class="band">
  <div class="row" style="justify-content:space-between"><h1 id="lname">Pop Fighting Championship</h1>
- <button id="openset" hidden style="border-color:#fff">League settings</button></div>
+ <div class="row" id="hdr"><button id="sndm" class="snd" aria-label="Music"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 0h7v7H7V5h2V3H4v6H1V7h2z"/></svg><span>Music</span></button><button id="sndf" class="snd" aria-label="Sound effects"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 3h2V2h1V1h2v8H3V8H2V7H0zM6 3h1v4H6zM8 1h1v1h1v6H9v1H8V8h1V2H8z"/></svg><span>Effects</span></button><button id="openset" hidden style="border-color:#fff">League settings</button></div></div>
  <nav><a href="#home">Home</a><a href="#auction">Auction</a><a href="#teams">Teams</a><a href="#market">Market</a><a href="#events">Events</a><a href="#table">Table</a><a href="#profile">Profile</a></nav>
 </div></header>
 <style>
@@ -242,6 +244,7 @@ body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumb
 <script src="cloud.js"></script>
 <script src="skyline.js"></script>
 <script src="arena.js"></script>
+<script src="sound.js"></script>
 <script src="dropdown.js"></script>
 <script src="legends.js"></script>
 <script src="fights.js"></script>
@@ -360,7 +363,7 @@ const S={run:null,league:undefined,cur:{},managers:[],bids:[],sales:[],rentals:[
 let db=null,cfg=cfgOf(null),end=0,span=1,sig='',busy=false,draft=null,busyTick=false,retryAt=0,idle=0,shut=0;const GAP=window.__gap??4500,TAB=Math.random().toString(36).slice(2);
 const seen={};
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
-let tt;const toast=m=>{$('toast').textContent=m;try{$('toast').hidePopover();$('toast').showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{$('toast').hidePopover()}catch{}},4500)};
+let tt;const toast=m=>{Sound.say(m);$('toast').textContent=m;try{$('toast').hidePopover();$('toast').showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{$('toast').hidePopover()}catch{}},4500)};
 const put=(id,h)=>{const e=$(id);if(e._h===h)return;const f=document.activeElement?.id;e._h=h;e.innerHTML=h;if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})};
 const run=async fn=>{if(!db)return toast('The league isn’t connected yet.');if(busy)return;busy=true;try{return await fn()}catch(e){toast(e?.code==='permission-denied'?'That isn’t allowed right now. Refresh the page and try again.':e?.code==='resource-exhausted'?'The site has hit today’s free limit. It resets around 8am UK time.':'That didn’t save. Check your connection and try again.')}finally{busy=false}};
 const twice=(b,label,fn)=>{if(b._arm){clearTimeout(b._arm);b._arm=0;b.textContent=b._t;fn()}else{b._t=b.textContent;b.textContent=label;b._arm=setTimeout(()=>{b._arm=0;b.textContent=b._t},4000)}};
@@ -382,8 +385,9 @@ const day=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?n
 
 const short=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 /* ---------- drawing ---------- */
-function views(){let v=location.hash.slice(1).split('/')[0];if(!['home','auction','teams','market','events','table','profile'].includes(v))v='home';document.body.dataset.view=v;document.querySelectorAll('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
-function clockSig(){const n=live()?[S.cur.n,S.cur.k,going()?.on?1:0].join('|'):'';if(n===sig)return;sig=n;span=cfg.open*1e3;end=n?Date.now()+span:0;if(n){const low=(S.cur.high?.amt||0)+1;$('bidamt').value=low;if(S.cur.k&&S.cur.high)window.Arena?.bid()}}
+function views(){let v=location.hash.slice(1).split('/')[0];if(!['home','auction','teams','market','events','table','profile'].includes(v))v='home';document.body.dataset.view=v;Sound.fast(v==='auction');document.querySelectorAll('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function clockSig(){const n=live()?[S.cur.n,S.cur.k,going()?.on?1:0].join('|'):'';if(n===sig)return;sig=n;span=cfg.open*1e3;end=n?Date.now()+span:0;if(n){const low=(S.cur.high?.amt||0)+1;$('bidamt').value=low;const h=S.cur.high?`${S.cur.high.m}|${S.cur.high.amt}`:'',o=S.cur.out?.length||0;if(lotWas.n&&lotWas.n!==S.cur.n)Sound.fx('lot');else if(lotWas.n){if(h&&h!==lotWas.h){Sound.fx('bid');window.Arena?.bid()}else if(o>lotWas.o)Sound.fx('out')}lotWas={n:S.cur.n,h,o}}else lotWas={n:lotWas.n||'-'}}
+let lotWas={n:'-'};
 function draw(){
  cfg=cfgOf(S.league);viewEvents();const ready=S.league!==undefined;$('lname').textContent=cfg.name;$('htitle').textContent=cfg.name;{const l=(S.events.length?S.events:FEED.events).filter(e=>e.date>=today()).sort((a,b)=>a.date<b.date?-1:1)[0],city=(l?.venue||'').split(',').pop().trim();window.Arena?.city(city);$('hnext').hidden=!l;if(l){const n=Math.round((dt(l.date)-dt(today()))/864e5);$('hnext').textContent=`Next card: ${[l.name,city,day(l.date)].filter(Boolean).join(', ')}${n?`, ${n} ${n===1?'day':'days'} to go`:', tonight'}`}}$('hbtn').hidden=!S.league;
  $('setup').hidden=!(ready&&!S.league&&S.owner);$('jumbo').hidden=!S.league;{const v=document.body.dataset.view;$('app').hidden=v!=='home'&&(!ready||!S.league&&v!=='profile')}$('openset').hidden=!(S.owner&&S.league);
@@ -409,7 +413,7 @@ function arena(){
  $('bart').textContent=!run?.on?'Auction paused':act?(mine?'Your turn to bid!':`${mname(t)} to bid!`):t?`Waiting for ${mname(t)}`:c?.high?`Sold to ${mname(c.high.m)}!`:'No bids';
  $('barw').textContent=on?`${c.name}: ${c.high?`$${c.high.amt} bid by ${c.high.m===S.me?'you':mname(c.high.m)}`:'no bids yet'}`:'';
  const can=on&&!!run?.on&&!!t&&!act&&!!me&&!c.out.includes(S.me)&&c.high?.m!==S.me&&(lim(S.me)>(c.high?.amt||0));$('optout').hidden=!can;$('optout').textContent=sat?'Opted out. Rejoin bidding':'Opt out of this fighter';if(sat&&t!==null&&!c.out.includes(S.me))$('bart').textContent='You’re out of this one';
- document.title=(mine?'YOUR TURN! ':'')+cfg.name;if(mine&&!wasMine){beep();try{navigator.vibrate?.([120,80,120])}catch{}}wasMine=mine;
+ document.title=(mine?'YOUR TURN! ':'')+cfg.name;if(mine&&!wasMine){Sound.fx('turn');try{navigator.vibrate?.([120,80,120])}catch{}}wasMine=mine;
  put('pad',S.managers.map(m=>{const q=purse(m.id,S.sales,cfg),hi=on&&c.high?.m===m.id,st=!on?'':hi?`High bid $${c.high.amt}`:c.turn===m.id?'Their turn':c.out.includes(m.id)||sat&&m.id===S.me?'Opted out':lim(m.id)>(c.high?.amt||0)?'In':'Can’t bid';return`<li class="${on&&c.turn===m.id?'top':hi?'hi':''}"><b>${dot(m.id)}${esc(m.name)}</b><span class="st">${st||'&nbsp;'}</span><span class="num">$${q.left} left, ${cfg.spots-q.slots}/${cfg.spots}</span></li>`}).join(''));
  const b=$('gobtn');b.hidden=!S.owner||!!cfg.season||full||S.managers.length<2;b.textContent=run?.on?'Pause auction':run&&!run.done?'Resume auction':'Start auction';b.className=run?.on?'':'go';
 }
@@ -588,9 +592,7 @@ const note=t=>{$('note').hidden=!t;$('notet').textContent=t||''};
 const info=id=>({...BY[id]});
 window.onArenaFrame=()=>{const c=$('av');if(c&&live())window.Emblem?.draw(c,info(S.cur.lot))};
 /* ---------- auction ---------- */
-/* two-note 8-bit chime on your turn; browsers only allow sound after a first tap or click */
-let ac=null,wasMine=false;addEventListener('pointerdown',()=>{try{ac??=new AudioContext();ac.resume()}catch{}});
-const beep=()=>{if(ac?.state!=='running')return;[[660,0],[990,.13],[1320,.26]].forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.12);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.13)})};
+let wasMine=false;
 const bidLabel=()=>{$('bidgo').textContent=`Bid $${$('bidamt').value||''}`};
 const nudge=d=>{const i=$('bidamt');i.value=Math.max(+i.min||1,Math.min(+i.max||1,(+i.value||0)+d));bidLabel()};
 $('less').onclick=()=>nudge(-1);$('more').onclick=()=>nudge(1);$('bidamt').oninput=bidLabel;
@@ -617,7 +619,7 @@ async function keepTime(){const g=going();if(busyTick||!S.owner||!g?.on||!S.leag
   const ms=S.managers.map(m=>m.id),k=(g.count||0)%ms.length,base={name:BY[id].name,...inRound(id,d),n:Date.now()};
   await db.doc('auction/current').set(clean(lotOpen(base,[...ms.slice(k),...ms.slice(0,k)],m=>limit(m,base,S.sales,cfg))));idle=0;shut=0
  }catch{retryAt=Date.now()+3000}finally{busyTick=false}}
-setInterval(()=>{keepTime();const on=live(),l=Math.max(0,end-Date.now()),go=on&&going()?.on&&S.cur.turn;$('clock').style.width=go?Math.min(100,l/span*100)+'%':'0';$('bars').textContent=$('secs').textContent=go?Math.ceil(l/1e3)+'s':''},150);
+let tickWas=0;setInterval(()=>{keepTime();const on=live(),l=Math.max(0,end-Date.now()),go=on&&going()?.on&&S.cur.turn;$('clock').style.width=go?Math.min(100,l/span*100)+'%':'0';const sc=go?Math.ceil(l/1e3):0;if(sc!==tickWas){tickWas=sc;if(go&&sc>0&&sc<=5&&S.cur.turn===S.me)Sound.fx('tick')}$('bars').textContent=$('secs').textContent=go?sc+'s':''},150);
 $('q').oninput=$('div').onchange=$('look').ontoggle=()=>S.league&&pool();
 $('undo').onclick=e=>{const x=lastSale();if(!x)return toast('There’s no sale to undo.');if(cfg.season)return toast('The draft is finished. Use Undo on the Market tab.');twice(e.target,`Undo ${x.name}?`,()=>run(async()=>{await db.doc('sales/'+x.id).delete();$('dset').close();toast(`${x.name} is back in the auction`)}))};
 
@@ -703,7 +705,7 @@ const start=async d=>{
  db.doc('league/run').onSnapshot(s=>{S.run=s.exists?s.data():null;ok('r',s)},dead);
  db.doc('league/market').onSnapshot(s=>{S.mkdoc=s.exists?s.data():null;ok('k',s)},dead);
  db.doc('auction/current').onSnapshot(s=>{S.cur=s.data()||{};ok('c',s)},dead);
- for(const k of['managers','sales','rentals','stakes','events','moves'])db.collection(k==='moves'?'league/moves/items':k).onSnapshot(s=>{const was=S[k]?.length;S[k==='events'?'raw':k]=s.docs.map(x=>k==='rentals'?x.data():{...x.data(),id:x.id});if(k==='sales'&&got.has(k)&&S[k].length>was&&!cfg.season)window.Arena?.sold();if(k==='managers')S[k].sort((a,b)=>a.at-b.at);ok(k,s)},dead);
+ for(const k of['managers','sales','rentals','stakes','events','moves'])db.collection(k==='moves'?'league/moves/items':k).onSnapshot(s=>{const was=S[k]?.length;S[k==='events'?'raw':k]=s.docs.map(x=>k==='rentals'?x.data():{...x.data(),id:x.id});if(k==='sales'&&got.has(k)&&S[k].length>was&&!cfg.season){window.Arena?.sold();Sound.fx('sold')}if(k==='managers')S[k].sort((a,b)=>a.at-b.at);ok(k,s)},dead);
 };
 start({});
 }
