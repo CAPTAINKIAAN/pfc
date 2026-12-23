@@ -52,6 +52,7 @@ ul{list-style:none;margin:0;padding:0}
 header h1{text-shadow:3px 3px 0 #a83d6e;font-size:clamp(20px,3.4vw,30px);overflow-wrap:anywhere}
 .snd{display:inline-flex;align-items:center;gap:8px;min-width:44px;justify-content:center;padding:6px 10px;color:#fff1e0}.snd svg{width:20px;height:20px;fill:currentColor;shape-rendering:crispEdges}.snd[aria-pressed=true]{background:#ffc93c;color:#0d0820;border-color:#fff1e0}.snd[aria-pressed=false]{color:var(--soft)}.snd[aria-pressed=false] span{text-decoration:line-through;text-decoration-thickness:2px}
 @media(max-width:600px){header .band>.row:not(:has(#openset:not([hidden]))){flex-wrap:nowrap;align-items:flex-start}#hdr{gap:6px;flex:none}.snd span{display:none}.snd[aria-pressed=false] svg{opacity:.45}}
+#intro{position:fixed;z-index:60;left:50%;top:12px;transform:translateX(-50%);width:326px;max-width:calc(100vw - 16px);background:#1e1545;border:3px solid #ffc93c;box-shadow:6px 6px 0 #080516;padding:10px}#intro .split{align-items:center;margin-bottom:8px}#intro b{color:#ffc93c}#intro iframe{display:block;width:100%;height:200px;border:0}
 nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
 nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border:3px solid transparent}
 nav a[aria-current]{background:#ffc93c;color:#0d0820;border-color:#0d0820}
@@ -245,6 +246,7 @@ body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumb
 <script src="skyline.js"></script>
 <script src="arena.js"></script>
 <script src="sound.js"></script>
+<script src="intro.js"></script>
 <script src="dropdown.js"></script>
 <script src="legends.js"></script>
 <script src="fights.js"></script>
@@ -360,7 +362,8 @@ let synced1=false;async function saveEvents(){if(synced1||!S.owner||!S.league||!
 /* ---------- state ---------- */
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S={run:null,league:undefined,cur:{},managers:[],bids:[],sales:[],rentals:[],stakes:[],moves:[],events:[],raw:[],prof:{},profErr:false,users:{},userErr:false,career:{},mkdoc:null,offer:null,sealed:null,owner:false,uid:null,me:null};
-let db=null,cfg=cfgOf(null),end=0,span=1,sig='',busy=false,draft=null,busyTick=false,retryAt=0,idle=0,shut=0;const GAP=window.__gap??4500,TAB=Math.random().toString(36).slice(2);
+let db=null,cfg=cfgOf(null),end=0,span=1,sig='',busy=false,draft=null,busyTick=false,retryAt=0,idle=0,shut=0;/* OPENING leaves room for the opening clip before the first fighter */
+const GAP=window.__gap??4500,OPENING=window.__opening??window.__gap??11000,TAB=Math.random().toString(36).slice(2);
 const seen={};
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 let tt;const toast=m=>{Sound.say(m);$('toast').textContent=m;try{$('toast').hidePopover();$('toast').showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{$('toast').hidePopover()}catch{}},4500)};
@@ -385,7 +388,7 @@ const day=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?n
 
 const short=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 /* ---------- drawing ---------- */
-function views(){let v=location.hash.slice(1).split('/')[0];if(!['home','auction','teams','market','events','table','profile'].includes(v))v='home';document.body.dataset.view=v;Sound.fast(v==='auction');document.querySelectorAll('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function views(){let v=location.hash.slice(1).split('/')[0];if(!['home','auction','teams','market','events','table','profile'].includes(v))v='home';document.body.dataset.view=v;Sound.fast(v==='auction');if(v==='auction'&&S.league&&!S.league.season&&Sound.on)Intro.load();document.querySelectorAll('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 function clockSig(){const n=live()?[S.cur.n,S.cur.k,going()?.on?1:0].join('|'):'';if(n===sig)return;sig=n;span=cfg.open*1e3;end=n?Date.now()+span:0;if(n){const low=(S.cur.high?.amt||0)+1;$('bidamt').value=low;const h=S.cur.high?`${S.cur.high.m}|${S.cur.high.amt}`:'',o=S.cur.out?.length||0;if(lotWas.n&&lotWas.n!==S.cur.n)Sound.fx('lot');else if(lotWas.n){if(h&&h!==lotWas.h){Sound.fx('bid');window.Arena?.bid()}else if(o>lotWas.o)Sound.fx('out')}lotWas={n:S.cur.n,h,o}}else lotWas={n:lotWas.n||'-'}}
 let lotWas={n:'-'};
 function draw(){
@@ -602,10 +605,10 @@ $('fbid').onsubmit=e=>{e.preventDefault();turn(+$('bidamt').value)};
 $('pass').onclick=()=>turn(null);
 $('optout').onclick=()=>{sitN=sitN===S.cur.n?0:S.cur.n;arena()};
 let sitTry=0;setInterval(()=>{if(sitN&&live()&&S.cur.n===sitN&&S.cur.turn===S.me&&going()?.on&&!busy&&Date.now()-sitTry>700){sitTry=Date.now();turn(null)}},120);
-$('gobtn').onclick=()=>run(async()=>{const g=going();if(g?.on)return db.doc('league/run').update({on:false});if(g&&!g.done)return db.doc('league/run').update({on:true});const queue=lineup(POOL);if(!queue.length)return toast('The fighter list hasn’t loaded.');await db.doc('auction/current').set({});await db.doc('league/run').set({v:2,on:true,queue,passed:[],skipped:[],div:'',count:0,sold:false,last:''});$('scene').scrollIntoView({block:'start'})});
+$('gobtn').onclick=()=>run(async()=>{const g=going();if(g?.on)return db.doc('league/run').update({on:false});if(g&&!g.done)return db.doc('league/run').update({on:true});const queue=lineup(POOL);if(!queue.length)return toast('The fighter list hasn’t loaded.');idle=0;await db.doc('auction/current').set({});await db.doc('league/run').set({v:2,on:true,queue,passed:[],skipped:[],div:'',count:0,sold:false,last:''});$('scene').scrollIntoView({block:'start'})});
 /* the host's page keeps time, records each sale and brings up the next fighter. The lease stops a second tab doing it too */
 async function keepTime(){const g=going();if(busyTick||!S.owner||!g?.on||!S.league||cfg.season||Date.now()<retryAt)return;const now=Date.now(),cur=S.cur,on=live();
- if(on&&cur.turn&&now<end+900)return;if(on&&!cur.turn&&!shut)return void(shut=now);if(!on&&!idle)return void(idle=now);if(!on&&now<idle+GAP)return;
+ if(on&&cur.turn&&now<end+900)return;if(on&&!cur.turn&&!shut)return void(shut=now);if(!on&&!idle)return void(idle=now);if(!on&&now<idle+(g.count||g.passed?.length?GAP:OPENING))return;
  busyTick=true;try{if(!(await db.doc('league/run').acquire({holder:TAB,ttlMs:4000})).acquired)return;
   if(on){const c=(await db.doc('auction/current').get()).data();if(c?.n!==cur.n||c.k!==cur.k)return;
    if(c.turn){await db.doc('auction/current').set(clean(lotStep(c,null,lim)));return}
@@ -702,7 +705,7 @@ const start=async d=>{
  db.collection('careers').onSnapshot(s=>{S.career=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));if(S.synced)draw()},()=>{});
  db.collection('profiles').onSnapshot(s=>{S.prof=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));S.profErr=false;if(S.synced)draw()},()=>{S.profErr=true;if(S.synced)draw()});
  db.doc('league/main').onSnapshot(s=>{if(s.exists)S.league=s.data();else if(!s.metadata?.fromCache)S.league=null;ok('l',s)},dead);
- db.doc('league/run').onSnapshot(s=>{S.run=s.exists?s.data():null;ok('r',s)},dead);
+ db.doc('league/run').onSnapshot(s=>{const was=S.run,seen=got.has('r');S.run=s.exists?s.data():null;ok('r',s);if(seen&&S.run?.on&&(!was||was.done)&&!S.run.count)Intro.play()},dead);
  db.doc('league/market').onSnapshot(s=>{S.mkdoc=s.exists?s.data():null;ok('k',s)},dead);
  db.doc('auction/current').onSnapshot(s=>{S.cur=s.data()||{};ok('c',s)},dead);
  for(const k of['managers','sales','rentals','stakes','events','moves'])db.collection(k==='moves'?'league/moves/items':k).onSnapshot(s=>{const was=S[k]?.length;S[k==='events'?'raw':k]=s.docs.map(x=>k==='rentals'?x.data():{...x.data(),id:x.id});if(k==='sales'&&got.has(k)&&S[k].length>was&&!cfg.season){window.Arena?.sold();Sound.fx('sold')}if(k==='managers')S[k].sort((a,b)=>a.at-b.at);ok(k,s)},dead);

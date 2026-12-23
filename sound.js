@@ -1,6 +1,6 @@
 /* Sound for the site. Everything here is original and made live by the browser, so there are no audio files to load.
    To use your own audio instead, put the file in a "sounds" folder and name it here, for example  bid:'sounds/bid.mp3'
-   Names: theme, tap, page, lot, turn, bid, out, sold, tick, save, no */
+   Names: theme, tap, page, lot, turn, bid, out, sold, tick, save, no, open */
 (()=>{
 const FILES={};
 const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
@@ -22,6 +22,7 @@ turn:t=>run(['E5','B5','E6','B5','E6'],t,.1,.13,.08),
 bid:t=>{tone(hz('B5'),t,.07,.07);tone(hz('E6'),t+.07,.26,.07)},
 out:t=>tone(330,t,.22,.06,'square',fxg,130),
 sold:t=>{hiss(t,.12,.2,300);tone(150,t,.14,.25,'triangle',fxg,50);run(['C5','E5','G5'],t+.14,.09,.11,.075);tone(hz('C6'),t+.41,.5,.075);tone(hz('E5'),t+.41,.5,.05);tone(hz('G5'),t+.41,.5,.05)},
+open:t=>{hiss(t,.5,.1,400);tone(65,t,1.6,.3,'triangle');tone(110,t,.9,.05,'square',fxg,440);for(let i=0;i<8;i++)hiss(t+i*.11,.08,.03+i*.012,1500);run(['A4','A4','A4'],t+.95,.12,.1,.07);for(const n of['A4','C#5','E5','A5'])tone(hz(n),t+1.35,1.1,.045);bell(t+1.35);bell(t+1.6)},
 tick:t=>tone(1040,t,.06,.09),
 save:t=>run(['G5','C6','E6','G6'],t,.06,.1,.05),
 no:t=>{tone(170,t,.12,.07);tone(130,t+.13,.2,.07)}};
@@ -48,5 +49,5 @@ const mb=document.getElementById('sndm'),fb=document.getElementById('sndf'),show
 mb.onclick=()=>{music=!music;put('pfc-music',music?'1':'0');show();if(music){step=0;play()}else stop()};
 fb.onclick=()=>{fx=!fx;put('pfc-fx',fx?'1':'0');show();fxPlay('save')};
 document.addEventListener('click',e=>{const x=e.target.closest?.('button,a,summary,[role=option]');if(!x||x.id==='sndf'||x.id==='sndm')return;fxPlay(x.closest('nav')?'page':'tap')});
-window.Sound={fx:fxPlay,fast(v){quick=v},say(m){if(/didn’t|couldn’t|isn’t|wasn’t|can’t|wrong|taken|limit|closed|needs? |first\.|^Add |^Enter |^Write /i.test(m))fxPlay('no');else if(/saved|picks|joined|welcome|added|ready|applied|updated/i.test(m))fxPlay('save')},_test:{rig,note,FX,LEAD,BARS,beat,state:()=>({music,fx,playing:!!timer,ac:ac?.state})}};
+window.Sound={fx:fxPlay,get on(){return fx},hush(v){if(mus&&ac)mus.gain.setTargetAtTime(v?.0001:.5,ac.currentTime,.08)},fast(v){quick=v},say(m){if(/didn’t|couldn’t|isn’t|wasn’t|can’t|wrong|taken|limit|closed|needs? |first\.|^Add |^Enter |^Write /i.test(m))fxPlay('no');else if(/saved|picks|joined|welcome|added|ready|applied|updated/i.test(m))fxPlay('save')},_test:{rig,note,FX,LEAD,BARS,beat,state:()=>({music,fx,playing:!!timer,ac:ac?.state})}};
 })();
