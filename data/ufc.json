@@ -3088,6 +3088,13 @@
    "rec": "12-2 (2 NC)",
    "by": "w",
    "nat": "Italy"
+  },
+  "tommy-mcmillen": {
+   "rec": "12-0",
+   "by": "e",
+   "nat": "United States",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/tommy-mcmillen"
   }
  },
  "others": {
@@ -3198,6 +3205,9 @@
    "Borislav Nikolić",
    "Hector Santiago",
    "Francesco Nuzzi"
+  ],
+  "Featherweight": [
+   "Tommy McMillen"
   ]
  }
 }
