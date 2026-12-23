@@ -386,9 +386,9 @@ function views(){let v=location.hash.slice(1).split('/')[0];if(!['home','auction
 function clockSig(){const n=live()?[S.cur.n,S.cur.k,going()?.on?1:0].join('|'):'';if(n===sig)return;sig=n;span=cfg.open*1e3;end=n?Date.now()+span:0;if(n){const low=(S.cur.high?.amt||0)+1;$('bidamt').value=low;if(S.cur.k&&S.cur.high)window.Arena?.bid()}}
 function draw(){
  cfg=cfgOf(S.league);viewEvents();const ready=S.league!==undefined;$('lname').textContent=cfg.name;$('htitle').textContent=cfg.name;{const l=(S.events.length?S.events:FEED.events).filter(e=>e.date>=today()).sort((a,b)=>a.date<b.date?-1:1)[0],city=(l?.venue||'').split(',').pop().trim();window.Arena?.city(city);$('hnext').hidden=!l;if(l){const n=Math.round((dt(l.date)-dt(today()))/864e5);$('hnext').textContent=`Next card: ${[l.name,city,day(l.date)].filter(Boolean).join(', ')}${n?`, ${n} ${n===1?'day':'days'} to go`:', tonight'}`}}$('hbtn').hidden=!S.league;
- $('setup').hidden=!(ready&&!S.league&&S.owner);$('jumbo').hidden=!S.league;$('app').hidden=!ready||!S.league&&document.body.dataset.view!=='profile';$('openset').hidden=!(S.owner&&S.league);
+ $('setup').hidden=!(ready&&!S.league&&S.owner);$('jumbo').hidden=!S.league;{const v=document.body.dataset.view;$('app').hidden=v!=='home'&&(!ready||!S.league&&v!=='profile')}$('openset').hidden=!(S.owner&&S.league);
  if(ready&&S.synced)note(S.userErr?'Accounts aren’t switched on yet. The host needs to publish the latest security rules in Firebase.':!S.league&&!S.owner?'The host hasn’t set up a league yet. You can still log in and set up your profile.':'');
- if(S.synced)joinBox();if(!S.league)return profile();
+ if(S.synced)joinBox();if(!S.league){upcoming();return profile()}
  clockSig();arena();pool();teams();events();table();market();profile();syncOffers();
 }
 function arena(){
@@ -685,7 +685,7 @@ const loadFeed=async()=>{try{const q=await fetch('data/ufc.json');if(!q.ok)throw
  $('div').innerHTML='<option value="">All divisions</option>'+Object.keys(FEED.rankings).map(d=>`<option>${esc(d)}</option>`).join('');
  $('psrc').textContent=`Rankings from UFC.com (${day(FEED.ranked)}). Records from ESPN, Wikipedia and UFC.com, and some miss recent fights. Fighting styles are UFC.com’s own labels unless marked “our label”. Fight cards from UFC.com and ESPN, checked ${day(FEED.checked)}.`};
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
-addEventListener('hashchange',()=>{views();$('fprof').hidden=true;if(S.synced)draw()});views();
+addEventListener('hashchange',()=>{views();$('fprof').hidden=true;draw()});views();
 const start=async d=>{
  await loadFeed();draw();
  const timer=setTimeout(()=>note('Still trying to reach the league. Check your internet connection.'),10000);
