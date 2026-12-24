@@ -126,10 +126,15 @@ const steps=(d,sid)=>{const weeks=d?.weeks||{},l=[];for(const[id,w]of Object.ent
 const won=(d,sid)=>{const o={};for(const x of steps(d,sid))for(const[m,p]of Object.entries(x.pts))add(o,m,p);return o};
 /* follow the scores of every round the host's page hasn't saved yet. Until the rules allow it, points arrive when a round closes, as before */
 function follow(){if(!X.S.synced||!X.S.sprawlIn||!(X.S.owner||player()))return;for(const id of Object.keys(sets))if(!scores[id]&&openOf(sets[id])<=X.nowMs()&&!X.S.sprawl?.weeks?.[id]){const c=scores[id]={l:[],in:false};
- X.db().collection(`scores/${id}/p`).onSnapshot(s=>{c.l=readScores(s);if(!s.metadata?.fromCache)c.in=true;X.redraw();claim()},e=>{if(!refused(e))console.warn('sprawl',e)})}}
+ X.db().collection(`scores/${id}/p`).onSnapshot(s=>{c.l=readScores(s);if(!s.metadata?.fromCache)c.in=true;X.redraw();claim()},e=>{if(refused(e))c.off=true;else console.warn('sprawl',e);draw();
+  /* the rules may be published while the page is open, so ask again */
+  setTimeout(()=>{if(scores[id]===c){delete scores[id];follow()}},45000)})}}
 /* save this player's score for each puzzle they've solved */
 async function claim(){const c=scores[key];if(!c?.in)return;for(const p of P){const n=p.d+1,k=p.id;if(!p.go||p.busy||!solved(p.go.r)||claimed.has(k)||c.l.some(x=>x.n===n&&x.m===X.S.me))continue;claimed.add(k);
- try{await doc(`scores/${key}/p/${n}_${X.S.me}`).set({s:X.sid(),t:root.League.now()})}catch(e){console.warn('sprawl score',e);if(!refused(e))setTimeout(()=>{claimed.delete(k);claim()},10000)}}}
+ try{await doc(`scores/${key}/p/${n}_${X.S.me}`).set({s:X.sid(),t:root.League.now()});draw()}catch(e){console.warn('sprawl score',e);setTimeout(()=>{claimed.delete(k);claim()},refused(e)?45000:10000)}}}
+/* the line under three finished puzzles: whether this player's points are in yet, and when the guesses open */
+const foot=id=>{const n=P.reduce((a,p)=>a+(solved(p.go.r)?DIFF[p.d][1]:0),0),c=scores[id],m=(c?.l||[]).filter(x=>x.m===X.S.me).reduce((a,x)=>a+DIFF[x.n-1][1],0),pts=`${n} point${n===1?'':'s'}`;
+ return`${!n?'':m>=n?`Your ${pts} ${n===1?'is':'are'} in the league table. `:c?.off?`Your ${pts} will count once the host publishes version 9 of the Firebase rules. `:`Adding your ${pts} to the league table… `}Everyone’s guesses show after ${T().closeText(id)}.`};
 
 /* follow the player's own three goes at the current round. Each is {id, d: difficulty, ref, go, tiles, names, busy, catching, loaded, err} */
 function watch(){const id=current(),k=id&&player()?id:'';if(k&&!ready&&Date.now()>readyAt){readyAt=Date.now()+20000;val(`puzzles/${k}-1_on`).then(d=>{if(d&&key===k){ready=true;note()}},()=>{})}
@@ -182,9 +187,9 @@ function past(){const l=closed().filter(id=>!got[id]?.none);if(!l.length)return'
 function draw(){if(!X||!here())return;const box=X.$('sc');style();const id=sets?current():'',bad=P.find(p=>p.err);
  const msg=setErr?'The puzzles didn’t load. Reload the page to try again.':!X.S.synced||!sets?'Loading…':!player()?'Sprawl is for the league’s players.':!id?'Nothing on right now.':bad?.err==='permission-denied'?'Sprawl isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':bad?'Your goes didn’t load. Reload the page to try again.':P.some(p=>!p.loaded)?'Loading…':!ready&&!P.some(p=>p.go)?'Nearly ready. It opens once the host has visited the site.':'';
  const p=msg?null:P[cur],up=p?.go&&p.tiles&&(p.busy||p.go.g.length===p.go.r.length);if(up&&p.busy)return;
- const res=!p&&sets&&X.S.synced&&player()?past():'',s=up?mark(p):JSON.stringify([msg,cur,P.map(q=>[state(q),q.busy]),res]);if(s===sig&&box.firstChild)return;sig=s;
+ const res=!p&&sets&&X.S.synced&&player()?past():'',end=!msg&&P.every(q=>state(q)==='won'||state(q)==='lost')?foot(id):'',s=up?mark(p):JSON.stringify([msg,cur,P.map(q=>[state(q),q.busy]),end,res]);if(s===sig&&box.firstChild)return;sig=s;
  if(up){box.innerHTML='<div id="scb0"></div>';return Board(X.$('scb0'),view(p),{d:p.d,guess:x=>guess(p,x),back:()=>{cur=-1;draw()},done:()=>X.games()})}
- box.innerHTML=(msg?`<div class="scp">${HEAD()}<p class="lg">${msg}</p></div>`:p?`<div class="scp">${HEAD()}<p class="lg">Loading…</p></div>`:menu(cap(sets[id].theme),P.map(state),P.findIndex(q=>q.busy),P.every(q=>state(q)==='won'||state(q)==='lost')?`Everyone’s results show after ${T().closeText(id)}.`:''))+(res?`<div class="scp" style="margin-top:44px">${res}</div>`:'')}
+ box.innerHTML=(msg?`<div class="scp">${HEAD()}<p class="lg">${msg}</p></div>`:p?`<div class="scp">${HEAD()}<p class="lg">Loading…</p></div>`:menu(cap(sets[id].theme),P.map(state),P.findIndex(q=>q.busy),end))+(res?`<div class="scp" style="margin-top:44px">${res}</div>`:'')}
 /* the line and dot for the Games page */
 const status=()=>{const id=sets?current():'',off=P.some(p=>p.err==='permission-denied');if(!player()||off||!id||P.some(p=>!p.loaded)||!(ready||P.some(p=>p.go)))return{on:false,text:off?'Not switched on yet':id&&P.length&&P.every(p=>p.loaded)?'Nearly ready':'Nothing on right now'};const n=P.filter(p=>p.go&&over(p.go.r)).length;return n===3?{on:false,text:'Played'}:{on:true,text:P.some(p=>p.go)?`${3-n} to play`:'Ready to play'}};
 function init(x){X=x;const m=/^#sprawl-setup-([0-9a-f]{32})$/.exec(location.hash);if(m){secret=m[1];history.replaceState(null,'','#games')}
