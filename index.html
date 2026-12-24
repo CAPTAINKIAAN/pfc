@@ -335,7 +335,7 @@ const cardPts=(amt,o,c)=>amt>0&&o>1?Math.max(1,Math.round(Math.min(15,18*(1-1/o)
 const ownedAtClose=(e,b,s,rentals)=>!!b.res?.['o'+s]&&!rentals.some(r=>r.e===e.id&&r.id===slug(b[s])&&r.at>=cardShut(e));
 const cardWon=(e,k,c,rentals=[])=>{const on=k?.on||{};if(!k||k.at>=cardShut(e)||stakeSum(on)>c.card||Object.keys(on).length>1)return null;let pts=0,done=0;for(const b of e.bouts||[])for(const s of['a','b']){const x=on[slug(b[s]||'')];if(!x||!b.res?.w)continue;done++;if(ownedAtClose(e,b,s,rentals))continue;if(b.res.w===s)pts+=cardPts(x.amt,x.o,c)}return{done,pts}};
 /* ---- shop. Every purchase is one document; what it cost, whether it paid off and whether it's refunded are worked out here from the results ---- */
-const BOOST={x15:['1.5× points',10,1.5],x2:['Double points',20,2],x3:['Triple points',40,3]},BOUNTY=10,SPOT=40,SPOTS=2,KEEP=.2;
+const BOOST={x15:['1.5× points',15,1.5],x2:['Double points',30,2],x3:['Triple points',60,3]},BOUNTY=15,SPOT=60,SPOTS=2,KEEP=.2;
 const LOOKS={name_gold:['Gold name',15],name_ice:['Ice name',15],name_fire:['Fire name',25],name_rainbow:['Rainbow name',30],frame_gold:['Gold frame',15],frame_ice:['Ice frame',15],frame_fire:['Fire frame',25],frame_champ:['Champion frame',30],title_underdog:['The Underdog',5],title_finisher:['The Finisher',5],title_matchmaker:['The Matchmaker',5],title_moneybags:['Money Bags',10],title_villain:['The Villain',10],title_peoples:['People’s Champ',10]};
 const costOf=x=>BOOST[x.k]?.[1]??(x.k==='bounty'?BOUNTY:x.k==='spot'?SPOT:LOOKS[x.k]?.[1]??0);
 /* a boost on one fighter on one card. "void" means the money comes back: the fight fell through, was a no contest, or he changed hands */
