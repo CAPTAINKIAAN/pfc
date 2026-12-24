@@ -34,7 +34,7 @@ Some men have their own custom fight shorts. If he does, he wears them here too,
 
 Two men should never share a face. After hair and beard, set at least `face`, `eyes`, `brows`, `nose` and `mouth`, then whatever else makes him easy to spot. Pick the thing you notice first in his photo and make sure it shows at phone size. The style stays the same: bold and 8-bit, not realistic.
 
-If he has tattoos people know him by, draw them in `tattoos.js` under a short name, one letter per pixel, in the right place and colour, and put `ink:{art:'name'}` on his line. Draw our own simple version. Never trace. Sleeves can use a repeating pattern (listed under `ink` below), and `word('LORD')` writes capitals. The arm on the left of the picture is his right arm. For small or plain tattoos the words under `ink` are enough.
+If he has tattoos people know him by, draw them in `tattoos.js` under a short name, one letter per pixel, in the right place and colour, and put `ink:{art:'name'}` on his line. Draw our own simple version. Never trace. Sleeves can use a repeating pattern (listed under `ink` below), and `word('LORD')` writes capitals. Add `t:1` to a hand-drawn piece with letters or numbers, so it still reads the right way round when he stands on the right. The arm on the left of the picture is his right arm. For small or plain tattoos the words under `ink` are enough.
 
 ## Words
 
