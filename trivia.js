@@ -1,7 +1,9 @@
 /* Deep Cut: the weekly UFC trivia game. Five rounds, 30 seconds each, and less famous right answers score more.
    data/trivia.json holds the question sets, each named after the Sunday it closes. data/trivia-names.json lists every UFC fighter, best known first.
    Each floor of the lift is a moment that fits the set's theme, drawn in moments.js.
-   trivia/{set}_{player} is one player's go, hidden from everyone else until the set closes. The host's page then copies everyone's answers and the league points into league/trivia */
+   trivia/{set}_{player} is one player's go, hidden from everyone else until every league player has
+   finished, or the set closes. Points count from then on: each page works them out from the goes. The host's page also copies everyone's answers and the league points into league/trivia,
+   and keeps the list of players in league/players, which the security rules check */
 (function(root){
 const ROUNDS=5,SECS=30,RANGE=['10 to 28','29 to 46','47 to 64','65 to 82','83 to 100'];
 
@@ -46,7 +48,9 @@ const api={ROUNDS,SECS,Finder,points,total,floorOf,award,winners,won,closeOf,clo
 let X=null,sets=null,find=null,setErr=false,key='',stop=null,go=null,last=null,goErr='',loaded=false,busy='',shown=0,next=false,sig='',pick='',tick=0,holdTill=0,settling=false;const got={};
 const now=()=>X.nowMs(),here=()=>document.body.dataset.view==='trivia',player=()=>!!X.S.me&&!!X.M(X.S.me);
 const current=()=>Object.keys(sets||{}).filter(id=>openOf(sets[id])<=now()&&closeOf(id)>now()).sort()[0]||'';
-const closed=()=>Object.keys(sets||{}).filter(id=>closeOf(id)<=now()).sort().reverse();
+/* sets every league player finished before the closing date, with everyone's answers and the day the last one played */
+const early={},saved=id=>X.S.trivia?.weeks?.[id],over=id=>closeOf(id)<=now()||!!early[id]||!!saved(id);
+const ended=()=>Object.keys(sets||{}).filter(over).sort().reverse(),dayOver=id=>saved(id)?.d||early[id]?.d||id.slice(0,10);
 const json=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()};
 let loadingSets=null;const loadSets=()=>loadingSets??=json('data/trivia.json').then(j=>{sets=read(j);setErr=false},e=>{console.error(e);setErr=true;loadingSets=null});
 let loadingNames=null;const loadNames=()=>loadingNames??=json('data/trivia-names.json').then(l=>{find=Finder(l);draw()},e=>{console.error(e);loadingNames=null;X.toast('The fighter list didn’t load. Reload the page to try again.')});
@@ -56,7 +60,7 @@ function watch(){const id=current(),k=id&&player()?`trivia/${id}_${X.S.me}`:'';i
  stop=X.db().doc(k).onSnapshot(s=>{if(key!==k)return;goErr='';last=s.exists?s.data():null;if(!busy)go=last;if(!s.metadata?.fromCache||s.exists)loaded=true;badge();draw()},e=>{if(key!==k)return;goErr=e.code||'error';badge();draw()})}
 const badge=()=>X.games();
 /* the line and dot for the Games page */
-const status=()=>{const id=sets?current():'';if(!player()||!id||!loaded||goErr)return{on:false,text:goErr==='permission-denied'?'Not switched on yet':'Nothing on right now'};const n=(go?.a||[]).length;return n<ROUNDS?{on:true,text:go?'Carry on':'Ready to play'}:{on:false,text:'Played'}};
+const status=()=>{const id=sets?current():'';if(!player()||!id||!loaded||goErr)return{on:false,text:goErr==='permission-denied'?'Not switched on yet':'Nothing on right now'};const n=(go?.a||[]).length;return over(id)?{on:false,text:'Results are in'}:n<ROUNDS?{on:true,text:go?'Carry on':'Ready to play'}:{on:false,text:'Played'}};
 const phase=()=>{const n=go?.n||0,a=(go?.a||[]).length;return n>a?'play':a&&shown===a?'after':a===ROUNDS?'done':a||next?'ready':'lobby'};
 /* the clock runs from when the question appeared on this device, or from the saved start if the page was opened somewhere else */
 const mark=n=>`${key}|${n}`,began=()=>{const[k,t]=(X.store('pfc-dc')||'').split('@');if(k===mark(go.n))return+t;const s=go.t?.toMillis?.()||Date.now();return Math.min(s,Date.now())},left=()=>Math.max(0,began()+SECS*1e3-Date.now());
@@ -72,17 +76,31 @@ function submit(text,timeUp){if(!find)return timeUp?answer(''):X.toast('Loading 
  X.$('dcask').innerHTML=r.ask?`<p>${r.ask.length>1?'Which one?':'Did you mean:'}</p>${r.ask.map(n=>`<button type="button" data-n="${X.esc(n)}">${X.esc(n)}</button>`).join('')}${r.ask.length>5?'<p class="soft">Someone else? Type the first name too.</p>':''}`:'<p>No UFC fighter by that name. Check the spelling and try again. This doesn’t use up your answer.</p>'}
 function clock(){const c=X.$('dcclock');if(!c||busy)return clearInterval(tick);const l=left();c.querySelector('i').style.width=100*l/SECS/1e3+'%';c.querySelector('b').textContent=Math.ceil(l/1e3);c.classList.toggle('low',l<8e3);if(!l&&Date.now()>holdTill)submit(X.$('dca').value,true)}
 
-/* ---------- closed sets ---------- */
-/* everyone's answers: from what the host's page saved, or straight from each player's go once the set has closed */
-const answersOf=id=>X.S.trivia?.weeks?.[id]?.a||got[id]?.a;
-async function fetchSet(id){const o={};await Promise.all(X.S.managers.map(async m=>{const s=await X.db().doc(`trivia/${id}_${m.id}`).get();if(s.metadata?.fromCache)throw new Error('offline');if(s.exists)o[m.id]=s.data().a||[]}));return o}
-async function need(id){if(answersOf(id)||got[id]?.busy||got[id]?.wait>Date.now())return;got[id]={busy:true};try{got[id]={a:await fetchSet(id)}}catch(e){console.warn('trivia',e);got[id]={err:true,wait:Date.now()+30000}}sig='';draw()}
-/* host only: saves each closed set's answers and league points, once. If a list of right answers or the points are changed later, they're worked out again */
+/* ---------- finished sets ---------- */
+/* everyone's answers: from what the host's page saved, or straight from each player's go once the set is over */
+const answersOf=id=>saved(id)?.a||early[id]?.a||got[id]?.a;
+/* a is each player's answers. d is the day the last player finished, if everyone did before the closing date */
+async function fetchSet(id){const a={};let t=0;await Promise.all(X.S.managers.map(async m=>{const s=await X.db().doc(`trivia/${id}_${m.id}`).get();if(s.metadata?.fromCache)throw new Error('offline');if(s.exists){const g=s.data();a[m.id]=g.a||[];t=Math.max(t,g.t?.toMillis?.()||0)}}));
+ const all=X.S.managers.length>0&&X.S.managers.every(m=>a[m.id]?.length===ROUNDS),d=all&&t?new Date(t).toISOString().slice(0,10):'';return{a,d}}
+async function need(id){if(answersOf(id)||got[id]?.busy||got[id]?.wait>Date.now())return;got[id]={busy:true};try{got[id]=await fetchSet(id)}catch(e){console.warn('trivia',e);got[id]={err:true,wait:Date.now()+30000}}sig='';draw()}
+/* has everyone played? The rules refuse other players' goes until they all have, so a refusal means not yet. Asked again every 45 seconds */
+let asking=false,askAt=0,askKey='';
+async function check(){const id=current();if(!id||asking||over(id)||!X.S.triviaIn||!(player()?(go?.a||[]).length===ROUNDS:X.S.owner))return;const k=id+'|'+X.S.me;if(k===askKey&&Date.now()<askAt)return;asking=true;askKey=k;askAt=Date.now()+45000;
+ try{const f=await fetchSet(id);if(f.d){early[id]=f;sig='';X.redraw()}}catch(e){if(e?.code!=='permission-denied')console.warn('trivia',e)}finally{asking=false}}
+/* each finished set's points in one season: [{d: day, pts}] */
+const steps=(doc,sid)=>{const l=Object.entries(doc?.weeks||{}).filter(([,w])=>w.s===sid).map(([id,w])=>({d:w.d||id.slice(0,10),pts:{...w.w}})),c=X?.cfg().season;
+ if(c&&sid===X.sid())for(const[id,f]of Object.entries(early))if(!doc?.weeks?.[id]&&f.d>=c.start)l.push({d:f.d,pts:winners(sets[id].q,f.a)});return l.filter(x=>Object.keys(x.pts).length)};
+const wonNow=(doc,sid)=>{const o={};for(const x of steps(doc,sid))for(const[m,p]of Object.entries(x.pts))o[m]=(o[m]||0)+p;return o};
+/* host only: keeps league/players in step with who is in the league */
+let listed='',listing=false,listAt=0;
+async function roster(){const l=X.S.managers.map(m=>m.id).sort(),k=l.join();if(!X.S.owner||!l.length||k===listed||listing||!X.hostFree()||Date.now()<listAt)return;listing=true;
+ try{const r=X.db().doc('league/players'),s=await r.get();if(s.metadata?.fromCache)throw new Error('offline');if((s.exists?s.data().l||[]:[]).join()!==k)await r.set({l});listed=k;askAt=0}catch(e){console.warn('trivia',e);listAt=Date.now()+60000}finally{listing=false}}
+/* host only: saves each finished set's answers and league points, once. If a list of right answers or the points are changed later, they're worked out again */
 const sum1=o=>Object.entries(o||{}).map(x=>x.join()).sort().join('|');
 async function settle(){if(settling||!X.S.owner||!X.S.triviaIn||!X.hostFree()||Date.now()<holdTill)return;const c=X.cfg();if(!c.season)return;settling=true;
  try{await loadSets();if(!sets)return;const old=X.S.trivia?.weeks||{},add={};
-  for(const id of closed()){const w=old[id];if(w){if(w.s===X.sid()){const v=winners(sets[id].q,w.a||{});if(sum1(v)!==sum1(w.w))add[id]={...w,w:v}}continue}
-   if(id<c.season.start)continue;const a=await fetchSet(id);add[id]={s:X.sid(),a,w:winners(sets[id].q,a)}}
+  for(const id of ended()){const w=old[id];if(w){if(w.s===X.sid()){const v=winners(sets[id].q,w.a||{});if(sum1(v)!==sum1(w.w))add[id]={...w,w:v}}continue}
+   if(id<c.season.start)continue;const{a,d}=early[id]||await fetchSet(id);if(d&&d<c.season.start)continue;add[id]={s:X.sid(),a,w:winners(sets[id].q,a),...(d?{d}:{})}}
   if(Object.keys(add).length&&X.hostFree())await X.db().doc('league/trivia').set({weeks:{...X.S.trivia?.weeks,...add}})}
  catch(e){console.warn('trivia',e);holdTill=Date.now()+60000}finally{settling=false}}
 
@@ -101,18 +119,18 @@ const qs=()=>sets[current()].q,sum=()=>total(qs(),go?.a);
 const HEAD=`<h2 class="dct"><img src="deepcut.png?v=0e2bbcaa" alt="" width="84" height="84">Deep Cut</h2>`;
 const V={
  lobby:()=>{const id=current();return`${HEAD}<p class="lg gd1">This set: ${X.esc(sets[id].theme)}</p>${sets[id].note?`<p class="lg">${X.esc(sets[id].note)}</p>`:''}<p class="lg">Everyone can name the headliner. Can you name the guy from the early prelims?</p><button type="button" class="go" data-dc="next">Play</button>
-  <ul class="dcr"><li>${ROUNDS} rounds, ${SECS} seconds each. Name one UFC fighter who fits.</li><li>The less famous your fighter, the deeper the lift goes: 10 points at the top, 100 at the bottom. Each floor is a moment from ${X.esc(sets[id].theme)}.</li><li>One answer a round. A wrong fighter scores 0, but a spelling mistake never costs you.</li><li>First place wins <b class="gd1">5 league points</b>, second wins 3 and third wins 1. If you tie, you both get the higher place’s points.</li><li>You get one go, with no replays until the next set of questions. It closes on ${closeText(id)}, UK time.</li></ul>`},
+  <ul class="dcr"><li>${ROUNDS} rounds, ${SECS} seconds each. Name one UFC fighter who fits.</li><li>The less famous your fighter, the deeper the lift goes: 10 points at the top, 100 at the bottom. Each floor is a moment from ${X.esc(sets[id].theme)}.</li><li>One answer a round. A wrong fighter scores 0, but a spelling mistake never costs you.</li><li>First place wins <b class="gd1">5 league points</b>, second wins 3 and third wins 1. If you tie, you both get the higher place’s points.</li><li>You get one go, with no replays until the next set of questions. </li><li>Results and points come in as soon as everyone in the league has played. If someone doesn’t, they come in on ${closeText(id)}, UK time.</li></ul>`},
  ready:()=>`<h3>Round ${(go?.a||[]).length+1} of ${ROUNDS}</h3><p class="lg">The clock starts when you see the question. Leaving or reloading the page won’t stop it.</p><button type="button" class="go" data-dc="start" ${busy?'disabled':''}>${busy?'Getting the question…':'Show the question'}</button>`,
  play:()=>`<h3>Round ${go.n} of ${ROUNDS}</h3><p id="dcq">${X.esc(qs()[go.n-1].q)}</p>${busy?'<p class="lg">Saving your answer…</p>':`<div id="dcclock"><div><i></i></div><b></b></div><form id="dcf"><input id="dca" aria-label="Fighter’s name" placeholder="Fighter’s name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60"><button class="go">Lock in</button></form><div id="dcask"></div>`}`,
  after:()=>{const k=shown-1,q=qs()[k],n=go.a[k],p=points(q,n),f=floorOf(p),last=shown===ROUNDS;return`<h3>${p?X.esc(sets[current()].floors[f][1]):n?'Not on the list':'Out of time'}</h3><div class="dcs ${p?'gd1':''}">${p}</div><p class="lg">${!n?'No answer locked in.':p?`${X.esc(n)} counts. ${f===4?'That’s a deep cut.':f===0?'Everyone knows that one.':''}`:`${X.esc(n)} doesn’t fit this one.`}</p><p class="soft">${X.esc(q.q)}</p><p>Total so far: <b class="gd1">${sum()}</b></p><button type="button" class="go" data-dc="on">${last?'See your total':'Next round'}</button>`},
- done:()=>`${HEAD}<h3>You’ve had your go</h3><div class="dcs gd1">${sum()}</div><p>out of ${ROUNDS*100}</p><p class="lg">It’s one go each, so you can’t play again until there’s a new set of questions.</p><p class="lg">Everyone’s scores and answers show here after it closes on ${closeText(current())}, UK time.</p>`};
-function results(){const l=closed().filter(id=>sets[id]);if(!l.length)return'';if(!l.includes(pick))pick=l[0];const id=pick,a=answersOf(id),Q=sets[id].q,head=`<div class="split"><h3>Results: ${X.esc(sets[id].theme)}</h3><span class="soft">Closed ${ukDay(closeOf(id)-1)}</span></div>${l.length>1?`<label>Pick a set<select id="dcpick">${l.map(x=>`<option value="${x}" ${x===id?'selected':''}>${X.esc(sets[x].theme)}, closed ${ukDay(closeOf(x)-1)}</option>`).join('')}</select></label>`:''}`;
+ done:()=>`${HEAD}<h3>You’ve had your go</h3><div class="dcs gd1">${sum()}</div><p>out of ${ROUNDS*100}</p><p class="lg">It’s one go each, so you can’t play again until there’s a new set of questions.</p><p class="lg">${over(current())?'Everyone has played, so the results and points are in.':`Everyone’s scores and answers show here, and the points count, as soon as everyone in the league has played. If someone doesn’t, that happens on ${closeText(current())}, UK time.`}</p>`};
+let newest='';function results(){const l=ended(),said=id=>`${closeOf(id)>now()||dayOver(id)<id.slice(0,10)?'finished':'closed'} ${ukDay(Date.parse(dayOver(id)+'T12:00:00Z'))}`;if(!l.length)return'';/* a set that has just finished opens by itself */if(l[0]!==newest||!l.includes(pick))pick=newest=l[0];const id=pick,a=answersOf(id),Q=sets[id].q,head=`<div class="split"><h3>Results: ${X.esc(sets[id].theme)}</h3><span class="soft">${said(id).replace(/^./,c=>c.toUpperCase())}</span></div>${l.length>1?`<label>Pick a set<select id="dcpick">${l.map(x=>`<option value="${x}" ${x===id?'selected':''}>${X.esc(sets[x].theme)}, ${said(x)}</option>`).join('')}</select></label>`:''}`;
  if(!a){need(id);return head+`<p class="soft">${got[id]?.err?'The results didn’t load. They’ll be tried again shortly.':'Loading the results…'}</p>`}
- const who=Object.keys(a).map(m=>({m,a:a[m],t:total(Q,a[m])})).sort((x,y)=>y.t-x.t),rec=X.S.trivia?.weeks?.[id],w=rec?rec.w||{}:X.cfg().season&&id>=X.cfg().season.start?winners(Q,a):{};
+ const who=Object.keys(a).map(m=>({m,a:a[m],t:total(Q,a[m])})).sort((x,y)=>y.t-x.t),rec=saved(id),w=rec?rec.w||{}:X.cfg().season&&dayOver(id)>=X.cfg().season.start?winners(Q,a):{};
  if(!who.length)return head+'<p>Nobody played this one.</p>';
  return head+`<ol class="dck">${who.map(x=>{const k=X.skin(x.m);return`<li class="${w[x.m]&&x.t===who[0].t?'win':''} ${k.cls}" style="--c:${k.c}">${k.el}${X.av(x.m,40)}<span class="nm">${X.plink(x.m)}</span>${w[x.m]?`<span>+${w[x.m]} league point${w[x.m]>1?'s':''}</span>`:''}<b class="num">${x.t}</b></li>`}).join('')}</ol>${Q.map((q,k)=>`<div class="dcd"><p class="lg">${X.esc(q.q)}</p><ul>${who.map(x=>{const n=x.a[k],p=points(q,n);return`<li class="${p?'':'z'}"><span>${X.esc(X.mname(x.m))}</span><span>${n?X.esc(n):'No answer'}</span><b class="num">${p}</b></li>`}).join('')}<li class="top"><span>Deepest cut</span><span>${X.esc(q.a.at(-1))}</span><b class="num">100</b></li></ul><details><summary>All ${q.a.length} answers</summary><p>${q.a.map(n=>`${X.esc(n)} ${points(q,n)}`).join(', ')}</p></details></div>`).join('')}`}
 function draw(){if(!X||!here())return;const box=X.$('dc');if(!box._on){box._on=true;const s=document.createElement('style');s.textContent=CSS;document.head.append(s)}
- const id=sets?current():'',msg=setErr?'The questions didn’t load. Reload the page to try again.':!X.S.synced||!sets?'Loading…':!player()?'Deep Cut is for the league’s players.':!id?'No game is on right now. A new set of questions will show up here when it’s ready.':goErr==='permission-denied'?'Deep Cut isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':goErr?'Your game didn’t load. Reload the page to try again.':!loaded||!find?'Loading…':'';
+ const id=sets?current():'',msg=setErr?'The questions didn’t load. Reload the page to try again.':!X.S.synced||!sets?'Loading…':!player()?'Deep Cut is for the league’s players.':!id?'No game is on right now. A new set of questions will show up here when it’s ready.':goErr==='permission-denied'?'Deep Cut isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':goErr?'Your game didn’t load. Reload the page to try again.':!loaded||!find?'Loading…':over(id)&&!go?'This set is over. A new set of questions will show up here when it’s ready.':'';
  const p=msg?'':phase(),res=sets&&X.S.synced&&player()&&!['play','after','ready'].includes(p)?results():'',g=JSON.stringify([msg,p,busy,shown,go?.n,go?.a,id,res,X.S.me&&X.pic(X.S.me)]);if(g===sig&&box.firstChild)return;sig=g;clearInterval(tick);
  box.innerHTML=`<p style="margin-bottom:14px"><a href="#games">All games</a></p>`+(msg?`${HEAD}<p class="lg" style="margin-top:12px">${msg}</p>`:`<div class="dcg"><div id="dcp">${V[p]()}</div><div id="dcsh"><canvas id="dccv" width="300" height="500" role="img" aria-label="A lift going down past five moments, with your profile picture in it"></canvas><ol id="dcfl">${sets[id].floors.map((f,k)=>`<li><p><b>${X.esc(f[1])}</b><em>${RANGE[k]}</em><span>${X.esc(f[2])}</span></p><div>${(go?.a||[]).map((n,i)=>[n,points(sets[id].q[i],n)]).filter(x=>floorOf(x[1])===k).slice(-3).map(x=>`<small>${X.esc(x[0])} ${x[1]}</small>`).join('')}</div></li>`).join('')}</ol></div></div>`)+(res?`<div id="dcres">${res}</div>`:'');
  if(p==='play'&&!busy){X.$('dca').focus({preventScroll:true});tick=setInterval(clock,200);clock()}
@@ -131,9 +149,9 @@ function paint(){if(!g||!bg)return;g.clearRect(0,0,150,250);g.drawImage(bg,0,0,1
 function init(x){X=x;const box=X.$('dc');
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n)return answer(b.dataset.n);const d=b.dataset.dc;if(d==='next'){next=true;draw()}else if(d==='start')begin();else if(d==='on'){shown=0;draw()}});
  box.addEventListener('submit',e=>{e.preventDefault();const t=X.$('dca').value;if(t.trim())submit(t)});box.addEventListener('input',e=>{if(e.target.id==='dca')X.$('dcask').textContent=''});box.addEventListener('change',e=>{if(e.target.id==='dcpick'){pick=e.target.value;draw()}});
- setInterval(()=>{if(X.S.synced&&sets){watch();if(here()&&phase()!=='play')draw()}},5000)}
+ setInterval(()=>{if(X.S.synced&&sets){watch();check();if(here()&&phase()!=='play')draw()}},5000)}
 /* called whenever the league's data changes */
-function update(){if(!X.S.synced)return;badge();loadSets().then(()=>{if(sets)watch();badge();draw();settle()})}
+function update(){if(!X.S.synced)return;badge();loadSets().then(()=>{if(sets){watch();check()}badge();draw();roster();settle()})}
 const show=()=>{if(!X)return;loadNames();loadSets().then(draw);sig='';draw()};
-root.Trivia={...api,init,update,show,status};
+root.Trivia={...api,won:wonNow,steps,init,update,show,status};
 })(typeof window!=='undefined'?window:globalThis);
