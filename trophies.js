@@ -45,34 +45,38 @@ const speed=k=>k.r*1000+(secs(k.t)??999),fastest=l=>l.filter(k=>k?.r).sort((a,b)
 const when=k=>`Round ${k.r}${k.t?`, ${k.t}`:''}`;
 /* where a value comes in the league, from 1. Ties share the better place, and players with nothing aren't counted.
    First is gold, second is silver and anyone lower is bronze */
-const place=(v,l)=>1+l.filter(x=>x!==null&&x>v).length,medal=n=>['gold','silver'][n-1]||'bronze';
-/* records: a medal for where yours comes in the league. rank: a number, higher is better, or null for none. text: on the shelf. about: more, when tapped */
+const place=(v,l)=>v===null?0:1+l.filter(x=>x!==null&&x>v).length,medal=n=>['gold','silver'][n-1]||(n?'bronze':''),some=v=>v>0?v:null;
+const PLACES='First in the league is gold, second is silver and third is bronze.';
+/* ranked trophies: the medal is your place in the league. After the name: what it measures, then
+   key: a number that puts players in order, higher is better, or null for nothing yet. text: on the shelf. about: more, when tapped */
 const REC=[
-['ko','Fastest KO','Own a fighter when he wins by knockout. The fastest in the league is gold, second is silver and third is bronze.',c=>c.fast?-speed(c.fast):null,c=>c.fast.t?`R${c.fast.r}, ${c.fast.t}`:`Round ${c.fast.r}`,c=>`${c.fast.name}, ${when(c.fast).toLowerCase()}${c.fast.ev?`, at ${c.fast.ev}`:''}.`],
-['streak','Win streak','Own a fighter who wins two or more in a row. The longest in the league is gold, second is silver and third is bronze.',c=>c.streak?.n||null,c=>`${c.streak.n} wins`,c=>`${c.streak.name} won ${c.streak.n} in a row.`],
-['night','Best night','Score points on a card. The most from one card in the league is gold, second is silver and third is bronze.',c=>c.night?.n>0?c.night.n:null,c=>n(c.night.n,'pt'),c=>`${n(c.night.n,'point')} at ${c.night.name}.`],
-['star','Star man','The most points one fighter has earned you in a season. The best in the league is gold, second is silver and third is bronze.',c=>c.best?.v||null,c=>n(c.best.v,'pt'),c=>`${c.best.name} earned ${n(c.best.v,'point')} in a season.`],
-['buy','Big spender','Buy a fighter. The highest price paid in the league is gold, second is silver and third is bronze.',c=>c.big?.v||null,c=>`$${c.big.v}`,c=>`Paid $${c.big.v} for ${c.big.name}.`]];
+['cut','Deep Cut','Trivia sets won. If that’s level, the most league points from trivia.',c=>some((c.sets||0)*1e5+(c.trivia||0)),c=>c.sets?n(c.sets,'win'):n(c.trivia,'pt'),c=>`${n(c.sets||0,'set')} won, ${n(c.trivia,'league point')} from trivia.`,c=>`${n(c.sets||0,'win')}, ${n(c.trivia,'pt')}`],
+['ko','Fastest KO','The fastest knockout by a fighter you owned on the night.',c=>c.fast?-speed(c.fast):null,c=>c.fast.t?`R${c.fast.r}, ${c.fast.t}`:`Round ${c.fast.r}`,c=>`${c.fast.name}, ${when(c.fast).toLowerCase()}${c.fast.ev?`, at ${c.fast.ev}`:''}.`],
+['streak','Win streak','The longest run of wins, two or more, that one of your fighters has been on.',c=>c.streak?.n||null,c=>`${c.streak.n} wins`,c=>`${c.streak.name} won ${c.streak.n} in a row.`],
+['night','Best night','The most points your team has scored from one card.',c=>some(c.night?.n),c=>n(c.night.n,'pt'),c=>`${n(c.night.n,'point')} at ${c.night.name}.`],
+['star','Star man','The most points one fighter has earned you in a season.',c=>some(c.best?.v),c=>n(c.best.v,'pt'),c=>`${c.best.name} earned ${n(c.best.v,'point')} in a season.`],
+['buy','Big spender','The total you’ve paid for fighters, in the draft and the market.',c=>some(c.spent),c=>`$${c.spent}`,c=>c.big?`Dearest fighter: ${c.big.name}, $${c.big.v}.`:'']];
 /* milestones: the totals that earn bronze, silver and gold */
 const MILE=[
-['wins','Wins',[5,25,75],'wins by your fighters',c=>c.w,c=>{const t=c.w+c.l+c.d;return t?`Record: ${c.w}-${c.l}${c.d?'-'+c.d:''}, ${Math.round(c.w/t*100)}% won.`:''}],
-['fin','Finishes',[3,12,40],'knockouts and submissions by your fighters',c=>c.fin,c=>c.fin?`${c.r1} in the first round.`:''],
-['title','Title wins',[1,3,10],'title fights won by your fighters',c=>c.title],
-['dog','Underdogs',[2,8,25],'wins by your fighters as underdogs',c=>c.dog],
-['bonus','Bonuses',[2,8,25],'fight night bonuses won by your fighters',c=>c.bonus],
-['ppv','PPV picks',[20,75,250],'points from your PPV picks',c=>c.ppv],
-['card','Card money',[3,10,30],'winning card money picks',c=>c.hits,c=>c.bets?`${c.hits} of ${n(c.bets,'pick')} won, for ${n(c.card,'point')}.`:''],
-['shop','Shop',[10,40,120],'points from boosts and bounties',c=>c.shop],
-['deal','Deals',[3,10,30],'market signings and trades',c=>c.signs+c.trades,c=>c.signs+c.trades?`${n(c.signs,'signing')} and ${n(c.trades,'trade')}.`:'']];
+['wins','Wins',[5,25,75],'Wins by your fighters',c=>c.w,c=>{const t=c.w+c.l+c.d;return t?`Record: ${c.w}-${c.l}${c.d?'-'+c.d:''}, ${Math.round(c.w/t*100)}% won.`:''}],
+['fin','Finishes',[3,12,40],'Knockouts and submissions by your fighters',c=>c.fin,c=>c.fin?`${c.r1} in the first round.`:''],
+['title','Title wins',[1,3,10],'Title fights won by your fighters',c=>c.title],
+['dog','Underdogs',[2,8,25],'Wins by your fighters as underdogs',c=>c.dog],
+['bonus','Bonuses',[2,8,25],'Fight night bonuses won by your fighters',c=>c.bonus],
+['ppv','PPV picks',[20,75,250],'Points from your PPV picks',c=>c.ppv],
+['card','Card money',[3,10,30],'Card money picks you’ve won',c=>c.hits,c=>c.bets?`${c.hits} of ${n(c.bets,'pick')} won, for ${n(c.card,'point')}.`:''],
+['shop','Shop',[10,40,120],'Points from boosts and bounties',c=>c.shop],
+['deal','Deals',[3,10,30],'Market signings and trades',c=>c.signs+c.trades,c=>c.signs+c.trades?`${n(c.signs,'signing')} and ${n(c.trades,'trade')}.`:'']];
 const TIER=['bronze','silver','gold'];
 const LIST=[
- {k:'champ',name:'Champion',how:'Finish a season first for gold, second for silver or third for bronze.',get(c){const f=c.fin1,m=c.champ?'gold':f?TIER[3-f.pos]||'':'';return{m,v:c.champ?n(c.champ,'title'):f?ord(f.pos):'',about:f?`Best finish: ${ord(f.pos)} of ${f.of}, ${f.name}.`:'No season has finished yet.',cmp:c.champ?n(c.champ,'title'):f?`${ord(f.pos)} of ${f.of}`:''}}},
- {k:'cut',name:'Deep Cut',how:'Win a trivia set for gold. With points but no win you get silver, or bronze if you’re third in the league.',get:(c,all)=>({m:c.sets?'gold':c.trivia?place(c.trivia,all.map(x=>x.trivia))>2?'bronze':'silver':'',v:c.sets?n(c.sets,'win'):c.trivia?n(c.trivia,'pt'):'',about:c.trivia?`${n(c.sets,'set')} won, ${n(c.trivia,'league point')} from trivia.`:'',cmp:c.trivia?`${n(c.sets,'win')}, ${n(c.trivia,'pt')}`:''})},
- ...REC.map(([k,name,how,rank,text,about])=>({k,name,how,rec:true,get(c,all){const v=rank(c);if(v===null)return{m:'',v:'',about:'',cmp:''};return{m:medal(place(v,all.map(rank))),v:text(c),about:about(c),cmp:text(c)}}})),
- ...MILE.map(([k,name,at,what,val,about])=>({k,name,how:`${at[0]} for bronze, ${at[1]} for silver and ${at[2]} for gold. Counts ${what}.`,get(c){const v=val(c),i=at.filter(x=>v>=x).length;return{m:TIER[i-1]||'',v:i?String(v):`${Math.max(0,v)} of ${at[0]}`,about:about?.(c)||'',cmp:String(v),next:i<3?{v:Math.max(0,v),of:at[i],m:TIER[i]}:null}}}))];
+ {k:'champ',name:'Champion',how:'Seasons won, then your best finish. Finish first for gold, second for silver or third for bronze.',key:c=>c.fin1?(c.champ||0)*1e3+99-c.fin1.pos:null,get(c){const f=c.fin1,m=c.champ?'gold':f?TIER[3-f.pos]||'':'';return{m,v:c.champ?n(c.champ,'title'):f?ord(f.pos):'',about:f?`Best finish: ${ord(f.pos)} of ${f.of}, ${f.name}.`:'No season has finished yet.',cmp:c.champ?n(c.champ,'title'):f?`${ord(f.pos)} of ${f.of}`:''}}},
+ ...REC.map(([k,name,what,key,text,about,cmp])=>({k,name,how:`${what} ${PLACES}`,rec:true,key,get(c,all){const v=key(c);if(v===null)return{m:'',v:'',about:'',cmp:''};return{m:medal(place(v,all.map(key))),v:text(c),about:about(c),cmp:(cmp||text)(c)}}})),
+ ...MILE.map(([k,name,at,what,val,about])=>({k,name,how:`${what}. ${at[0]} is bronze, ${at[1]} is silver and ${at[2]} is gold.`,key:c=>some(val(c)),get(c){const v=val(c),i=at.filter(x=>v>=x).length;return{m:TIER[i-1]||'',v:i?String(v):`${Math.max(0,v)} of ${at[0]}`,about:about?.(c)||'',cmp:String(v),next:i<3?{v:Math.max(0,v),of:at[i],m:TIER[i]}:null}}}))];
+/* everyone in order for one trophy, best first. Players with nothing yet come last */
+const ranked=(t,players)=>{const all=players.map(p=>p.c),keys=all.map(t.key),low=k=>k===null?-Infinity:k;return players.map((p,i)=>({p,key:keys[i],at:place(keys[i],keys),g:t.get(p.c,all)})).sort((a,b)=>low(b.key)===low(a.key)?0:low(b.key)-low(a.key))};
 /* players: everyone to compare with, each {id, name, pic, c}, where c is career(id). me: whose cabinet it is. sel: the trophy that's open */
 const html=({players,me,sel,esc})=>{const all=players.map(p=>p.c),own=players.find(p=>p.id===me),got=LIST.map(t=>({t,...t.get(own.c,all)})),num=m=>got.filter(g=>g.m===m).length;
- const open=({t,m,v,about,next})=>`<div class="tcd" id="tc-open"><img src="${url(t.k,m)}" alt="" width="${W*3}" height="${H*3}"><div><h4>${t.name}</h4><p class="tcm ${m}">${m?`${m[0].toUpperCase()+m.slice(1)}${t.rec&&m==='gold'?', league record':''}`:'Not won yet'}</p>${about?`<p>${esc(about)}</p>`:''}${next?`<p class="tcp"><span class="tcb"><i style="width:${Math.min(100,next.v/next.of*100)}%"></i></span>${next.v} of ${next.of} for ${next.m}</p>`:''}<p class="soft">${t.how}</p></div>${players.length>1?`<ul>${players.map(p=>{const g=t.get(p.c,all);return`<li${p.id===me?' class="me"':''}><img class="av" src="${p.pic}" alt="" width="28" height="28"><span>${esc(p.name)}</span><b>${esc(g.cmp||'None yet')}</b></li>`}).join('')}</ul>`:''}</div>`;
+ const open=({t,m,v,about,next})=>{const l=ranked(t,players),mine=l.find(x=>x.p.id===me),joint=l.filter(x=>x.at===mine.at).length>1;return`<div class="tcd" id="tc-open"><img src="${url(t.k,m)}" alt="" width="${W*3}" height="${H*3}"><div><h4>${t.name}</h4><p class="tcm ${m}">${m?`${m[0].toUpperCase()+m.slice(1)}${t.rec&&players.length>1?`, ${joint?'joint ':''}${ord(mine.at)} in the league`:''}`:'Not won yet'}</p>${about?`<p>${esc(about)}</p>`:''}${next?`<p class="tcp"><span class="tcb"><i style="width:${Math.min(100,next.v/next.of*100)}%"></i></span>${next.v} of ${next.of} for ${next.m}</p>`:''}<p class="soft">${t.how}</p></div>${players.length>1?`<ol>${l.map(({p,at,g})=>`<li${p.id===me?' class="me"':''}><em>${at?ord(at):''}</em><img class="av" src="${p.pic}" alt="" width="28" height="28"><span>${esc(p.name)}</span><b>${esc(g.cmp||'None yet')}</b><i class="${g.m}"${g.m?` role="img" aria-label="${g.m}"`:''}></i></li>`).join('')}</ol>`:''}</div>`};
  return`<section class="tc" aria-label="Trophy cabinet"><div class="tch"><h3>Trophy cabinet</h3><p>${got.some(g=>g.m)?['gold','silver','bronze'].filter(num).map(m=>`<span class="${m}"><i></i>${num(m)} ${m}</span>`).join(''):'Empty for now'}</p></div><div class="tcs">${got.map(g=>`<button type="button" id="tc-${g.t.k}" data-tc="${g.t.k}" aria-expanded="${g.t.k===sel}" class="${g.m}" aria-label="${esc(`${g.t.name}, ${g.m||'not won yet'}${g.v?', '+g.v:''}`)}"><img src="${url(g.t.k,g.m)}" alt=""><b>${g.t.name}</b><small>${esc(g.v||'None yet')}</small></button>${g.t.k===sel?open(g):''}`).join('')}</div></section>`};
-window.Trophies={html,url,fastest,LIST};
+window.Trophies={html,url,fastest,LIST,ranked};
 })();
