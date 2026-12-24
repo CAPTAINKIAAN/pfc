@@ -208,6 +208,8 @@ function man(f0,side,pose=''){const f={...(f0||GEN[side])},choke=pose==='choke',
  const limb=(P,o={})=>{const A=new Lay(112,156),col=o.c||[b,s,h];for(const[x0,y0,x1,y1,r,q]of P)A.cap(col[0],x0,y0,x1,y1,r,q);for(const[x0,y0,x1,y1,r,q]of P)A.cap(col[1],x0-r*.62,y0+r*.25,x1-q*.62,y1+q*.25,r*.62,q*.62,c);if(col[2])for(const[x0,y0,x1,y1,r,q]of P)A.cap(col[2],x0+r*.32,y0+(y1-y0)*.12,x0+(x1-x0)*.7+q*.32,y0+(y1-y0)*.7,r*.3,q*.26,c);o.fx?.(A,P);L.put(A.line(INK))};
  const glove=(x,y)=>{if(f.box){limb([[x-5,y+4,x-2,y+2,4.3*lm,4.6*lm]],{c:['#f4ead8','#c9bca6',0]});limb([[x-1,y,x+4*lm,y-1,6.9*lm,6.4*lm]],{c:G});return}limb([[x-3.5*(x>60?.5:1),y+3,x-1,y+1,3.8*lm,4.2*lm]],{c:['#f4ead8','#c9bca6',0]});limb([[x+3,y+1.4,x+6.2*lm,y+1.4,3*lm,2.8*lm]],{c:[b,s,0]});limb([[x-1,y,x+2.4,y-1,5.2*lm,4.7*lm]],{c:G})};
  const bare=[s,d,b];
+ const HAND=['....WWWWw...','...GGGGGGg..','bh.GHHGGGGg.','sbbbGHGGGGgg','.sbbGGGGGGgg','...gGGGGGggg','...bhdbsbsbs','...bhdbsbsbs','...bhd.d.d.d','...bh.......','...bh.......','...bn.......'];
+ const pointer=(x,y)=>{const A=new Lay(112,156),q={W:'#f4ead8',w:'#c9bca6',G:G[0],g:G[1],H:G[2],b,s,d,h,n:mixc(h,'#ffffff',.45)};HAND.forEach((l,j)=>[...l].forEach((k,i)=>q[k]&&A.r(q[k],Math.round(x)+i-5,Math.round(y)+j-2,1,1)));L.put(A.line(INK))};
  /* far arm, reaching out in front */
  const sx=X(62+sd),sy=Y(47),ex=X(70)+1,ey=Y(62),wx=X(77)+2,wy=Y(48);
  const farC={c:[mixc(b,s,.45),d,b],fx:far};
@@ -215,6 +217,7 @@ function man(f0,side,pose=''){const f={...(f0||GEN[side])},choke=pose==='choke',
  else if(choke){limb([[sx,sy,X(80),Y(44),6*lm,4.8*lm],[X(80),Y(44),X(72),Y(24),4.9*lm,3.6*lm]],farC)}
  else if(caught){limb([[sx,sy,X(72),Y(60),6*lm,4.6*lm],[X(72),Y(60),X(60),Y(48),4.8*lm,3.4*lm]],farC)}
  else if(sit){limb([[sx,sy,X(74),Y(62),6*lm,4.6*lm],[X(74),Y(62),X(82),148,4.8*lm,3.4*lm]],farC);glove(X(82)+1,147)}
+ else if(pose.startsWith('point')){const u=(3-pose[5])/3,px=Math.min(X(80),84)-u*2,py=Y(74)-u*12,qx=X(74)+u*4,qy=Y(60)-u*3;limb([[sx,sy,qx,qy,6*lm,4.7*lm],[qx,qy,px,py,4.9*lm,3.5*lm]],farC);pointer(px,py)}
  else if(low){limb([[sx,sy,X(68),Y(62),6*lm,4.6*lm],[X(68),Y(62),X(69),Y(76),4.8*lm,3.4*lm]],farC);glove(X(69)+1,Y(80))}
  else{limb([[sx,sy,ex,ey,6*lm,4.6*lm],[ex,ey,wx,wy,4.9*lm,3.4*lm]],farC);glove(wx+1.5,wy-4)}
  /* legs: far then near */
@@ -287,10 +290,12 @@ const V=['1...1','1...1','1...1','1...1','.1.1.','.1.1.','..1..'],Z=['.111.','1.
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let cv=null,f=null,t=0,last=0,flash=[],on=false;
 /* the ending starts at tick e0: right after the walk-in, or the moment a result arrives. Reduce motion goes straight to the last picture */
-let e0=0;const GRIP=38;const paint=()=>{const g=cv.getContext('2d'),r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};g.imageSmoothingEnabled=false;g.drawImage(arena(!!f.ring).c,0,0);
+let e0=0;const GRIP=38;/* Point Down: he points from tick P0. 'go' lets them fight after P1 */
+const P0=18,P1=66,JAB=[3,3,3,3,2,1,0,0,1],LAG=side=>side==='a'?0:4,jab=(n,side)=>'point'+JAB[(n+LAG(side))%JAB.length];const paint=()=>{if(f.point&&!still&&t>1&&t<10)figure(f[t%2?'a':'b'].id,t%2?'a':'b','point'+((t-2)>>1));/* one drawing a tick during the walk-in, so the first jab doesn't stick */
+ const g=cv.getContext('2d'),r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};g.imageSmoothingEnabled=false;g.drawImage(arena(!!f.ring).c,0,0);
  for(const p of flash){r('#fff',p.x-2,p.y,5,1);r('#fff',p.x,p.y-2,1,5)}
- const k=still?1:Math.min(1,t/11),ease=1-(1-k)**3,q0=f.end?still?99:t-e0:-1,sub=f.win&&f.how==='sub',grip=sub&&q0>=2&&q0<GRIP,q=sub?q0<2?q0:q0-GRIP+4:q0,over=!grip&&q>=4,ko=f.end&&f.how==='ko',fight=f.state==='on'&&!f.end,hit=ko&&q>=2&&q<8;
- const shake=!still&&t>10&&t<15||hit?(t%2?1:-1):0,lose=f.how==='ko'?'down':f.how==='sub'?'rub':f.how==='dq'?'sag':'beat';
+ const k=still?1:Math.min(1,t/11),ease=1-(1-k)**3,q0=f.end?still?99:t-e0:-1,sub=f.win&&f.how==='sub',grip=sub&&q0>=2&&q0<GRIP,q=sub?q0<2?q0:q0-GRIP+4:q0,over=!grip&&q>=4,ko=f.end&&f.how==='ko',pts=!!f.point&&!f.end&&(still||t>=P0&&(f.point==='hold'||t<P1)),fight=f.state==='on'&&!f.end&&!pts,hit=ko&&q>=2&&q<8;
+ const shake=!still&&t>10&&t<15||hit||pts&&!still&&t<P0+5?(t%2?1:-1):0,lose=f.how==='ko'?'down':f.how==='sub'?'rub':f.how==='dq'?'sag':'beat';
  if(over){r('#0d082066',0,0,W,126);if(f.win){const a=f.win==='a',cx=a?62:W-62,on=Math.min(1,(q-3)/6);
   /* turning beams behind the winner */
   g.save();g.beginPath();g.rect(0,0,W,126);g.clip();for(let i=0;i<10;i++){const b=i*Math.PI/5+(still?0:t/40),z=.13;g.fillStyle=i%2?'#ffd95a38':'#fff0a024';g.beginPath();g.moveTo(cx,84);g.lineTo(cx+Math.cos(b-z)*170*on,84+Math.sin(b-z)*170*on);g.lineTo(cx+Math.cos(b+z)*170*on,84+Math.sin(b+z)*170*on);g.fill()}g.restore()}}
@@ -302,10 +307,12 @@ let e0=0;const GRIP=38;const paint=()=>{const g=cv.getContext('2d'),r=(c,x,y,w,h
   /* TAP pops up at each one and stays until the next */
   if(beat>=0){const m=word('TAP!','#ffd95a'),k=Math.min(2,beat/6|0);if(m)for(let i=0;i<=k;i++){const z=i===k&&beat%6<2&&beat<18?2:0;g.drawImage(m.c,W/2-m.w/2+(i-1)*46,30-z-(i===1?4:0))}}
   else if(n>3&&n<14){const m=word('LOCKED IN','#fff1e0');if(m)g.drawImage(m.c,Math.round((W-m.w)/2),28)}}
+ if(pts){const n=still?20:t-P0,L=JAB.length;for(const[a,c]of[[(n+LAG('a'))%L*5,'#e2263c'],[(n+LAG('b'))%L*5,'#2f62ff']]){g.globalAlpha=Math.max(0,1-a/48);for(let i=0;i<40;i++){const u=i*Math.PI/20;r(c,Math.round(W/2+Math.cos(u)*a),Math.round(155+Math.sin(u)*a*.2),2,1)}}g.globalAlpha=1;
+  for(let i=-5;i<6;i++){r(INK,W/2+i*2-1,154+Math.round(i*.8),4,3);r(INK,W/2-i*2-1,154+Math.round(i*.8),4,3)}for(let i=-5;i<6;i++){r('#e2263c',W/2+i*2,155+Math.round(i*.8),2,1);r('#e2263c',W/2-i*2,155+Math.round(i*.8),2,1)}}
  const sp=grip?[]:over&&f.win?[f.win==='a'?'b':'a',f.win]:['a','b'];
- for(const s of sp){const won=over&&f.win===s,lost=over&&f.win&&!won,pose=!over?'':won?'win':lost?lose:f.end==='draw'?'draw':'sag',slow=lost||pose==='sag',bob=still?0:Math.round(Math.sin(t/(fight?2.2:slow?11:won?4:6)+(s==='a'?0:1.6))*(fight?1.3:slow?.8:won?1.4:.6)),step=fight&&!still?Math.round(Math.sin(t/5+(s==='a'?0:2.4))*3):0;
+ for(const s of sp){const won=over&&f.win===s,lost=over&&f.win&&!won,pose=!over?(pts?still?'point3':jab(t-P0,s):''):won?'win':lost?lose:f.end==='draw'?'draw':'sag',slow=lost||pose==='sag',bob=still?0:Math.round(Math.sin(t/(fight?2.2:slow?11:won?4:6)+(s==='a'?0:1.6))*(fight?1.3:slow?.8:won?1.4:.6)),step=fight&&!still?Math.round(Math.sin(t/5+(s==='a'?0:2.4))*3):0;
   const punch=ko&&q>=0&&q<4&&f.win===s?q*6:0,back=lost?-Math.min(6,(q-3)*2):0,tap=over&&f.end==='draw'?8+(still?1:Math.max(0,Math.round(Math.sin(t/5)*2))):0,drop=lost&&lose==='down'&&q<7?-(7-q)*3:0;
-  const x=Math.round(-112*(1-ease))+12+shake+step+punch+back+tap,y=11+Math.max(-1,bob)+drop;
+  const x=Math.round(-112*(1-ease))+12+shake+step+punch+back+tap+(pts?Math.min(5,still?5:(t-P0)*3):0),y=11+Math.max(-1,bob)+drop;
   g.save();if(s==='b'){g.translate(W,0);g.scale(-1,1)}
   if(won){const l=glowOf(f[s].id,s).c,n=still?1:.5+.5*Math.sin(t/3.5);g.globalAlpha=.3+.25*n;for(const d of[3,4])for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])g.drawImage(l,x+Math.round(u*d),y+Math.round(v*d));g.globalAlpha=1;for(const[u,v]of[[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]])g.drawImage(l,x+u,y+v)}
   g.drawImage(figure(f[s].id,s,pose).c,x,y);
@@ -320,6 +327,7 @@ let e0=0;const GRIP=38;const paint=()=>{const g=cv.getContext('2d'),r=(c,x,y,w,h
  for(const s of[0,1]){const x=s?W/2+13:7,w=W/2-20,mine=f.win===(s?'b':'a'),lost=over&&f.win&&!mine,cut=grip&&!mine?Math.round((w-8)*Math.min(1,q0/(GRIP-4))):0;r('#fff1e0',x-1,6,w+2,10);r('#0d0820',x,7,w,8);if(!lost){const u=s?x+1:x+1+cut,z=w-2-cut;r('#ffc93c',u,8,z,6);r('#fff0a0',u,8,z,1);r('#d8921c',u,13,z,1)}else r('#8f1128',s?x+1:x+w-9,8,8,6);
   const fl=new Lay(17,11);if(window.Emblem?.flag(fl.g,f[s?'b':'a'].nat,0,0,17,11,t)){r(INK,s?W-26:7,18,19,13);g.drawImage(fl.c,s?W-25:8,19)}}
  r(INK,W/2-12,3,24,16);r('#e2263c',W/2-11,4,22,14);r('#ff7a86',W/2-11,4,22,1);for(const[x,m]of[[W/2-8,V],[W/2+2,Z]])m.forEach((l,y)=>[...l].forEach((q,i)=>q==='1'&&r('#fff',x+i,8+y,1,1)));
+ if(pts&&(still||t>=P0+2)){const q=still?9:t-P0-2;for(const[i,x]of[[0,'POINT'],[1,'DOWN']]){const m=word(x,'#ffd95a');if(m)g.drawImage(m.c,Math.round((W-m.w)/2),(q<3?12+q*4:24)+i*12)}}
  /* how it ended, across the middle for a moment. The page says it too, under the picture */
  if(!still&&!grip&&q>=5&&q<26){const m=word(HOW[f.how]||HOW[f.end]||'WINNER',f.win?'#ffd95a':'#fff1e0');if(m){r('#0d0820d8',0,70,W,26);r('#ffd95a',0,70,W,1);r('#ffd95a',0,95,W,1);g.drawImage(m.c,Math.round((W-m.w)/2)+(q<8?(8-q)*20:0),76)}}
  if(!still&&((q===2||q===3)&&ko||sub&&(q0===2||q0===GRIP)))r('#ffffff66',0,0,W,H);
@@ -333,7 +341,7 @@ const soloPaint=()=>{const{c,id,nat}=solo,g=c.getContext('2d'),r=(k,x,y,w,h)=>{g
  for(let i=-4;i<5;i++){const w=Math.round(42*Math.sqrt(1-(i/4.6)**2));r('#8f82b0',52-w,151+i,w*2,1)}g.drawImage(figure(id,'a').c,0,0)};
 const soloLoop=n=>{if(!solo?.c.isConnected||!solo.c.getClientRects().length){soloOn=false;return}requestAnimationFrame(soloLoop);if(n-soloLast<72)return;soloLast=n;soloT++;soloPaint()};
 /* f: {a:{id,nat},b:{id,nat},champ,ring (true for a boxing ring instead of the cage),state,win,end,how}. end is a, b, draw or nc once there's a result; how is ko, sub, dec or dq. fresh starts the walk-in again */
-window.Faceoff={W,H,sprite:(id,side,pose)=>figure(id,side,pose).c,has:id=>!!LOOK[id],
+window.Faceoff={W,H,/* the pose for tick n, for a picture of two men pointing */jab,sprite:(id,side,pose)=>figure(id,side,pose).c,has:id=>!!LOOK[id],
  /* one fighter on his own in front of his flag, for the Teams tab. Canvas is 108 by 158, so the tallest men fit */
  portrait(c,id,nat){solo={c,id,nat};soloPaint();if(!soloOn&&!still){soloOn=true;requestAnimationFrame(soloLoop)}},
  show(c,d,fresh){const had=f?.end;cv=c;f=d;if(fresh){t=0;e0=16;flash=[]}else if(d.end&&had!==d.end)e0=Math.max(t,16);paint();if(!on&&!still){on=true;requestAnimationFrame(loop)}}};
