@@ -30,16 +30,32 @@ Some men have their own custom fight shorts. If he does, he wears them here too,
 4. Add `print:'name'` to his line in `looks.js`. Keep `sh` and `shp`, which are used if the print doesn't load.
 5. Check, preview and stamp as above. The gloves show the corner, so the shorts can be any colour.
 
+## Making him look like himself
+
+Two men should never share a face. After hair and beard, set at least `face`, `eyes`, `brows`, `nose` and `mouth`, then whatever else makes him easy to spot. Pick the thing you notice first in his photo and make sure it shows at phone size. The style stays the same: bold and 8-bit, not realistic.
+
+If he has tattoos people know him by, draw them in `tattoos.js` under a short name, one letter per pixel, in the right place and colour, and put `ink:{art:'name'}` on his line. Draw our own simple version. Never trace. Sleeves can use a repeating pattern: tribal, japan (coloured), smoke (shaded), dark, black. The arm on the left of the picture is his right arm. For small or plain tattoos the words under `ink` are enough.
+
 ## Words
 
-- `t` skin: pale, fair, tan, olive, brown, dark
+- `t` skin: pale, fair, tan, olive, brown, dark, or halfway between two (`fair-tan`); `red:1` for ruddy skin
+- `face` shape: oval, long, narrow (long and thin), square, wide (square and broad), round, diamond (wide cheekbones, small chin), lantern (long, heavy jaw); `crown` 0 to 1, a taller head
+- `eyes`: open, deep (shaded, heavy lid), narrow, wide, almond, droop (outer corners down), squint (smiling)
+- `brows`: normal, thin, soft (faint), thick, low (straight, close to the eyes), angry, arch, tilt
+- `nose`: straight, long, hook, broad, flat, bent (been broken), small
+- `mouth`: normal, thin, full, down, smirk, smile, grin, open; `lip` lip colour
+- `ear`: big, small
+- `marks`, any of: hollow (cheeks), lines (around the mouth), brow (forehead lines), bags, flush, freckle
+- `px` anything only he has, such as a scar, mole or face tattoo: a list of `[x, y, wide, high, colour]` on the head
+- `bod` body: `sh` shoulders and `wa` waist (-2 to 2), `nk` neck, `arm`, `leg` (about .9 to 1.15), `abs` 0 none to 3 very cut, `fat` 0 to 1
+- `fur` chest and stomach hair where it really grows: a list of `[left, top, right, bottom, how many]`; chest is about 42 to 65 across and 41 to 56 down; `fc` its colour
 - `hair`
-  - Shaved or short: bald, thin (shaved, bare on top), buzz, low (very short, sharp line), crop, crop2 (short, faded sides), high (short top, shaved sides), caesar (short, no fade), box (flat, faded sides)
-  - Medium: swept, swept2, pomp (tall quiff), brush (stands straight up), slick (combed back), thick, tousle, bangs (fringe), shag (big and messy), streak
+  - Shaved or short: bald, thin (shaved, bare on top), buzz, low (very short, sharp line), crop, crop2 (short, faded sides), high (short top, shaved sides), caesar (short, no fade), box (flat, faded sides), skin (skin fade, dark top), peak (shaved, widow's peak), lineup (sharp straight line, tall forehead), recede (back at the temples), tight (cropped curls), shaved (shadow only)
+  - Medium: swept, swept2, pomp (tall quiff), brush (stands straight up), slick (combed back), thick, tousle, bangs (fringe), shag (big and messy), streak, choppy (messy, faded sides), mullet (side fringe and a tail), surfer (long, straight, side fringe)
   - Curly: curltop (curls on top, faded sides), curls, mop (big curls), twists, afro, bigafro
-  - Long: long (straight), wave, longcurl, tail (tied or mullet), dreads, rows (cornrows), braids (cornrows with a braid behind), topbraids (braids on top, shaved sides)
+  - Long: long (straight), wave, longcurl, tail (tied or mullet), dreads, rows (cornrows), braids (cornrows with a braid behind), topbraids (braids on top, shaved sides), cornrows (tight rows, ends hanging behind)
 - `hc` hair colour; `hh` lighter hair strands (optional); `brow` eyebrow colour if it differs; `eye` iris colour for striking light eyes only
-- `beard`: 0, stubble, short, full, long, longred (long, with lighter strands), strap (no moustache), straplong (long, no moustache), goatee, goatlong, thin (thin moustache and chin), chin (chin only), stache (moustache only); `bc` beard colour if it differs
+- `beard`: 0, stubble, short, full, long, longred (long, with lighter strands), strap (no moustache), straplong (long, no moustache), goatee, goatlong, thin (thin moustache and chin), chin (chin only), stache (moustache only), brush (thick moustache), tash (moustache and chin, not joined), van (tash plus light jaw growth), sharp (short, crisp edges), patchy, chinstrap (jaw and chin, faint lip), curtain (big, bare lip), wiry (long, full, lighter ends); `bc` beard colour if it differs
 - `build`: lean (about bantamweight to lightweight), mid (muscular welterweight to light heavyweight), big (thick, heavyweight), heavy (large belly)
 - `h` height: 1.0 is about 5ft 11in, .93 is 5ft 5in, 1.07 is 6ft 5in
 - `box:1` boxing gloves, for a man drawn for a boxing match
