@@ -327,7 +327,7 @@ body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumb
 <script src="graphs.js?v=21af7569"></script>
 <script src="emblem.js?v=2c999265"></script>
 <script src="looks.js?v=9df24a14"></script>
-<script src="faceoff.js?v=4c0818e4"></script>
+<script src="faceoff.js?v=fa9d2100"></script>
 <script src="live.js?v=82ce7c63"></script>
 <script src="pixel.js?v=3f31a825"></script>
 <script>
@@ -547,7 +547,7 @@ let tOpen='';function teams(){
  const tile=x=>{const w=x.name.split(' '),j=/^(jr|sr|ii|iii)\.?$/i.test(w[w.length-1])?2:1,last=w.splice(-j).join(' '),r=rk(x.id),n=next(x.id),h=sn[x.id],mu=h?multOf(h+1,cfg):1;
   return`<li><button type="button" class="f" id="tf-${esc(x.id)}" data-f="${esc(x.id)}" aria-expanded="${tOpen===x.id}"><span>${w.length?`<span class="fn">${esc(w.join(' '))}</span>`:''}<b>${esc(last)}</b></span><span class="mt"><b>${P[x.m+'|'+x.id]||0} pts</b> ${[r===0?'<span class="ch">Champ</span>':r<99?'#'+r:'',mu>1?`<span class="ch">×${mu}</span>`:'',n?`<span class="nx">${esc(short(ukDay(n.date)))}</span>`:''].filter(Boolean).join(' ')}</span></button></li>`};
  const more=d=>{const x=S.sales.find(x=>x.id===tOpen);if(!x||!M(x.m)||divOf(x)!==d)return'';const f=BY[x.id],n=next(x.id),b=n&&hasFight(n,x.id),v=b&&(slug(b.a)===x.id?b.b:b.a);
-  return`<div class="more" style="--c:${mcol(x.m)}"><canvas id="tl-c" width="108" height="158" role="img" aria-label="Arcade drawing of ${esc(x.name)}"></canvas><div><p><b>${esc(x.name)}</b>, ${esc(mname(x.m))}’s team</p><p>${[`Bought for $${+x.price||0}`,f?.tag,f?.rec&&'Record '+f.rec].filter(Boolean).map(esc).join('. ')}.</p><p>${n?`Fights ${esc(v)} on ${esc(cardWhen(n.date).split('. ')[0])}`:'No fight booked'}.</p>${hotText(sn[x.id])}</div></div>`};
+  return`<div class="more" style="--c:${mcol(x.m)}"><canvas id="tl-c" width="108" height="158" role="img" aria-label="Arcade drawing of ${esc(x.name)}"></canvas><div><p><b>${esc(x.name)}</b>, ${esc(mname(x.m))}’s team</p><p>${[`Bought for $${+x.price||0}`,f?.tag,f?.rec&&'Record '+f.rec,f?.nat&&'From '+f.nat].filter(Boolean).map(esc).join('. ')}.</p><p>${n?`Fights ${esc(v)} on ${esc(cardWhen(n.date).split('. ')[0])}`:'No fight booked'}.</p>${hotText(sn[x.id])}</div></div>`};
  const by=d=>m=>{const l=own[m.id].filter(x=>divOf(x)===d).sort((a,b)=>rk(a.id)-rk(b.id)||b.price-a.price),k=d==='Other'?0:cfg.perdiv-l.length;return l.map(tile).join('')+(k>0?`<li class="no">Needs ${k}${l.length?' more':''}</li>`:'')};
  const picks=m=>S.rentals.filter(x=>x.m===m.id).map(x=>`<li class="sub">${esc(x.name)}<small>${esc((S.events.find(e=>e.id===x.e)?.name||'Past event').split(':')[0])}</small></li>`).join('');
  const extra=m=>[['Card money',K[m.id]],['Bounties',bp(m.id)]].filter(x=>x[1]).map(([t,v])=>`<li class="sub"><b class="num">${v} pts</b><small>${t}</small></li>`).join('');
@@ -555,7 +555,7 @@ let tOpen='';function teams(){
  const extraRow=(t,f)=>ms.some(f)?row(t,f):'',other=S.sales.some(x=>divOf(x)==='Other');
  $('tl').style.setProperty('--n',ms.length||1);$('tl').classList.toggle('many',ms.length>3);
  put('tl',!ms.length?'<p class="soft">Nobody has joined yet.</p>':`<div class="r hd">${ms.map(head).join('')}</div>`+[...ROUNDS,...(other?['Other']:[])].map(d=>row(d,by(d),more(d))).join('')+extraRow('PPV picks',picks)+extraRow('Extra points',extra));
- if($('tl-c'))window.Faceoff?.portrait($('tl-c'),tOpen);
+ if($('tl-c'))window.Faceoff?.portrait($('tl-c'),tOpen,(BY[tOpen]||LEG[tOpen])?.nat||(BY[tOpen]||LEG[tOpen])?.born||'');
 }
 const links=id=>{const f=FEED.events.find(x=>x.id===id);return f?`<br><small>Card: ${[['UFC.com',f.ufc],['ESPN',f.espn]].filter(x=>x[1]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join(', ')}</small>`:''};
 const METH={ko:'KO/TKO',sub:'Submission',dec:'Decision',dq:'Disqualification'};
