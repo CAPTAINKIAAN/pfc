@@ -104,7 +104,7 @@ root.Sprawl={...api,LOGO,Board,menu,results,style};
    them and saves each in Firebase as puzzles/{id}_t (tiles), _k (answers), _0 to _3 (group names) and _on. The rules open those a piece at a
    time, so nobody can read an answer before it's earned. sprawl/{id}_{player} is one player's go, and every guess is checked by the rules.
    A round is named after the Sunday it closes, and its puzzles are {round}-1, -2 and -3. Once it has closed, the host's page saves everyone's
-   goes and the league points in league/sprawl */
+   goes in league/sprawl */
 let X=null,sets=null,setErr=false,loading=null,key='',P=[],cur=-1,ready=false,readyAt=0,sig='',pick='',holdTill=0,working=false,secret='';const got={};
 const T=()=>root.Trivia,here=()=>document.body.dataset.view==='sprawl',player=()=>!!X.S.me&&!!X.M(X.S.me),closeOf=id=>T().closeOf(id),openOf=s=>{const[y,m,d]=s.open.split('-').map(Number);return Date.UTC(y,m-1,d)};
 const current=()=>Object.keys(sets||{}).filter(id=>openOf(sets[id])<=X.nowMs()&&closeOf(id)>X.nowMs()).sort()[0]||'',closed=()=>Object.keys(sets||{}).filter(id=>closeOf(id)<=X.nowMs()).sort().reverse();
@@ -112,15 +112,31 @@ const loadSets=()=>loading??=fetch('data/sprawl.json').then(r=>{if(!r.ok)throw n
 const doc=p=>X.db().doc(p),refused=e=>e?.code==='permission-denied',val=async p=>{const s=await doc(p).get();if(!s.exists&&s.metadata?.fromCache)throw new Error('offline');return s.exists?s.data():null};
 /* a document the rules may still be keeping shut */
 const peek=p=>val(p).catch(e=>{if(refused(e))return null;throw e}),cap=s=>s[0].toUpperCase()+s.slice(1),live=p=>P.includes(p);
-/* league points this season from what the host's page saved */
-const won=(d,sid)=>{const o={};for(const w of Object.values(d?.weeks||{}))if(w.s===sid)for(const[m,p]of Object.entries(w.w||{}))o[m]=(o[m]||0)+p;return o};
+/* league points. A solved puzzle counts at once: the player's page saves scores/{round}/p/{1 to 3}_{player}, which the rules only accept if
+   that player's go really is solved. Everyone in the league can read those, and they hold the season and the time, nothing about the guesses.
+   Once the host's page has saved a closed round in league/sprawl, that record is used instead, so nothing counts twice. In a record, w is the
+   points for season s, o any points already counted in an earlier season, and d the day the last puzzle was solved */
+const scores={},claimed=new Set();
+const add=(o,m,p)=>{o[m]=(o[m]||0)+p};
+const totals=l=>{const by={};let at=0;for(const x of l){add(by[x.s]??={},x.m,DIFF[x.n-1][1]);at=Math.max(at,x.t)}return{by,d:at?new Date(at).toISOString().slice(0,10):''}};
+const readScores=s=>s.docs.map(x=>{const[,n,m]=/^([1-3])_(.+)$/.exec(x.id),d=x.data({serverTimestamps:'estimate'});return{n:+n,m,s:d.s,t:d.t?.toMillis?.()||Date.now()}});
+/* each round's points in one season: [{d: day, pts}] */
+const steps=(d,sid)=>{const weeks=d?.weeks||{},l=[];for(const[id,w]of Object.entries(weeks))l.push({d:w.d||id.slice(0,10),pts:{...(w.s===sid?w.w:w.o?.[sid])}});
+ for(const[id,x]of Object.entries(scores))if(!weeks[id]){const c=totals(x.l);l.push({d:c.d,pts:{...c.by[sid]}})}return l.filter(x=>Object.keys(x.pts).length)};
+const won=(d,sid)=>{const o={};for(const x of steps(d,sid))for(const[m,p]of Object.entries(x.pts))add(o,m,p);return o};
+/* follow the scores of every round the host's page hasn't saved yet. Until the rules allow it, points arrive when a round closes, as before */
+function follow(){if(!X.S.synced||!X.S.sprawlIn||!(X.S.owner||player()))return;for(const id of Object.keys(sets))if(!scores[id]&&openOf(sets[id])<=X.nowMs()&&!X.S.sprawl?.weeks?.[id]){const c=scores[id]={l:[],in:false};
+ X.db().collection(`scores/${id}/p`).onSnapshot(s=>{c.l=readScores(s);if(!s.metadata?.fromCache)c.in=true;X.redraw();claim()},e=>{if(!refused(e))console.warn('sprawl',e)})}}
+/* save this player's score for each puzzle they've solved */
+async function claim(){const c=scores[key];if(!c?.in)return;for(const p of P){const n=p.d+1,k=p.id;if(!p.go||p.busy||!solved(p.go.r)||claimed.has(k)||c.l.some(x=>x.n===n&&x.m===X.S.me))continue;claimed.add(k);
+ try{await doc(`scores/${key}/p/${n}_${X.S.me}`).set({s:X.sid(),t:root.League.now()})}catch(e){console.warn('sprawl score',e);if(!refused(e))setTimeout(()=>{claimed.delete(k);claim()},10000)}}}
 
 /* follow the player's own three goes at the current round. Each is {id, d: difficulty, ref, go, tiles, names, busy, catching, loaded, err} */
 function watch(){const id=current(),k=id&&player()?id:'';if(k&&!ready&&Date.now()>readyAt){readyAt=Date.now()+20000;val(`puzzles/${k}-1_on`).then(d=>{if(d&&key===k){ready=true;note()}},()=>{})}
  if(k===key)return;P.forEach(p=>p.stop?.());key=k;P=[];cur=-1;ready=false;readyAt=0;if(!k)return;
  P=DIFF.map((_,d)=>{const p={id:`${k}-${d+1}`,d,go:null,tiles:null,names:{},busy:false,catching:false,loaded:false,err:''};p.ref=doc(`sprawl/${p.id}_${X.S.me}`);return p});
  for(const p of P)p.stop=p.ref.onSnapshot(s=>{if(!live(p))return;p.err='';if(!p.busy&&!p.catching){p.go=s.exists?s.data({serverTimestamps:'estimate'}):null;if(p.go)catchUp(p)}if(!s.metadata?.fromCache||s.exists)p.loaded=true;note()},e=>{if(!live(p))return;p.err=e.code||'error';note()});watch()}
-const note=()=>{X.games();draw()};
+const note=()=>{X.games();draw();claim()};
 /* everything this player is allowed to see so far */
 async function open(p){if(!p.tiles)p.tiles=(await val(`puzzles/${p.id}_t`)).t;
  const want=[0,1,2,3].filter(i=>!p.names[i]),need=over(p.go.r)?want.length:hits(p.go.r)-Object.keys(p.names).length;
@@ -135,7 +151,7 @@ async function guess(p,x){p.busy=true;
  try{try{await p.ref.update({g:[...p.go.g,x],e:root.League.now()})}catch(e){if(refused(e)){sig='';setTimeout(()=>p.ref.get().then(s=>{if(live(p)&&s.exists){p.go=s.data();catchUp(p)}},()=>{}),50);throw{say:'That guess didn’t count. The board has been brought up to date.'}}throw e}
   /* from here the guess is in, so keep going until its verdict is too */
   for(let i=0;;i++)try{p.go=(await p.ref.get()).data();if(p.go.g.length>p.go.r.length)await judge(p);await open(p);break}catch(e){if(i>4)throw{say:'Your guess is in, but the answer didn’t come back. Reload the page to carry on.'};await new Promise(r=>setTimeout(r,1500))}
-  if(cur===p.d)sig=mark(p);return view(p)}finally{p.busy=false}}
+  if(cur===p.d)sig=mark(p);return view(p)}finally{p.busy=false;claim()}}
 
 /* ---------- closed rounds ---------- */
 const saved=id=>X.S.sprawl?.weeks?.[id]||got[id]?.w;
@@ -145,11 +161,15 @@ async function fetchSet(id){const l=await Promise.all(DIFF.map(async(_,d)=>{cons
 async function need(id){if(saved(id)||got[id]?.busy||got[id]?.wait>Date.now())return;got[id]={busy:true};try{const w=await fetchSet(id);got[id]=w?{w}:{none:true,wait:Date.now()+3e5}}catch(e){console.warn('sprawl',e);got[id]={err:true,wait:Date.now()+30000}}sig='';draw()}
 /* host only: unlocks new rounds, and saves each closed one with its league points, once */
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),unlock=async(s,k)=>{const b=un64(s),c=await crypto.subtle.importKey('raw',Uint8Array.from(k.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},c,b.slice(12))))};
+/* a closed round's record. A puzzle with a score counts for the season it was solved in, and one without for this season, if it closed in it */
+const record=(id,w,l,sid,inSeason)=>{const{by,d}=totals(l);w.p.forEach((p,i)=>{for(const[m,g]of Object.entries(p.a))if(inSeason&&solved(g.r)&&!l.some(x=>x.n===i+1&&x.m===m))add(by[sid]??={},m,DIFF[i][1])});
+ const{[sid]:mine={},...o}=by;return{s:sid,...w,w:mine,...(Object.keys(o).length?{o}:{}),...(d?{d}:{})}};
 async function host(){if(working||!X.S.owner||!X.hostFree()||Date.now()<holdTill||!sets)return;working=true;
  try{if(secret){const k=secret,l=Object.values(sets).at(-1);secret='';if(l&&await unlock(l.x,k).then(()=>true,()=>false)){await doc('secrets/sprawl').set({k});X.toast('Sprawl is set up and ready to play.')}else X.toast('That set-up link doesn’t match the puzzles. Ask Claude for a new one.')}
   const id=current();if(id&&!(await val(`puzzles/${id}-1_on`).catch(e=>{if(refused(e))throw{quiet:true};throw e}))){const k=(await val('secrets/sprawl'))?.k;if(k){const l=await unlock(sets[id].x,k);
    await root.League.batch(l.flatMap((p,d)=>{const b=`puzzles/${id}-${d+1}_`;return[[b+'t',{t:p.t}],[b+'k',{g:p.g.map(g=>code(g.i))}],...p.g.map((g,i)=>[b+i,{n:g.n,why:g.why||'',i:[...g.i].sort((x,y)=>x-y)}]),[b+'on',{at:Date.now()}]]}));ready=true;note()}}
-  const c=X.cfg();if(c.season&&X.S.sprawlIn){const old=X.S.sprawl?.weeks||{},add={};for(const id of closed()){if(old[id]||id<c.season.start)continue;const w=await fetchSet(id);if(w)add[id]={s:X.sid(),...w,w:award(w.p)}}
+  const c=X.cfg();if(c.season&&X.S.sprawlIn){const old=X.S.sprawl?.weeks||{},add={};for(const id of closed()){if(old[id])continue;const l=await X.db().collection(`scores/${id}/p`).get().then(s=>{if(s.metadata?.fromCache)throw new Error('offline');return readScores(s)},e=>{if(refused(e))return[];throw e});
+    if(id<c.season.start&&!l.length)continue;const w=await fetchSet(id);if(w)add[id]=record(id,w,l,X.sid(),id>=c.season.start)}
    if(Object.keys(add).length&&X.hostFree())await doc('league/sprawl').set({weeks:{...X.S.sprawl?.weeks,...add}})}}
  catch(e){if(!e?.quiet)console.warn('sprawl',e);holdTill=Date.now()+60000}finally{working=false}}
 
@@ -157,7 +177,7 @@ async function host(){if(working||!X.S.owner||!X.hostFree()||Date.now()<holdTill
 const mark=p=>JSON.stringify([p.id,p.go?.g,p.go?.r,Object.keys(p.names).length]),state=p=>!p.go?'':over(p.go.r)?(solved(p.go.r)?'won':'lost'):'on';
 function past(){const l=closed().filter(id=>!got[id]?.none);if(!l.length)return'';if(!l.includes(pick))pick=l[0];const id=pick,w=saved(id),day=x=>new Date(closeOf(x)-1).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long'}),head=l.length>1?`<label>Results<select id="scpick">${l.map(x=>`<option value="${x}" ${x===id?'selected':''}>${esc(cap(sets[x].theme))}, ${day(x)}</option>`).join('')}</select></label>`:`<h3>Results, ${day(id)}</h3>`;
  if(!w){need(id);return head+`<p class="soft">${got[id]?.err?'The results didn’t load. They’ll be tried again shortly.':'Loading…'}</p>`}
- const rec=X.S.sprawl?.weeks?.[id],s=X.cfg().season,pts=rec?rec.w||{}:s&&id>=s.start?award(w.p):{},look=m=>({...X.skin(m),av:X.av(m,48),name:X.plink(m)});
+ const rec=X.S.sprawl?.weeks?.[id],s=X.cfg().season,pts=rec||(s&&id>=s.start)||scores[id]?.l.length?award(w.p):{},look=m=>({...X.skin(m),av:X.av(m,48),name:X.plink(m)});
  return head+(w.p.some(p=>Object.keys(p.a).length)?results(w.p,look,pts):'<p>Nobody played this one.</p>')+w.p.map((p,d)=>`<details><summary>${DIFF[d][0]} answers</summary><div class="scm">${p.k.map((c,k)=>row({k,n:p.n[k],t:uncode(c).map(i=>p.t[i])})).join('')}</div></details>`).join('')}
 function draw(){if(!X||!here())return;const box=X.$('sc');style();const id=sets?current():'',bad=P.find(p=>p.err);
  const msg=setErr?'The puzzles didn’t load. Reload the page to try again.':!X.S.synced||!sets?'Loading…':!player()?'Sprawl is for the league’s players.':!id?'Nothing on right now.':bad?.err==='permission-denied'?'Sprawl isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':bad?'Your goes didn’t load. Reload the page to try again.':P.some(p=>!p.loaded)?'Loading…':!ready&&!P.some(p=>p.go)?'Nearly ready. It opens once the host has visited the site.':'';
@@ -169,9 +189,9 @@ function draw(){if(!X||!here())return;const box=X.$('sc');style();const id=sets?
 const status=()=>{const id=sets?current():'',off=P.some(p=>p.err==='permission-denied');if(!player()||off||!id||P.some(p=>!p.loaded)||!(ready||P.some(p=>p.go)))return{on:false,text:off?'Not switched on yet':id&&P.length&&P.every(p=>p.loaded)?'Nearly ready':'Nothing on right now'};const n=P.filter(p=>p.go&&over(p.go.r)).length;return n===3?{on:false,text:'Played'}:{on:true,text:P.some(p=>p.go)?`${3-n} to play`:'Ready to play'}};
 function init(x){X=x;const m=/^#sprawl-setup-([0-9a-f]{32})$/.exec(location.hash);if(m){secret=m[1];history.replaceState(null,'','#games')}
  X.$('sc').addEventListener('click',e=>{const b=e.target.closest('[data-d]'),p=b&&P[+b.dataset.d];if(!p)return;if(p.go){cur=p.d;draw()}else start(p)});X.$('sc').addEventListener('change',e=>{if(e.target.id==='scpick'){pick=e.target.value;sig='';draw()}});
- setInterval(()=>{if(X.S.synced&&sets){watch();host();draw()}},5000)}
+ setInterval(()=>{if(X.S.synced&&sets){watch();follow();claim();host();draw()}},5000)}
 /* called whenever the league's data changes */
-function update(){if(!X?.S.synced)return;if(secret&&!X.S.owner){secret='';X.toast('Sign in as the host first, then open the set-up link again.')}loadSets().then(()=>{if(sets)watch();X.games();draw();host()})}
+function update(){if(!X?.S.synced)return;if(secret&&!X.S.owner){secret='';X.toast('Sign in as the host first, then open the set-up link again.')}loadSets().then(()=>{if(sets){watch();follow()}X.games();draw();host()})}
 const show=()=>{if(!X)return;sig='';cur=-1;loadSets().then(draw);draw()};
-Object.assign(root.Sprawl,{init,update,show,status,won});
+Object.assign(root.Sprawl,{init,update,show,status,won,steps});
 })(typeof window!=='undefined'?window:globalThis);
