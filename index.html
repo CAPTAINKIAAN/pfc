@@ -51,6 +51,7 @@ ul{list-style:none;margin:0;padding:0}
 #top>header .band{padding-block:18px 0}
 header h1{text-shadow:3px 3px 0 #a83d6e;font-size:clamp(20px,3.4vw,30px);overflow-wrap:anywhere}
 
+#top>header .band>.row{flex-wrap:nowrap;align-items:flex-start}#top>header h1{min-width:0}#openset{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-color:#fff1e0;color:#fff1e0}#openset[hidden]{display:none}#openset:hover{color:#ffc93c;border-color:#ffc93c}#openset svg{width:34px;height:34px;fill:currentColor;shape-rendering:crispEdges}
 nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
 nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border:3px solid transparent}
 nav a[aria-current]{background:#ffc93c;color:#0d0820;border-color:#0d0820}
@@ -58,7 +59,7 @@ nav a[aria-current]{background:#ffc93c;color:#0d0820;border-color:#0d0820}
 </style>
 <div id="top"><header><div class="band">
  <div class="row" style="justify-content:space-between"><h1 id="lname">Pop Fighting Championship</h1>
- <div class="row"><button id="openset" hidden style="border-color:#fff">League settings</button></div></div>
+ <button id="openset" hidden aria-label="League settings" title="League settings"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M7 0h3v1H7zM7 1h3v1H7zM3 2h1v1H3zM7 2h3v1H7zM13 2h1v1H13zM2 3h13v1H2zM3 4h11v1H3zM3 5h11v1H3zM3 6h3v1H3zM11 6h3v1H11zM0 7h6v1H0zM11 7h6v1H11zM0 8h6v1H0zM11 8h6v1H11zM0 9h6v1H0zM11 9h6v1H11zM3 10h3v1H3zM11 10h3v1H11zM3 11h11v1H3zM3 12h11v1H3zM2 13h13v1H2zM3 14h1v1H3zM7 14h3v1H7zM13 14h1v1H13zM7 15h3v1H7zM7 16h3v1H7z"/></svg></button></div>
  <nav><a href="#home">Home</a><a href="#auction">Auction</a><a href="#teams">Teams</a><a href="#market">Market</a><a href="#shop">Shop</a><a href="#events">Events</a><a href="#table">Table</a><a href="#profile">Profile</a></nav>
 </div></header>
 <style>
