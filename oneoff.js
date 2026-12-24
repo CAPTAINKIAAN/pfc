@@ -1,11 +1,13 @@
 /* A one-off fight outside the UFC that the league can put card money on. Everything about it is in data/oneoff.json, and with no file there nothing shows.
    - Everyone gets a separate, full pool of card money for it, paid in points exactly like a UFC card. Unused money isn't banked.
-   - It opens by itself once on each device before the fight, and once more when the result is in. A strip under the header brings it back.
+   - It opens by itself once on each device before the fight, and once more when the result is in. A strip under the header brings it back until the result.
+     After that the fight is with the previous cards on the Events tab.
    - Stakes are ordinary stakes/{id}_{player} documents. The Firebase rules only allow one while its card's day hasn't begun, so the host's page saves
      a marker card dated the day after. The real cut-off is "closes" in the file: a stake saved later than that never counts.
    - The live box on the Events tab comes from "feed": a small file on its own branch, so an update doesn't wait for the site to be rebuilt. It's written by hand
      during the fight from written live blogs, as no data feed covers boxing: {state,round,at,log:[{r,x}],card:[...],res}. state is pre, walk, on, rest, dec or over
-   - The result goes in "res": {"w":"a","m":"ko","r":5}. w is a, b, draw or nc; m is ko, dec or dq. Points are worked out from it on every page */
+   - The result goes in "res": {"w":"a","m":"ko","r":5}. w is a, b, draw or nc; m is ko, dec or dq. Points are worked out from it on every page.
+     Copy the finished "log" and "card" from the live file in beside it, as the live file isn't read once there's a result */
 (()=>{
 let X,D=null,L=null,lvBad=0,lvAt=0,dr=null,busy=false,opening=false,fresh=false,shown='',tick=0,raw='',synced=false;
 const $=i=>document.getElementById(i),t=k=>Date.parse(D[k]),done=()=>!!D.res?.w,shut=()=>done()||X.nowMs()>=t('closes');
@@ -29,7 +31,7 @@ const CSS=`<style>
 const mineNow=()=>{const b=bet(mine(X.S.me),X.cfg());if(!dr||dr.m!==X.S.me)dr={m:X.S.me,s:b?.s||'',amt:b?.amt||0,dirty:false};else if(!dr.dirty){dr.s=b?.s||'';dr.amt=b?.amt||0}return dr};
 const left=()=>{const s=Math.max(0,Math.ceil((t('closes')-X.nowMs())/1e3)),p=n=>String(n).padStart(2,'0'),h=s/3600|0;return`${h?h+':':''}${p((s/60|0)%60)}:${p(s%60)}`};
 function status(){const r=D.res;let m,s;
- if(done()){m=r.w==='a'||r.w==='b'?`${D[r.w].name} wins`:r.w==='draw'?'Draw':'No contest';s=[HOW[r.m],(r.m==='ko'||r.m==='dq')&&r.r&&'round '+r.r].filter(Boolean).join(', ')}
+ if(done()){m=r.w==='a'||r.w==='b'?`${D[r.w].name} wins`:r.w==='draw'?'Draw':'No contest';s=howText()}
  else if(going()){m=say();s='Bets are closed. Follow it on the Events tab'}
  else if(shut()){m='Bets are closed';s='The result and points show here after the fight'}
  else{m=`Bets close in ${left()}`;s=`${uk(t('closes'))} UK time, when they’re due to walk out`}
@@ -48,18 +50,24 @@ function body(){if(!$('dof')?.open)return;const w=D.res?.w,nm=s=>{const p=D[s].n
  const k=JSON.stringify([D.res,going()&&L.state]);if(fresh||shown!==k){window.Faceoff?.show($('of-c'),{a:{id:D.a.id,nat:D.a.nat},b:{id:D.b.id,nat:D.b.nat},champ:false,ring:true,state:going()?L.state:'',win:w==='a'||w==='b'?w:null,end:w||'',how:D.res?.m||''},fresh);fresh=false;shown=k}}
 /* ---------- the live box on the Events tab ---------- */
 const say=()=>({walk:'Walking out',on:`Round ${L.round} of ${D.rounds}`,rest:`End of round ${L.round}`,dec:'Waiting for the judges'})[L.state];
-function liveTab(){const on=live()&&inIt()&&(ready()||shut()||!!L);document.querySelector('nav a[href="#events"]').classList.toggle('on',on&&going()||!!X.ufcLive());if(!on)return X.put('ofl','');
- const w=D.res?.w,g=going(),c=X.cfg(),who=s=>{const l=shut()?X.S.managers.filter(m=>bet(mine(m.id),c)?.s===s):[];return`<div><b class="n">${X.esc(D[s].name)}</b>${l.length?l.map(m=>`<span class="ow">${X.av(m.id,22)}${X.uname(m.id)} $${bet(mine(m.id),c).amt}</span>`).join('<br>'):`<small class="soft">${shut()?'Nobody’s money':X.amer(D[s].odds)}</small>`}</div>`},log=[...(L?.log||[])].reverse();
- const head=done()?(w==='a'||w==='b'?`${X.esc(D[w].name)} wins`:w==='draw'?'Draw':'No contest'):g?say():`Main event due about ${uk(t('closes'))} UK time`,how=done()?[HOW[D.res.m],(D.res.m==='ko'||D.res.m==='dq')&&D.res.r&&'round '+D.res.r].filter(Boolean).join(', '):'';
- X.put('ofl',`<div class="lvb"><div class="lvt"><span class="lvd ${g?'':'off'}"><i></i>${done()?'FIGHT OVER':g?'LIVE':'TONIGHT'}</span>${L?.at?`<span class="soft" style="margin:0">Updated ${uk(Date.parse(L.at))}</span>`:''}</div><div class="lvf">${who('a')}<span class="v">vs</span>${who('b')}</div><p class="lvs">${head}</p>${how?`<p class="soft" style="text-align:center;max-width:none">${how}</p>`:''}${log.length?`<ul class="lvl">${log.map(x=>`<li style="margin-bottom:8px">${x.r?`<b>Round ${+x.r}.</b> `:''}${X.esc(x.x)}</li>`).join('')}</ul>`:''}${L?.card?.length?`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--blue);font-weight:700;padding:8px 0">Undercard results</summary><ul class="lvl">${L.card.map(x=>`<li>${X.esc(x)}</li>`).join('')}</ul></details>`:''}<div class="row" style="margin-top:12px"><button type="button" id="ofl-go">${done()?'See the ending':'See the face-off'}</button></div>${done()?'':'<p class="soft">Updates are written round by round from live reports, so they can run a few minutes behind.</p>'}</div>`)}
+const howText=()=>[HOW[D.res.m],(D.res.m==='ko'||D.res.m==='dq')&&D.res.r&&'round '+D.res.r].filter(Boolean).join(', ');
+const rounds=l=>l.length?`<ul class="lvl">${l.map(x=>`<li style="margin-bottom:8px">${x.r?`<b>Round ${+x.r}.</b> `:''}${X.esc(x.x)}</li>`).join('')}</ul>`:'',under=l=>`<ul class="lvl">${l.map(x=>`<li>${X.esc(x)}</li>`).join('')}</ul>`;
+/* both men, each with the players who backed him */
+function sides(){const c=X.cfg(),w=D.res?.w,who=s=>{const l=shut()?X.S.managers.map(m=>({m,b:bet(mine(m.id),c)})).filter(x=>x.b?.s===s):[];return`<div><b class="n">${X.esc(D[s].name)}</b>${l.length?l.map(({m,b})=>`<span class="ow">${X.av(m.id,22)}${X.uname(m.id)} $${b.amt}${w===s?`, +${b.pts}`:''}</span>`).join('<br>'):`<small class="soft">${shut()?'Nobody’s money':X.amer(D[s].odds)}</small>`}</div>`};return`<div class="lvf">${who('a')}<span class="v">vs</span>${who('b')}</div>`}
+function liveTab(){const on=live()&&!done()&&inIt()&&(ready()||shut()||!!L);document.querySelector('nav a[href="#events"]').classList.toggle('on',on&&going()||!!X.ufcLive());if(!on)return X.put('ofl','');
+ const g=going(),log=[...(L?.log||[])].reverse(),head=g?say():`Main event due about ${uk(t('closes'))} UK time`;
+ X.put('ofl',`<div class="lvb"><div class="lvt"><span class="lvd ${g?'':'off'}"><i></i>${g?'LIVE':'TONIGHT'}</span>${L?.at?`<span class="soft" style="margin:0">Updated ${uk(Date.parse(L.at))}</span>`:''}</div>${sides()}<p class="lvs">${head}</p>${rounds(log)}${L?.card?.length?`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--blue);font-weight:700;padding:8px 0">Undercard results</summary>${under(L.card)}</details>`:''}<div class="row" style="margin-top:12px"><button type="button" id="ofl-go">See the face-off</button></div><p class="soft">Updates are written round by round from live reports, so they can run a few minutes behind.</p></div>`)}
+/* once there's a result the fight sits with the previous cards on the Events tab for good, with its rounds from "log" and "card" in the file. o is the set of parts left open */
+function past(o){if(!X||!D||!done()||!inIt())return null;const w=D.res.w,log=D.log||L?.log||[],card=D.card||L?.card||[],how=howText(),fold=(id,n,h)=>`<details id="${id}" ${o.has(id)?'open':''}><summary>${n}</summary>${h}</details>`;
+ return{d:D.day,h:`<article id="ofp"><h3>${X.esc(D.name)}</h3><span class="soft">${X.esc(new Date(D.day+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}. ${X.esc(D.info)}</span>${sides()}<p class="lvs">${w==='a'||w==='b'?`${X.esc(D[w].name)} wins`:w==='draw'?'Draw':'No contest'}</p>${how?`<p class="soft" style="text-align:center;max-width:none">${how}</p>`:''}<div class="row" style="margin:12px 0"><button type="button" id="ofp-go">See the ending and bets</button></div>${log.length?fold('ofp-r','Round by round',rounds(log)):''}${card.length?fold('ofp-u','Undercard results',under(card)):''}</article>`}}
 /* from 90 minutes before the walk-out until the result. GitHub allows 60 checks an hour from one connection */
 async function loadLive(){if(!D?.feed||done()||!live()||document.hidden||X.nowMs()<t('closes')-54e5||!X.S.synced||!inIt()||Date.now()<lvBad)return;lvAt=Date.now();
  try{const r=await fetch(D.feed,{cache:'no-store',headers:{accept:'application/vnd.github.raw'}});if(!r.ok){lvBad=Date.now()+3e5;return}const d=await r.json();if(JSON.stringify(d)===JSON.stringify(L))return;L=d;
   if(d.closes&&Date.parse(d.closes)<t('closes'))D.closes=d.closes;if(d.res?.w)D.res=d.res;X.redraw()}catch{lvBad=Date.now()+6e4}}
 
 function open(){fresh=true;$('dof').showModal();body();clearInterval(tick);tick=setInterval(()=>{if(!$('dof').open)return clearInterval(tick);const was=$('dof')._shut;if(was!==shut()){$('dof')._shut=shut();strip();liveTab();body()}else status()},1e3);$('dof')._shut=shut()}
-function strip(){const e=$('ofs'),on=live()&&inIt()&&(ready()||shut());e.hidden=!on;if(!on)return;const b=bet(mine(X.S.me),X.cfg()),w=D.res?.w,on1=b?`$${b.amt} on ${X.esc(D[b.s].name)}`:'';
- X.put('ofs',`<div class="band"><span><b>${X.esc(D.short)}</b><br>${done()?(w==='a'||w==='b'?`${X.esc(D[w].name)} won.`:'No winner.')+(b?w===b.s?` Your ${on1} earned ${pl(b.pts)}.`:` You had ${on1}.`:''):shut()?`Bets are closed.${b?` You have ${on1}.`:''}`:b?`You have ${on1}. Bets close at ${uk(t('closes'))} UK time.`:`One night only. Bets close at ${uk(t('closes'))} UK time.`}</span><button type="button" id="of-go">${done()?'See the ending':shut()?'See the bets':b?'Change your bet':'Put your money on it'}</button></div>`)}
+function strip(){const e=$('ofs'),on=live()&&!done()&&inIt()&&(ready()||shut());e.hidden=!on;if(!on)return;const b=bet(mine(X.S.me),X.cfg()),on1=b?`$${b.amt} on ${X.esc(D[b.s].name)}`:'';
+ X.put('ofs',`<div class="band"><span><b>${X.esc(D.short)}</b><br>${shut()?`Bets are closed.${b?` You have ${on1}.`:''}`:b?`You have ${on1}. Bets close at ${uk(t('closes'))} UK time.`:`One night only. Bets close at ${uk(t('closes'))} UK time.`}</span><button type="button" id="of-go">${shut()?'See the bets':b?'Change your bet':'Put your money on it'}</button></div>`)}
 /* once before the fight and once after it, never on top of something else */
 function auto(){const k=done()?'res':shut()||!ready()?'':'bet';if(!k||!live()||!inIt()||X.live()||document.hidden||document.querySelector('dialog[open]')||X.store('pfc-'+D.id+'-'+k))return;X.store('pfc-'+D.id+'-'+k,'1');open()}
 /* host only: the marker card that lets stakes through the Firebase rules */
@@ -73,7 +81,7 @@ async function save(){const d=mineNow();if(busy||!d.dirty)return;if(shut()){X.to
 /* the file is read again every two minutes until the result is in, so open pages get it by themselves */
 async function load(){if(D&&(done()||!live()))return;try{const r=await fetch('data/oneoff.json?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)return;const d=await r.json();const j=JSON.stringify(d);if(!d?.id||j===raw)return;raw=j;if(L?.closes&&Date.parse(L.closes)<Date.parse(d.closes))d.closes=L.closes;d.res??=L?.res||null;D=d;X.redraw();loadLive()}catch{}}
 
-window.OneOff={
+window.OneOff={past,open,
  init(x){X=x;const e=document.createElement('div');e.innerHTML=CSS+'<dialog id="dof" aria-labelledby="of-t"><div class="split"><h2 id="of-t"></h2><button type="button" data-ofx>Close</button></div><canvas id="of-c" width="216" height="168" role="img"></canvas><div id="of-n"></div><p id="of-s"></p><div id="of-b"></div><div id="of-x"></div></dialog>';document.body.append(e);
   $('ofl').onclick=e=>{if(e.target.id==='ofl-go')open()};setInterval(loadLive,75e3);
   $('ofs').onclick=e=>{if(e.target.id==='of-go')open()};

@@ -12,5 +12,20 @@
  "feed": "https://api.github.com/repos/CAPTAINKIAAN/pfc/contents/live.json?ref=live-fight",
  "a": {"id": "jake-paul", "name": "Jake Paul", "nat": "United States", "odds": 1.4, "rec": "12-2", "ko": "7", "height": "6ft 1in", "reach": "76in", "age": "29"},
  "b": {"id": "cedric-doumbe", "name": "Cedric Doumbe", "nat": "Cameroon", "odds": 2.75, "rec": "1-0", "ko": "0", "height": "5ft 8in", "reach": "75in", "age": "34"},
- "res": {"w": "b", "m": "ko", "r": 6}
+ "res": {"w": "b", "m": "ko", "r": 6},
+ "log": [
+  {"x": "Doumbe walks out to Metallica, pushing a baby carriage, in a robe that says “Happy Retirement, Jake”. Paul follows a punch-throwing robot out."},
+  {"r": 1, "x": "Paul works behind his jab while Doumbe mostly watches. Doumbe goes down in the last seconds, but the replay rules it a slip, not a knockdown. Ringside reporters have it 10-9 Paul."},
+  {"r": 2, "x": "Paul does most of the work again, but Doumbe rattles him with an overhand right near the bell. Reporters are split on who won it."},
+  {"r": 3, "x": "Paul stays behind his jab and picks his follow-ups. Doumbe throws little and looks to be waiting for one big shot. Bleacher Report has it 30-27 Paul."},
+  {"r": 4, "x": "Doumbe lands a leaping left hook and Paul stumbles. The crowd boos as Paul keeps moving, and Doumbe stands in the middle calling him in. Bleacher Report gives it to Doumbe, 39-37 Paul overall."},
+  {"r": 5, "x": "Huge round for Doumbe. He catches Paul with a left and a right, shoves him to the floor (not a knockdown), then wobbles him again in the last 30 seconds. Paul looks tired. Bleacher Report has it 48-47 Paul."},
+  {"r": 6, "x": "It is over. In the last 10 seconds a huge left hook from Doumbe lands flush on Paul's chin and knocks him out. Doumbe wins by KO in round 6."}
+ ],
+ "card": [
+  "Chantelle Cameron beat Mikaela Mayer on points, 97-93, 96-94, 96-94",
+  "Alistair Overeem beat Errol Zimmerman, KO in round 5",
+  "Tamm Thibeault beat Melinda Watpool, TKO in round 2",
+  "Jahmal Harvey beat Craig Morgan, KO in round 1"
+ ]
 }
