@@ -89,22 +89,32 @@ function head2(L,X,Y,f,t){const[b,s,d,h]=t,H=new Lay(L.w,L.h),c={clip:true},hc=f
  P(s,19,14,1,3);P(s,18,17,1,3);P(h,20,14,1,5);P(b,21,17,1,3);P(h,20,19,2,1);P(d,19,20.5|0,1,1);P(d,19,21,4,1);
  if(f.smile){P('#fff6ea',18,24,5,1);P(d,17,24,1,1);P(d,23,24,1,1);P(d,18,25,5,1)}else{P(d,18,25,6,1);P(mixc(b,'#b04a4a',.5),19,26,4,1)}
  if(f.ink?.cheek){P('#2a2230',14,18);P('#2a2230',14,20)}
+ if(f.hurt){const m=(x,k=.5)=>mixc(x,'#5a1f6e',k);H.e(m(s,.45),16,15,3.4,2.8,c).e(m(b,.28),16.5,19.5,3,1.8,c);P(m(d,.6),14,15,5,1);P(m(h,.3),14,13,4,1);
+  if(f.hurt>1){P(b,21,13,4,4);P(d,21,15,4,1);P(m(b,.35),22,19,3,2);P(b,18,24,7,3);P(d,18,26,1,1);P(d,19,25,4,1);P(d,23,26,1,1)}
+  for(const[x,y]of[[15,8],[16,8],[17,7],[18,7],[19,6],[20,6]]){P('#f3dcae',x,y,1,3)}P('#c9a86e',17,8,2,1)}
  L.g.drawImage(H.line(INK).c,0,0)}
 /* tattoos are ink patterns, not copies: how much of the skin they cover, and roughly what sits where */
 const GL={letters:['##.#.##.#.##.#','#..##.#.##.#.#','##.#.##.#.##.#','.............#','..###.####.##.'],birds:['#.#.......#.#','.##.......##.','.#.........#.'],stars:['.........#...','.......#...#.','............','.........#.#.','..........#..'],sun:['.......#.#.','......#####','.....##.##.','......#####','.......#.#.'],wings:['##.........##','####..#..####','.####.#.####.','..#########..','...##.#.##...','.....###.....'],word:['#...##..##.','#...##.#.#.','##..##.#.#.'],disc:['.##.','####','####','.##.'],numbers:['.#..###.###.###','##..#.#.#.#.#..','.#..###.###.###','.#....#.#.#.#.#','###.###.###.###'],scorpion:['.....##.','....#..#','....#...','.#.###.#','#.#####.','.#.###.#','#.#.#.#.'],shield:['.######.','########','##.##.##','########','.######.','..####..','...##...'],diamond:['.########.','##......##','#..####..#','.#.#....#.','..#.###..#','...#...#..','....###...'],runes:['#...##...#','##..#.#.##','#.#.##...#','#.........','..##...#.#','.#..#...#.','..##...#.#'],script:['#.##.#.##.#.#','.#.##.#.##.#.','.............','........###..','.......#...#.','.......#.#.#.','........###..'],beast:['##..####..###','.##.#..#.####','####.##.##.##','.##.####.###.','..##.##.##.#.','...####..##..']};
-function man(f0,side){const f=f0||GEN[side],t=f.T||TONE[f.t],[b,s,d,h]=t,L=new Lay(112,156),c={clip:true},ink=f.ink||{},w={lean:.94,mid:1.04,big:1.18,heavy:1.3}[f.build],lm={lean:.95,mid:1.08,big:1.2,heavy:1.24}[f.build],k=f.h||1,G=side==='a'?['#e2263c','#951530','#ff7a86']:['#2f62ff','#1a37a8','#8fb0ff'],IC=mixc(b,'#161c30',f.t==='brown'||f.t==='dark'?.6:.68),GC=mixc(d,'#10142a',.62),fat=f.build==='heavy'?1:f.build==='big'?.35:0;
- const cx=50,fy=150,Y=y=>fy-(136-y)*k,X=x=>cx+(x-50)*w;
+/* pose: '' fighting stance, win one fist up, down on his knees, beat standing but beaten, sag tired with no bruises, draw both a bit bruised */
+function man(f0,side,pose=''){const f={...(f0||GEN[side])};if(pose==='win')f.smile=1;if(pose==='down'||pose==='beat')f.hurt=2;if(pose==='draw')f.hurt=1;const kneel=pose==='down',low=kneel||pose==='beat'||pose==='sag';const t=f.T||TONE[f.t],[b,s,d,h]=t,L=new Lay(112,156),c={clip:true},ink=f.ink||{},w={lean:.94,mid:1.04,big:1.18,heavy:1.3}[f.build],lm={lean:.95,mid:1.08,big:1.2,heavy:1.24}[f.build],k=f.h||1,G=side==='a'?['#e2263c','#951530','#ff7a86']:['#2f62ff','#1a37a8','#8fb0ff'],IC=mixc(b,'#161c30',f.t==='brown'||f.t==='dark'?.6:.68),GC=mixc(d,'#10142a',.62),fat=f.build==='heavy'?1:f.build==='big'?.35:0;
+ const cx=50,fy=150,dy=kneel?25*k:0,Y=y=>fy-(136-y)*k+dy,X=x=>cx+(x-50)*w;
  const inkOn=(A,m,y0=0,y1=999,x1=999)=>{if(!m)return;const g=A.g.getImageData(0,0,A.w,A.h),q=g.data,cs=m===3?['#2f7a3a','#b8322c',IC,'#d08a2a']:[IC];for(let y=0;y<A.h;y++)for(let x=0;x<A.w;x++){const i=(y*A.w+x)*4;if(!q[i+3]||y<y0||y>y1||x>x1)continue;const n=hash(x>>1,y>>1,3),v=m===2?((x*2+y)%6<3||n<.15):(n<.56||((x+y)%7===0));if(!v)continue;const col=cs[(hash(x>>2,y>>2,9)*cs.length)|0],a=m===3?.85:.8;for(let j=0;j<3;j++)q[i+j]=q[i+j]*(1-a)+parseInt(col.slice(1+j*2,3+j*2),16)*a}A.g.putImageData(g,0,0)};
  const limb=(P,o={})=>{const A=new Lay(112,156),col=o.c||[b,s,h];for(const[x0,y0,x1,y1,r,q]of P)A.cap(col[0],x0,y0,x1,y1,r,q);for(const[x0,y0,x1,y1,r,q]of P)A.cap(col[1],x0-r*.62,y0+r*.25,x1-q*.62,y1+q*.25,r*.62,q*.62,c);if(col[2])for(const[x0,y0,x1,y1,r,q]of P)A.cap(col[2],x0+r*.32,y0+(y1-y0)*.12,x0+(x1-x0)*.7+q*.32,y0+(y1-y0)*.7,r*.3,q*.26,c);o.fx?.(A);L.put(A.line(INK))};
  const glove=(x,y)=>{limb([[x-3.5*(x>60?.5:1),y+3,x-1,y+1,3.8*lm,4.2*lm]],{c:['#f4ead8','#c9bca6',0]});limb([[x+3,y+1.4,x+6.2*lm,y+1.4,3*lm,2.8*lm]],{c:[b,s,0]});limb([[x-1,y,x+2.4,y-1,5.2*lm,4.7*lm]],{c:G})};
  const bare=[s,d,b];
  /* far arm, reaching out in front */
  const sx=X(62),sy=Y(47),ex=X(70)+1,ey=Y(62),wx=X(77)+2,wy=Y(48);
- limb([[sx,sy,ex,ey,6*lm,4.6*lm],[ex,ey,wx,wy,4.9*lm,3.4*lm]],{c:[mixc(b,s,.45),d,b],fx:A=>inkOn(A,ink.far)});glove(wx+1.5,wy-4);
+ const farC={c:[mixc(b,s,.45),d,b],fx:A=>inkOn(A,ink.far)};
+ if(pose==='win'){limb([[sx,sy,X(74),Y(40),6*lm,4.8*lm],[X(74),Y(40),X(75),Y(22),4.9*lm,3.4*lm]],farC);glove(X(75)+1,Y(18))}
+ else if(low){limb([[sx,sy,X(68),Y(62),6*lm,4.6*lm],[X(68),Y(62),X(69),Y(76),4.8*lm,3.4*lm]],farC);glove(X(69)+1,Y(80))}
+ else{limb([[sx,sy,ex,ey,6*lm,4.6*lm],[ex,ey,wx,wy,4.9*lm,3.4*lm]],farC);glove(wx+1.5,wy-4)}
  /* legs: far then near */
  const foot=(x,y,col)=>limb([[x,y,x+7*w,y+1,3.1,2.5]],{c:col});
+ if(kneel){const F=[mixc(b,s,.45),d,b],hy=Y(82);
+  limb([[X(56),hy,X(70),144,7.8*lm,5.4*lm],[X(68),145.5,X(52),147,4.6*lm,3]],{c:F});limb([[X(43),hy,X(56),144.5,8.6*lm,5.8*lm],[X(54),146,X(30),147.4,4.9*lm,3]]);foot(X(27)-4*w,147.4,[b,s,h])}
+ else{
  foot(X(65),147,[mixc(b,s,.45),d,b]);limb([[X(58),Y(84),X(66),Y(106),7.6*lm,5.4*lm],[X(66),Y(107),X(65)-.5,145,5.6*lm,3.2]],{c:[mixc(b,s,.45),d,b],fx:A=>{if(ink.legs)inkOn(A,1,Y(104))}});
- foot(X(30),147,[b,s,h]);limb([[X(42),Y(84),X(35),Y(106),8.4*lm,5.8*lm],[X(35),Y(107),X(30),145,6*lm,3.3]],{fx:A=>{if(ink.legs)inkOn(A,1,Y(104))}});
+ foot(X(30),147,[b,s,h]);limb([[X(42),Y(84),X(35),Y(106),8.4*lm,5.8*lm],[X(35),Y(107),X(30),145,6*lm,3.3]],{fx:A=>{if(ink.legs)inkOn(A,1,Y(104))}})}
  /* torso */
  const B=new Lay(112,156),sc=(x,y)=>`${X(x).toFixed(1)} ${Y(y).toFixed(1)}`,p=(...a)=>{let o='',i=0;for(const q of a)o+=typeof q==='string'?q:(o.slice(-1).match(/[MLC ]/)?'':' ')+sc(...q);return o};
  B.f(b,p('M',[40,37],'C',[33,38],[28,42],[29,50],'C',[30,57],[33,63],[34-fat*7,72],'L',[34-fat*4,82],'L',[62+fat*4,82],'L',[62+fat*8,72],'C',[63+fat*3,64],[67,57],[66.5,49],'C',[66,42],[62,38],[56,37],'Z'));
@@ -122,21 +132,26 @@ function man(f0,side){const f=f0||GEN[side],t=f.T||TONE[f.t],[b,s,d,h]=t,L=new L
  if(ink.belly===1)glyph(['..#####...###','.#######.#..#','##.####.#####','.#.....#..#.#','###.###.#.##.'],X(43),Y(62));if(ink.belly===3)glyph(['...#...','..###..','.#####.','#######','#.###.#','#######','.##.##.','.#####.','..###..'],X(56),Y(58));if(ink.belly===2)glyph(['.#.#.','..#..','.###.','..#..','#.#.#','..#..'],X(51),Y(62));
  /* trunks */
  const T=new Lay(112,156),[tc,tt]=f.sh,ts=mixc(tc,'#08081a',tc[1]>'c'&&tc[3]>'c'?.24:.4),short=f.shp==='short'?6:0;
- T.f(tc,p('M',[33-fat*5,77],'L',[63+fat*7,77],'C',[66+fat*3,86],[71,93],[73,100-short],'L',[58,102-short],'L',[51,90],'L',[45,102.5-short],'L',[27,99-short],'C',[29,91],[31,84],[33-fat*5,77],'Z'));
+ T.f(tc,kneel?p('M',[33-fat*5,77],'L',[63+fat*7,77],'C',[67+fat*3,82],[71,87],[73,93],'L',[62,99],'L',[56,94],'L',[52,100],'L',[37,95],'C',[33,88],[32,82],[33-fat*5,77],'Z'):p('M',[33-fat*5,77],'L',[63+fat*7,77],'C',[66+fat*3,86],[71,93],[73,100-short],'L',[58,102-short],'L',[51,90],'L',[45,102.5-short],'L',[27,99-short],'C',[29,91],[31,84],[33-fat*5,77],'Z'));
  T.f(ts,p('M',[33-fat*5,77],'L',[40,77],'C',[38,88],[36,94],[35,101],'L',[26,99],'Z'),c).f(ts,p('M',[51,84],'L',[55,90],'L',[62,103],'L',[57,103],'L',[50,92],'Z'),c).s(ts,p('M',[46,92],'L',[51,86]),1.2,c);
  const tr=(fn)=>{const g=T.g.getImageData(0,0,112,156),q=g.data,n=[1,3,5].map(i=>parseInt(tt.slice(i,i+2),16));for(let y=0;y<156;y++)for(let x=0;x<112;x++){const i=(y*112+x)*4;if(q[i+3]&&fn(x,y,y-Y(77)))[q[i],q[i+1],q[i+2]]=n}T.g.putImageData(g,0,0)};
  if(f.shp==='slash')tr((x,y)=>{const n=hash((x+y*2)>>3,y>>1,5);return n<.24&&(y&1)});if(f.shp==='fleck')tr((x,y,r)=>(x<X(39)||x>X(63))&&hash(x>>1,y,2)<.3);if(f.shp==='stars')tr((x,y,r)=>{const u=(x+(Math.floor(r/7)%2)*4+80)%9,v=((r|0)+70)%7;return r>5&&(u===3&&v>1&&v<5||v===3&&u>1&&u<5)});
  T.f(f.shp==='plain'?tt:tc==='#eceaf0'?'#20202c':'#15131c',p('M',[33-fat*5,77],'L',[63+fat*7,77],'L',[64+fat*7,81],'L',[32-fat*5,81],'Z'),c);if(f.shp==='band')tr((x,y,r)=>r>=1&&r<4&&(x+(y&1))%2===0&&(x<X(43)||x>X(60)));
- T.s(mixc(tc,tc[1]>'c'&&tc[3]>'c'?'#000000':'#ffffff',.3),p('M',[28,98-short],'L',[45,101-short]),1,c).s(mixc(tc,tc[1]>'c'&&tc[3]>'c'?'#000000':'#ffffff',.3),p('M',[58,100.6-short],'L',[72,98.6-short]),1,c);
+ if(!kneel)T.s(mixc(tc,tc[1]>'c'&&tc[3]>'c'?'#000000':'#ffffff',.3),p('M',[28,98-short],'L',[45,101-short]),1,c).s(mixc(tc,tc[1]>'c'&&tc[3]>'c'?'#000000':'#ffffff',.3),p('M',[58,100.6-short],'L',[72,98.6-short]),1,c);
+ if(f.hurt>1)B.e(mixc(b,'#5a1f6e',.3),X(41),Y(63),4,3,c).e(mixc(b,'#5a1f6e',.42),X(41),Y(63),2,1.4,c);
  L.put(B.line(INK));L.put(T.line(INK));
  /* neck, head */
- head2(L,Math.round(X(48)-14),Math.round(Y(35.5)-31),f,t);
+ head2(L,Math.round(X(48)-14+(low?3:0)),Math.round(Y(35.5)-31+(low?5:0)),f,t);
  /* near arm, cocked at the ribs so the chest shows */
  const ax=X(33),ay=Y(46),bx=X(26),by=Y(63),gx=X(39),gy=Y(66);
- limb([[ax,ay,ax,ay+1,8*lm,7.4*lm],[ax-.5,ay+3,bx,by,6.8*lm,5*lm],[bx,by,gx,gy,5.6*lm,3.6*lm]],{fx:A=>{if(ink.near)inkOn(A,ink.near,0,ink.near===2?by-3:999);if(ink.wrist)inkOn(A,1,by+1)}});glove(gx+3,gy-1);
+ if(low){const qx=X(27),qy=Y(63),hx=X(29),hy=Y(77);limb([[ax,ay,ax,ay+1,8*lm,7.4*lm],[ax-.5,ay+3,qx,qy,6.8*lm,5*lm],[qx,qy,hx,hy,5.2*lm,3.6*lm]],{fx:A=>{if(ink.near)inkOn(A,ink.near,0,ink.near===2?qy-3:999);if(ink.wrist)inkOn(A,1,qy+4)}});glove(hx,hy+4)}else{
+ limb([[ax,ay,ax,ay+1,8*lm,7.4*lm],[ax-.5,ay+3,bx,by,6.8*lm,5*lm],[bx,by,gx,gy,5.6*lm,3.6*lm]],{fx:A=>{if(ink.near)inkOn(A,ink.near,0,ink.near===2?by-3:999);if(ink.wrist)inkOn(A,1,by+1)}});glove(gx+3,gy-1)}
  return L}
 
-const cache={},figure=(id,side)=>cache[side+id]??=man(LOOK[id],side);
+const cache={},figure=(id,side,pose='')=>cache[side+pose+id]??=man(LOOK[id],side,pose),glowOf=(id,side)=>cache['glow'+side+id]??=figure(id,side,'win').tint('#ffd95a');
+/* a word in the arcade font, with hard edges */
+const words={},word=(m,col)=>{if(!document.fonts?.check('8px Press'))return null;return words[m+col]??=(()=>{const L=new Lay(m.length*8+4,14);L.raw(g=>{g.font='8px Press';g.textBaseline='top';g.fillText(m,2,3)},col);return L.line(INK)})()};
+const HOW={ko:'KO/TKO',sub:'SUBMISSION',dec:'DECISION',dq:'DISQUALIFIED',draw:'DRAW',nc:'NO CONTEST'};
 /* the cage never changes, so it's drawn once */
 let cage=null;const arena=()=>{if(cage)return cage;const S=new Lay(W,H);S.r('#140c32',0,0,W,H);for(const[x,c]of[[40,'#ff8a941c'],[W-40,'#8fb8ff1c']])for(let y=0;y<90;y++){const w=10+y*.45;S.r(c,Math.round(x-w),y,Math.round(w*2),1)}
  for(let row=0;row<5;row++)for(let x=-4+row%2*4;x<W;x+=9){const n=hash(x,row),c=['#33226a','#2b1c5c','#3d2a78','#241650'][n*4|0],y=26+row*10+(n*7|0)%4;S.r(c,x,y+4,9,12).r(c,x+2,y,5,5)}
@@ -147,15 +162,35 @@ let cage=null;const arena=()=>{if(cage)return cage;const S=new Lay(W,H);S.r('#14
 const V=['1...1','1...1','1...1','1...1','.1.1.','.1.1.','..1..'],Z=['.111.','1...1','1....','.111.','....1','1...1','.111.'];
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let cv=null,f=null,t=0,last=0,flash=[],on=false;
-const paint=()=>{const g=cv.getContext('2d'),r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};g.imageSmoothingEnabled=false;g.drawImage(arena().c,0,0);
+/* the ending starts at tick e0: right after the walk-in, or the moment a result arrives. Reduce motion goes straight to the last picture */
+let e0=0;const paint=()=>{const g=cv.getContext('2d'),r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};g.imageSmoothingEnabled=false;g.drawImage(arena().c,0,0);
  for(const p of flash){r('#fff',p.x-2,p.y,5,1);r('#fff',p.x,p.y-2,1,5)}
- const k=still?1:Math.min(1,t/11),ease=1-(1-k)**3,shake=!still&&t>10&&t<15?(t%2?1:-1):0,fight=f.state==='on';
- for(const s of['a','b']){const out=f.win&&f.win!==s,bob=still||out?0:Math.round(Math.sin(t/(fight?2.2:6)+(s==='a'?0:1.6))*(fight?1.3:.6)),step=fight&&!still?Math.round(Math.sin(t/5+(s==='a'?0:2.4))*3):0,x=Math.round(-112*(1-ease))+12+shake+step-(out?8:0);
-  g.save();if(s==='b'){g.translate(W,0);g.scale(-1,1)}if(out)g.filter='grayscale(1) brightness(.55)';g.drawImage(figure(f[s].id,s).c,x,11+Math.max(-1,bob));g.restore()}
+ const k=still?1:Math.min(1,t/11),ease=1-(1-k)**3,q=f.end?still?99:t-e0:-1,over=q>=4,ko=f.end&&f.how==='ko',fight=f.state==='on'&&!f.end,hit=ko&&q>=2&&q<8;
+ const shake=!still&&t>10&&t<15||hit?(t%2?1:-1):0,lose=f.how==='ko'||f.how==='sub'?'down':f.how==='dq'?'sag':'beat';
+ if(over){r('#0d082066',0,0,W,126);if(f.win){const a=f.win==='a',cx=a?62:W-62,on=Math.min(1,(q-3)/6);
+  /* turning beams behind the winner */
+  g.save();g.beginPath();g.rect(0,0,W,126);g.clip();for(let i=0;i<10;i++){const b=i*Math.PI/5+(still?0:t/40),z=.13;g.fillStyle=i%2?'#ffd95a38':'#fff0a024';g.beginPath();g.moveTo(cx,84);g.lineTo(cx+Math.cos(b-z)*170*on,84+Math.sin(b-z)*170*on);g.lineTo(cx+Math.cos(b+z)*170*on,84+Math.sin(b+z)*170*on);g.fill()}g.restore()}}
+ const sp=over&&f.win?[f.win==='a'?'b':'a',f.win]:['a','b'];
+ for(const s of sp){const won=over&&f.win===s,lost=over&&f.win&&!won,pose=!over?'':won?'win':lost?lose:f.end==='draw'?'draw':'sag',slow=lost||pose==='sag',bob=still?0:Math.round(Math.sin(t/(fight?2.2:slow?11:won?4:6)+(s==='a'?0:1.6))*(fight?1.3:slow?.8:won?1.4:.6)),step=fight&&!still?Math.round(Math.sin(t/5+(s==='a'?0:2.4))*3):0;
+  const punch=ko&&q>=0&&q<4&&f.win===s?q*6:0,back=lost?-Math.min(6,(q-3)*2):0,tap=over&&f.end==='draw'?8+(still?1:Math.max(0,Math.round(Math.sin(t/5)*2))):0,drop=lost&&lose==='down'&&q<7?-(7-q)*3:0;
+  const x=Math.round(-112*(1-ease))+12+shake+step+punch+back+tap,y=11+Math.max(-1,bob)+drop;
+  g.save();if(s==='b'){g.translate(W,0);g.scale(-1,1)}
+  if(won){const l=glowOf(f[s].id,s).c,n=still?1:.5+.5*Math.sin(t/3.5);g.globalAlpha=.3+.25*n;for(const d of[3,4])for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])g.drawImage(l,x+Math.round(u*d),y+Math.round(v*d));g.globalAlpha=1;for(const[u,v]of[[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]])g.drawImage(l,x+u,y+v)}
+  g.drawImage(figure(f[s].id,s,pose).c,x,y);
+  /* stars circling a man who was stopped */
+  if(lost&&lose==='down'&&q>7){const h=(LOOK[f[s].id]?.h||1),hy=y+150-136*h+25*h+1,hx=x+53;for(let i=0;i<4;i++){const a=(still?0:t/6)+i*Math.PI/2,u=Math.round(hx+Math.cos(a)*17),v=Math.round(hy+Math.sin(a)*4),c=Math.sin(a)>0?'#ffe27a':'#c8963a';r(INK,u-3,v-1,7,3);r(INK,u-1,v-3,3,7);r(INK,u-2,v-2,5,5);r(c,u-2,v,5,1);r(c,u,v-2,1,5);r(c,u-1,v-1,3,3);r('#fff6d0',u,v,1,1)}}
+  g.restore()}
+ /* sparks around the winner */
+ if(over&&f.win&&!still)for(let i=0;i<7;i++){const a=hash(i,1),l=22+(hash(i,2)*14|0),n=(t+i*9)%l,x0=f.win==='a'?18:W-104,x=x0+Math.round(a*86),y=Math.round(140-n*3.4-hash(i,3)*30);if(y>22){const c=i%2?'#ffd95a':'#fff6d0';r(c,x,y,1,1);if(n%6<3){r(c,x-1,y,3,1);r(c,x,y-1,1,3)}}}
+ /* the finishing punch lands */
+ if(hit){const x=f.win==='a'?146:W-146,y=46;for(const[l,c]of[[13,'#ffc93c'],[8,'#fff']]){g.fillStyle=c;g.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,d=i%2?l*.5:l;g.lineTo(Math.round(x+Math.cos(a)*d),Math.round(y+Math.sin(a)*d))}g.fill()}}
  /* power bars: full until there's a winner. They don't track damage, because nobody publishes that */
- for(const s of[0,1]){const x=s?W/2+13:7,w=W/2-20,lost=f.win&&f.win!==(s?'b':'a');r('#fff1e0',x-1,6,w+2,10);r('#0d0820',x,7,w,8);if(!lost){r('#ffc93c',x+1,8,w-2,6);r('#fff0a0',x+1,8,w-2,1);r('#d8921c',x+1,13,w-2,1)}else r('#8f1128',s?x+1:x+w-9,8,8,6);
+ for(const s of[0,1]){const x=s?W/2+13:7,w=W/2-20,lost=over&&f.win&&f.win!==(s?'b':'a');r('#fff1e0',x-1,6,w+2,10);r('#0d0820',x,7,w,8);if(!lost){r('#ffc93c',x+1,8,w-2,6);r('#fff0a0',x+1,8,w-2,1);r('#d8921c',x+1,13,w-2,1)}else r('#8f1128',s?x+1:x+w-9,8,8,6);
   const fl=new Lay(17,11);if(window.Emblem?.flag(fl.g,f[s?'b':'a'].nat,0,0,17,11,t)){r(INK,s?W-26:7,18,19,13);g.drawImage(fl.c,s?W-25:8,19)}}
  r(INK,W/2-12,3,24,16);r('#e2263c',W/2-11,4,22,14);r('#ff7a86',W/2-11,4,22,1);for(const[x,m]of[[W/2-8,V],[W/2+2,Z]])m.forEach((l,y)=>[...l].forEach((q,i)=>q==='1'&&r('#fff',x+i,8+y,1,1)));
+ /* how it ended, across the middle for a moment. The page says it too, under the picture */
+ if(!still&&q>=5&&q<26){const m=word(HOW[f.how]||HOW[f.end]||'WINNER',f.win?'#ffd95a':'#fff1e0');if(m){r('#0d0820d8',0,70,W,26);r('#ffd95a',0,70,W,1);r('#ffd95a',0,95,W,1);g.drawImage(m.c,Math.round((W-m.w)/2)+(q<8?(8-q)*20:0),76)}}
+ if(!still&&(q===2||q===3)&&ko)r('#ffffff66',0,0,W,H);
  if(!still&&t>=11&&t<14)r(`rgba(255,255,255,${.75-(t-11)*.25})`,0,0,W,H);
  if(f.champ)for(const[i,c]of[[0,'#8a5a10'],[1,'#ffd95a'],[2,'#e0a91f']]){g.strokeStyle=c;g.strokeRect(i+.5,i+.5,W-1-2*i,H-1-2*i)}};
 const loop=n=>{if(!on)return;if(!cv?.isConnected||!cv.getClientRects().length){on=false;return}requestAnimationFrame(loop);if(n-last<72)return;last=n;t++;flash=flash.filter(p=>p.n-->0);if(Math.random()<(f.state==='on'?.5:.25))flash.push({x:Math.round(Math.random()*W),y:Math.round(30+Math.random()*36),n:2});paint()};
@@ -165,9 +200,9 @@ const soloPaint=()=>{const{c,id,nat}=solo,g=c.getContext('2d'),r=(k,x,y,w,h)=>{g
  for(let y=94;y<133;y++)for(let x=0;x<108;x++)if((x+y)%8===0||(x-y+800)%8===0)r('#2f2668',x,y,1,1);r('#3a3350',0,93,108,1);r('#cfc5e0',0,133,108,25);r('#a99cc4',0,133,108,2);
  for(let i=-4;i<5;i++){const w=Math.round(42*Math.sqrt(1-(i/4.6)**2));r('#8f82b0',52-w,151+i,w*2,1)}g.drawImage(figure(id,'a').c,0,0)};
 const soloLoop=n=>{if(!solo?.c.isConnected||!solo.c.getClientRects().length){soloOn=false;return}requestAnimationFrame(soloLoop);if(n-soloLast<72)return;soloLast=n;soloT++;soloPaint()};
-/* f: {a:{id,nat},b:{id,nat},champ,state,win}. fresh starts the walk-in again */
-window.Faceoff={W,H,sprite:(id,side)=>figure(id,side).c,has:id=>!!LOOK[id],
+/* f: {a:{id,nat},b:{id,nat},champ,state,win,end,how}. end is a, b, draw or nc once there's a result; how is ko, sub, dec or dq. fresh starts the walk-in again */
+window.Faceoff={W,H,sprite:(id,side,pose)=>figure(id,side,pose).c,has:id=>!!LOOK[id],
  /* one fighter on his own in front of his flag, for the Teams tab. Canvas is 108 by 158, so the tallest men fit */
  portrait(c,id,nat){solo={c,id,nat};soloPaint();if(!soloOn&&!still){soloOn=true;requestAnimationFrame(soloLoop)}},
- show(c,d,fresh){cv=c;f=d;if(fresh){t=0;flash=[]}paint();if(!on&&!still){on=true;requestAnimationFrame(loop)}}};
+ show(c,d,fresh){const had=f?.end;cv=c;f=d;if(fresh){t=0;e0=16;flash=[]}else if(d.end&&had!==d.end)e0=Math.max(t,16);paint();if(!on&&!still){on=true;requestAnimationFrame(loop)}}};
 })();

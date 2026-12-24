@@ -327,7 +327,7 @@ body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumb
 <script src="graphs.js?v=21af7569"></script>
 <script src="emblem.js?v=2c999265"></script>
 <script src="looks.js?v=9df24a14"></script>
-<script src="faceoff.js?v=fa9d2100"></script>
+<script src="faceoff.js?v=11559d91"></script>
 <script src="live.js?v=82ce7c63"></script>
 <script src="pixel.js?v=3f31a825"></script>
 <script>
@@ -635,7 +635,7 @@ let FO=null;const foKey=b=>slug(b.a)+'|'+slug(b.b);
 function foOpen(e,k){FO={e,k};foDraw(true);if(FO&&!$('dfo').open)$('dfo').showModal()}
 $('dfo').addEventListener('close',()=>{FO=null;LV.fo=null});$('dfo').onclick=e=>{if(e.target===$('dfo')||e.target.closest('a'))$('dfo').close()};
 function foDraw(fresh){if(!FO)return;const L=liveNow(),lv=L&&L.e.id===FO.e,e=lv?L.e:S.events.find(x=>x.id===FO.e)||FEED.events.find(x=>x.id===FO.e),b=e&&(e.bouts||[]).find(x=>foKey(x)===FO.k);if(!b){if($('dfo').open)$('dfo').close();return}
- const hit=lv&&L.by[b.id],f=hit?.f,flip=hit?.flip,live=f&&['walk','on','rest','pause','dec'].includes(f.state),r=b.res?.w?b.res:null,win=r&&'ab'.includes(r.w)?r.w:null,ids={a:slug(b.a),b:slug(b.b)},inf={a:BY[ids.a]||LEG[ids.a]||{},b:BY[ids.b]||LEG[ids.b]||{}},sn=streaks(lv?EV().filter(x=>x.id!==e.id):EV()).now,p=price(b);
+ const hit=lv&&L.by[b.id],f=hit?.f,flip=hit?.flip,live=f&&!b.res?.w&&['walk','on','rest','pause','dec'].includes(f.state),r=b.res?.w?b.res:null,win=r&&'ab'.includes(r.w)?r.w:null,ids={a:slug(b.a),b:slug(b.b)},inf={a:BY[ids.a]||LEG[ids.a]||{},b:BY[ids.b]||LEG[ids.b]||{}},sn=streaks(lv?EV().filter(x=>x.id!==e.id):EV()).now,p=price(b);
  if(f&&LV.fo!==f.id){LV.fo=f.id;if(!LV.st[f.id]&&f.state!=='up')LV.due=0}
  const own=s=>r&&!b.un?r['o'+s]:(S.rentals.find(x=>x.e===e.id&&x.id===ids[s])||S.sales.find(x=>x.id===ids[s]))?.m,nat=s=>inf[s].nat||inf[s].born||'';
  const nm=s=>{const w=b[s].split(' '),j=/^(jr|sr|ii|iii)\.?$/i.test(w[w.length-1])?2:1,l=w.splice(-j).join(' '),o=own(s);return`<div class="${s}"><small>${esc(w.join(' '))||'&nbsp;'}</small><b style="font-size:clamp(9px,calc((50vw - 84px)/${l.length}),20px)">${esc(l)}</b>${S.league?o?`<span class="ow">${dot(o)}${esc(mname(o))}</span>`:'<small>Unowned</small>':''}</div>`};
@@ -644,8 +644,8 @@ function foDraw(fresh){if(!FO)return;const L=liveNow(),lv=L&&L.e.id===FO.e,e=lv?
  put('fo-s',st+`<small>${r?[how,b.un?'Unconfirmed':''].filter(Boolean).join('. '):live&&f.clock?`${esc(f.clock)} gone`:esc(cardWhen(e.date))}${b.title?'. Title fight':''}</small>`);
  const rk=s=>{const x=inf[s].rk;return x==='C'?'Champion':+x?'#'+x:'Not ranked'},sk=s=>sn[ids[s]]?`${sn[ids[s]]} in a row`:'',rows=[['Record',inf.a.rec,inf.b.rec],['Ranking',rk('a'),rk('b')],['Style',inf.a.style,inf.b.style],['From',nat('a'),nat('b')],['Odds',p&&amer(p[0].a),p&&amer(p[0].b)],['PFC wins',sk('a'),sk('b')]].filter(x=>x[1]||x[2]);
  put('fo-b',(f&&f.state!=='walk'&&f.state!=='up'?lvRounds(f,flip):'')+`<table class="lvr">${rows.map(([t,x,y])=>`<tr><td>${esc(x||'–')}</td><th scope="row">${t}</th><td>${esc(y||'–')}</td></tr>`).join('')}</table>`);
- $('fo-c').setAttribute('aria-label',`Pixel art of ${b.a} and ${b.b} face to face`);
- window.Faceoff?.show($('fo-c'),{a:{id:ids.a,nat:nat('a')},b:{id:ids.b,nat:nat('b')},champ:!!b.title,state:live?f.state:'',win},fresh)}
+ $('fo-c').setAttribute('aria-label',`Pixel art of ${b.a} and ${b.b} ${win?`after the fight. ${b[win]} glows with one fist raised, and ${b[win==='a'?'b':'a']} is beaten`:'face to face'}`);
+ window.Faceoff?.show($('fo-c'),{a:{id:ids.a,nat:nat('a')},b:{id:ids.b,nat:nat('b')},champ:!!b.title,state:live?f.state:'',win,end:r?.w||'',how:r?.m||''},fresh)}
 $('uc').addEventListener('click',e=>{const x=e.target.closest('.f[data-fo]');if(x)foOpen(x.dataset.fe,x.dataset.fo)});$('uc').addEventListener('keydown',e=>{const x=e.target.closest('.f[data-fo]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();foOpen(x.dataset.fe,x.dataset.fo)}});
 function events(){
  foDraw();const L=liveNow();
