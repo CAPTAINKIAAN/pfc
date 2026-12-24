@@ -10,6 +10,7 @@ A free, fan-made fantasy UFC league for friends. All money is pretend. Not conne
 - `data/ufc.json`: rankings, fighters, fight cards, odds and results
 - `trivia.js`: Deep Cut, the weekly trivia game. Its question sets are in `data/trivia.json`, and `data/trivia-names.json` lists every UFC fighter. `moments.js` draws the scenes on the lift’s floors
 - `trophies.js`: draws the trophy cabinet on profiles and decides who has earned what
+- `name-fonts.js`: the username fonts sold in the shop, made by `tools/name-fonts.py`
 - `tools/`: helpers for drawing new fighters, explained in `tools/LOOKS.md`; the site doesn't use them
 
 ## Credits
@@ -18,4 +19,5 @@ Built with Claude.
 
 - Flags: [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis, MIT License, turned into pixel art
 - Fonts: Press Start 2P (Copyright 2012 The Press Start 2P Project Authors) and VT323 (Copyright 2011 The VT323 Project Authors), both under the [SIL Open Font License 1.1](https://openfontlicense.org)
+- Username fonts: 8-bit versions of Anton, Graduate, Permanent Marker, Black Ops One, Bangers, Rye, Lobster, Pirata One, Creepster and Metal Mania. Authors and licences are in `fonts/NAME-FONTS-LICENSES.txt`
 - Fight data: UFC.com, ESPN and Wikipedia
