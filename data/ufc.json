@@ -3102,6 +3102,13 @@
    "nat": "Portugal",
    "style": "MMA",
    "url": "https://www.ufc.com/athlete/mario-pinto"
+  },
+  "damian-pinas": {
+   "rec": "12-1",
+   "by": "e",
+   "nat": "Aruba",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/damian-pinas"
   }
  },
  "others": {
@@ -3218,6 +3225,9 @@
   ],
   "Heavyweight": [
    "Mario Pinto"
+  ],
+  "Middleweight": [
+   "Damian Pinas"
   ]
  }
 }

@@ -177,6 +177,7 @@ window.LOOKS={
 'carlos-condit':{t:'fair',face:'oval',hair:'thick',hc:'#1c1615',brows:'normal',eyes:'deep',nose:'long',mouth:'full',ear:'big',ears:1,beard:'short',build:'lean',h:1.04,bod:{sh:-.2,abs:1},sh:['#20202c','#eceaf0'],shp:'slash',ink:{near:'bits low',far:'smoke up',art:'condit'}},
 'jake-paul':{t:'fair',red:1,face:'square',hair:'curltop',hc:'#a8793f',hh:'#e8c27a',brow:'#7a5230',brows:'low',eyes:'narrow',nose:'broad',mouth:'smirk',ear:'big',beard:'wiry',bc:'#a4622f',build:'big',h:1.03,bod:{sh:.8,abs:0},sh:['#20202c','#ffc93c'],shp:'band',box:1,ink:{near:'smoke',far:'smoke',belly:4,legs:1}},
 'cedric-doumbe':{t:'dark',face:'oval',hair:'bald',hc:'#141012',brow:'#141012',brows:'thin',eyes:'almond',nose:'broad',mouth:'smile',beard:'full',build:'mid',h:.96,bod:{sh:1,abs:3},sh:['#eceaf0','#2f8a4a'],shp:'band',box:1},
-'mario-pinto':{t:'brown-olive',face:'long',hair:'lineup',hc:'#17110f',brows:'low',eyes:'droop',nose:'broad',mouth:'full',ear:'big',beard:'full',build:'big',h:1.07,bod:{sh:.8,abs:0,fat:.2},fur:[[50,66,57,78,14]],sh:['#d8182c','#ffffff'],shp:'fleck'}
+'mario-pinto':{t:'brown-olive',face:'long',hair:'lineup',hc:'#17110f',brows:'low',eyes:'droop',nose:'broad',mouth:'full',ear:'big',beard:'full',build:'big',h:1.07,bod:{sh:.8,abs:0,fat:.2},fur:[[50,66,57,78,14]],sh:['#d8182c','#ffffff'],shp:'fleck'},
+'damian-pinas':{t:'dark-brown',face:'long',hair:'dreads',hc:'#131014',hh:'#33282a',brows:'low',eyes:'almond',nose:'broad',mouth:'full',beard:'thin',build:'mid',h:1.03,bod:{sh:.8,wa:-.4,abs:3},sh:['#3a62b8','#ffffff'],shp:'band',ink:{art:'pinas'}}
 };
 })();
