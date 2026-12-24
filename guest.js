@@ -4,7 +4,7 @@
 (function(root){
 let loading=null;const key=k=>'pfc-guest-'+k,mem={};
 const get=k=>{try{return JSON.parse(localStorage.getItem(key(k)))??mem[k]??null}catch{return mem[k]??null}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem(key(k),JSON.stringify(v))}catch{}};
-/* {trivia: sets, sprawl: rounds}, oldest first */
+/* {trivia: sets, sprawl: rounds, throw: sets of letters}, oldest first */
 const load=()=>loading??=fetch('data/guest.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.x),c=>c.charCodeAt(0))))).catch(e=>{loading=null;throw e});
 /* stands in for a Firebase document, kept in this browser */
 const doc=k=>{const snap=()=>{const v=get(k);return{exists:!!v,data:()=>v,metadata:{}}},subs=new Set(),write=v=>{put(k,{...v,t:Date.now()});for(const f of subs)f(snap())};
