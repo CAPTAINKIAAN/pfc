@@ -1,8 +1,8 @@
 {
  "state": "pre",
  "round": 0,
- "at": "2026-12-24T21:57:00Z",
- "log": [{"x": "The last undercard fight, Cameron vs Mayer, has gone the full 10 rounds. Paul and Doumbe are next."}],
- "card": ["Alistair Overeem beat Errol Zimmerman by knockout", "Tamm Thibeault beat Melinda Watpool, TKO in round 2", "Jahmal Harvey beat Craig Morgan, KO in round 1"],
+ "at": "2026-12-24T22:07:00Z",
+ "log": [{"x": "Paul and Doumbe are next. The card is running a little late."}],
+ "card": ["Chantelle Cameron beat Mikaela Mayer on points, 97-93, 96-94, 96-94", "Alistair Overeem beat Errol Zimmerman by knockout", "Tamm Thibeault beat Melinda Watpool, TKO in round 2", "Jahmal Harvey beat Craig Morgan, KO in round 1"],
  "res": null
 }
