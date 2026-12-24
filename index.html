@@ -141,11 +141,20 @@ body[data-view=home] #scene{height:clamp(560px,86vh,860px)}
 
 <section data-v="teams" class="band">
 <style>
-#tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:18px}
-#tl article{background:var(--card);overflow:hidden}#tl header{padding:14px 16px;color:#fff}
-#tl .in{padding:6px 16px 14px}#tl li button{padding:4px 10px}.need{padding:8px 0;border-bottom:1px solid var(--line);color:var(--blue)}
+#tl{margin-top:18px;--n:3}#tl .r{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 14px}
+#tl .hd{position:sticky;top:var(--tt,0px);z-index:3;background:var(--bg);padding:6px 0 10px}
+#tl .hd>div{background:var(--c);color:#fff;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+#tl .hd .av{grid-row:span 2}#tl .hd .who{font-size:26px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}#tl .hd .pt{font-size:28px;font-weight:700;line-height:1}#tl .hd .mo{font-size:18px;grid-column:2/-1}#tl .hd button{grid-column:1/-1}
+#tl .dv{margin-top:22px}#tl .dv h3{font-size:26px;color:#ffc93c;margin-bottom:6px;position:sticky;left:0;width:max-content;max-width:100%}
+#tl ul{list-style:none;margin:0;padding:0;border-top:5px solid var(--c);background:var(--card)}
+#tl li{border-bottom:2px solid var(--bg)}#tl li.no{padding:12px;color:var(--soft);font-size:18px}#tl li.sub{padding:9px 12px}#tl li.sub small{display:block;color:var(--soft);font-size:17px}
+#tl .f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;height:auto;min-height:56px;padding:8px 12px;border:0;background:none;box-shadow:none;color:inherit;text-align:left;font-size:21px;line-height:1.1;cursor:pointer}
+#tl .f:hover,#tl .f[aria-expanded=true]{background:#33266b}#tl .f:focus-visible{outline-offset:-3px}#tl .f .fn{display:block;font-size:17px;color:var(--soft);font-weight:400}#tl .f b{overflow-wrap:anywhere}
+#tl .f .mt{font-size:18px;text-align:right;color:var(--soft)}#tl .f .mt b{display:block;color:var(--ink);font-size:21px}#tl .f .ch{color:#ffc93c}#tl .f .nx{color:var(--blue);white-space:nowrap}
+#tl .more{background:#33266b;border-left:6px solid var(--c);padding:12px 16px;margin-top:6px}#tl .more p+p{margin-top:4px}
+@media(max-width:760px){#tl .r{gap:0 6px}#tl .hd>div{padding:7px;grid-template-columns:minmax(0,1fr);gap:3px;align-content:start}#tl .hd .av,#tl .hd .ttl{display:none}#tl .hd .who{font-size:21px}#tl .hd .pt{font-size:24px}#tl .hd .mo{font-size:17px;grid-column:auto}#tl .f{grid-template-columns:minmax(0,1fr);padding:8px 7px;min-height:76px;font-size:20px;align-content:start}#tl .f .mt{text-align:left;font-size:17px}#tl .f .mt b{display:inline;font-size:18px}#tl li.no,#tl li.sub{padding:8px 7px;overflow-wrap:anywhere}
+#tl.many{overflow-x:auto}#tl.many .r{grid-template-columns:repeat(var(--n),112px)}#tl.many .hd{position:static}#tl.many .more{position:sticky;left:0;width:calc(100vw - 32px)}}
 .join{background:var(--card);padding:18px;margin-top:16px}
-@media(max-width:360px){#tl{grid-template-columns:minmax(0,1fr)}}
 </style>
  <h2>Teams</h2>
  <p id="youare" class="soft" style="margin-top:8px" hidden></p>
@@ -482,11 +491,23 @@ function pool(){
  put('sold',[...S.sales].sort((x,y)=>y.at-x.at).map(x=>`<li>${dot(x.m)}<span class="nm">${esc(x.name)}<small>${esc(mname(x.m))}</small></span><b class="num">$${+x.price||0}</b></li>`).join('')||'<li class="soft">No sales yet.</li>');
 }
 const hotText=n=>n&&multOf(n+1,cfg)>1?`<small class="mu">${n===1?'Won his last fight':`${n} wins in a row`}, next win ×${multOf(n+1,cfg)}</small>`:'';
-const needText=own=>{const n=needs(own,cfg),w=Object.entries(n.div).map(([d,k])=>`${k} ${d.toLowerCase()}`);if(n.unr)w.push(`${n.unr} unranked`);return`Champions ${n.tier.C}/${cfg.champs}, ranked 1 to 10 ${n.tier.T}${cfg.top<cfg.spots?'/'+cfg.top:''}. `+(w.length?'Still needs: '+w.join(', ')+'.':'All roster rules met.')};
-function teams(){
- const{M:mp,P,K}=tally(EV(),S.sales,cfg,S.stakes,S.rentals),bp=m=>cfg.shop.filter(x=>x.m===m&&x.k==='bounty').reduce((t,x)=>t+(boostOf(x,EV(),cfg).pts||0),0),td=today(),sn=streaks(EV()).now;
- const next=id=>[...S.events].sort((a,b)=>a.date<b.date?-1:1).find(e=>e.date>=td&&(e.bouts||[]).some(b=>!b.res?.w&&(slug(b.a)===id||slug(b.b)===id)));
- put('tl',S.managers.map(m=>{const p=purse(m.id,S.sales,forM(cfg,m.id));return`<article><header style="background:${mcol(m.id)}"><div class="split"><h3 style="display:flex;gap:12px;align-items:center;min-width:0">${av(m.id,48)}<span>${plink(m.id)}${badge(m.id)}</span></h3><span class="big num" style="font-size:26px">${mp[m.id]||0} pts</span></div><span class="num">${cfg.season?`$${wallet(m.id,S.moves,cfg)} in the bank`:`$${p.left} left`}, ${p.slots} open ${p.slots===1?'spot':'spots'}</span></header><div class="in"><p class="need">${needText(p.own)}</p><ul class="lst">${[...p.own].sort((a,b)=>b.price-a.price).map(s=>{const n=next(s.id);return`<li><span class="nm">${esc(s.name)}<small>${n?'Fights '+esc(day(n.date)):esc(s.div||'')}</small>${hotText(sn[s.id])}</span><span class="num" style="text-align:right"><b>${P[m.id+'|'+s.id]||0} pts</b><small>$${+s.price||0}</small></span></li>`}).join('')||'<li class="soft">No fighters yet.</li>'}${S.rentals.filter(x=>x.m===m.id).map(x=>`<li><span class="nm">${esc(x.name)}<small>PPV pick, ${esc(S.events.find(e=>e.id===x.e)?.name||'past event')}</small></span></li>`).join('')}${bp(m.id)?`<li><span class="nm">Bounties<small>All cards so far</small></span><b class="num">${bp(m.id)} pts</b></li>`:''}${K[m.id]?`<li><span class="nm">Card money<small>All cards so far</small></span><b class="num">${K[m.id]} pts</b></li>`:''}</ul>${S.owner&&!cfg.season&&!p.own.length?`<button data-rm="${esc(m.id)}" style="margin-top:12px">Remove</button>`:''}</div></article>`}).join('')||'<p class="soft">Nobody has joined yet.</p>');
+/* one row per weight class, lightest first, with every player side by side. Flex fighters sit in their own division. Tapping a fighter opens his details under the row */
+let tOpen='';function teams(){
+ const{M:mp,P,K}=tally(EV(),S.sales,cfg,S.stakes,S.rentals),bp=m=>cfg.shop.filter(x=>x.m===m&&x.k==='bounty').reduce((t,x)=>t+(boostOf(x,EV(),cfg).pts||0),0),td=today(),sn=streaks(EV()).now,ms=S.managers;
+ const evs=[...S.events].sort((a,b)=>a.date<b.date?-1:1),next=id=>evs.find(e=>e.date>=td&&(e.bouts||[]).some(b=>!b.res?.w&&(slug(b.a)===id||slug(b.b)===id)));
+ const own=Object.fromEntries(ms.map(m=>[m.id,S.sales.filter(x=>x.m===m.id)])),divOf=x=>{const d=sl(x).d;return DIVS.includes(d)?d:'Other'},rk=id=>{const r=BY[id]?.rk;return r==='C'?0:+r||99};
+ const row=(name,cells,more='')=>`<section class="dv"><h3>${esc(name)}</h3><div class="r">${ms.map(m=>`<ul style="--c:${mcol(m.id)}" aria-label="${esc(m.name)}, ${esc(name)}">${cells(m)||'<li class="no">None</li>'}</ul>`).join('')}</div>${more}</section>`;
+ const tile=x=>{const w=x.name.split(' '),j=/^(jr|sr|ii|iii)\.?$/i.test(w[w.length-1])?2:1,last=w.splice(-j).join(' '),r=rk(x.id),n=next(x.id),h=sn[x.id],mu=h?multOf(h+1,cfg):1;
+  return`<li><button type="button" class="f" id="tf-${esc(x.id)}" data-f="${esc(x.id)}" aria-expanded="${tOpen===x.id}"><span>${w.length?`<span class="fn">${esc(w.join(' '))}</span>`:''}<b>${esc(last)}</b></span><span class="mt"><b>${P[x.m+'|'+x.id]||0} pts</b> ${[r===0?'<span class="ch">Champ</span>':r<99?'#'+r:'',mu>1?`<span class="ch">×${mu}</span>`:'',n?`<span class="nx">${esc(short(n.date))}</span>`:''].filter(Boolean).join(' ')}</span></button></li>`};
+ const more=d=>{const x=S.sales.find(x=>x.id===tOpen);if(!x||!M(x.m)||divOf(x)!==d)return'';const f=BY[x.id],n=next(x.id),b=n&&hasFight(n,x.id),v=b&&(slug(b.a)===x.id?b.b:b.a);
+  return`<div class="more" style="--c:${mcol(x.m)}"><p><b>${esc(x.name)}</b>, ${esc(mname(x.m))}’s team</p><p>${[`Bought for $${+x.price||0}`,f?.tag,f?.rec&&'Record '+f.rec].filter(Boolean).map(esc).join('. ')}.</p><p>${n?`Fights ${esc(v)} on ${esc(day(n.date))}`:'No fight booked'}.</p>${hotText(sn[x.id])}</div>`};
+ const by=d=>m=>{const l=own[m.id].filter(x=>divOf(x)===d).sort((a,b)=>rk(a.id)-rk(b.id)||b.price-a.price),k=d==='Other'?0:cfg.perdiv-l.length;return l.map(tile).join('')+(k>0?`<li class="no">Needs ${k}${l.length?' more':''}</li>`:'')};
+ const picks=m=>S.rentals.filter(x=>x.m===m.id).map(x=>`<li class="sub">${esc(x.name)}<small>${esc((S.events.find(e=>e.id===x.e)?.name||'Past event').split(':')[0])}</small></li>`).join('');
+ const extra=m=>[['Card money',K[m.id]],['Bounties',bp(m.id)]].filter(x=>x[1]).map(([t,v])=>`<li class="sub"><b class="num">${v} pts</b><small>${t}</small></li>`).join('');
+ const head=m=>{const c=forM(cfg,m.id),p=purse(m.id,S.sales,c),bad=cfg.season&&rosterIssue(p.own,c);return`<div style="--c:${mcol(m.id)}">${av(m.id,48)}<span class="who">${plink(m.id)}${badge(m.id)}</span><span class="pt num">${mp[m.id]||0} pts</span><span class="mo num">$${cfg.season?wallet(m.id,S.moves,cfg)+' bank':p.left+' left'}${p.slots?`, ${p.slots} open`:''}${bad?`. Team ${esc(bad)}`:''}</span>${S.owner&&!cfg.season&&!p.own.length?`<button data-rm="${esc(m.id)}">Remove</button>`:''}</div>`};
+ const extraRow=(t,f)=>ms.some(f)?row(t,f):'',other=S.sales.some(x=>divOf(x)==='Other');
+ $('tl').style.setProperty('--n',ms.length||1);$('tl').classList.toggle('many',ms.length>3);
+ put('tl',!ms.length?'<p class="soft">Nobody has joined yet.</p>':`<div class="r hd">${ms.map(head).join('')}</div>`+[...ROUNDS,...(other?['Other']:[])].map(d=>row(d,by(d),more(d))).join('')+extraRow('PPV picks',picks)+extraRow('Extra points',extra));
 }
 const links=id=>{const f=FEED.events.find(x=>x.id===id);return f?`<br><small>Card: ${[['UFC.com',f.ufc],['ESPN',f.espn]].filter(x=>x[1]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join(', ')}</small>`:''};
 const METH={ko:'KO/TKO',sub:'Submission',dec:'Decision',dq:'Disqualification'};
@@ -763,7 +784,7 @@ const joinBox=()=>{const add=adding(),inn=loggedIn(),ask=inn&&!!S.league&&!M(S.m
  if(ask){const open=joinable();$('jlt').textContent=open?`You’re logged in as ${S.users[S.me].name}. Join ${cfg.name} before the auction starts.`:`You’re logged in as ${S.users[S.me].name}. This league’s auction has already started, so you can watch and join the next one.`;$('jlgo').hidden=!open}
  $('youare').hidden=!inn;put('youare',inn?`You’re logged in as <b>${esc(mname(S.me))}</b>. <a class="pl" href="#profile">Your profile</a> <button id="switch">Log out</button>`:'')};
 $('youare').onclick=e=>{if(e.target.id==='switch')logOut()};
-$('tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rm)twice(b,'Tap again to remove',()=>run(()=>live()?toast('Finish the current lot first.'):[...S.rentals,...S.stakes].some(x=>x.m===b.dataset.rm)?toast('This player has PPV picks or card money on record.'):League.remove(b.dataset.rm)))};
+$('tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){tOpen=tOpen===b.dataset.f?'':b.dataset.f;return teams()}if(b.dataset.rm)twice(b,'Tap again to remove',()=>run(()=>live()?toast('Finish the current lot first.'):[...S.rentals,...S.stakes].some(x=>x.m===b.dataset.rm)?toast('This player has PPV picks or card money on record.'):League.remove(b.dataset.rm)))};
 
 
 /* ---------- event editor ---------- */
