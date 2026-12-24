@@ -1,5 +1,5 @@
 /* The Table tab's graphs: title race, tale of the tape and division control. Draws only; index.html works out the numbers.
-   d = {players:[{id,name,font,col,pic}], cards:[{name,when,pts:{id:n}}], tape:{id:{pts,w,...}}, divs:[{name,pts:{id:n}}], me, next} */
+   d = {players:[{id,name,font,col,skin,pic}], cards:[{name,when,pts:{id:n}}], tape:{id:{pts,w,...}}, divs:[{name,pts:{id:n}}], me, next} */
 (()=>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 /* team colours are made for filling boxes, so lines and bars use a brighter shade of each, checked against the dark background */
@@ -50,13 +50,13 @@ function hover(){const g=box.querySelector('.gp');if(!g)return;const s=g.querySe
 const ROWS=[['pts','Total points'],['w','Wins'],['fin','Finishes'],['r1','First-round finishes'],['dog','Underdog wins'],['title','Title fight wins'],['bonus','Fight night bonuses'],['card','Points from card money'],['shop','Points from the shop'],['trivia','Points from Deep Cut'],['best','Best night']];
 function tape(){const[a,b]=pick.map(id=>D.players.find(p=>p.id===id)),A=D.tape[a.id],B=D.tape[b.id];let wa=0,wb=0;
  const rows=ROWS.map(([k,t])=>{const x=A[k]||0,y=B[k]||0,m=Math.max(1,x,y);if(x>y)wa++;if(y>x)wb++;const bar=(v,c)=>`<i><u style="width:${Math.max(0,v)/m*100}%;background:${ink(c)}"></u></i>`;return`<li><span class="tl">${t}</span><b class="num ${x>y?'up':''}">${x}</b>${bar(x,a.col)}${bar(y,b.col)}<b class="num ${y>x?'up':''}">${y}</b></li>`}).join('');
- const sel=(i,o)=>`<label class="tp" style="--c:${o.col}">${face(o,72)}<select data-i="${i}" aria-label="${i?'Second':'First'} player">${D.players.map(p=>`<option value="${esc(p.id)}" ${p.id===o.id?'selected':''} ${p.id===pick[1-i]&&D.players.length<3?'disabled':''}>${esc(p.name)}</option>`).join('')}</select></label>`;
+ const sel=(i,o)=>`<label class="tp ${o.skin.cls}" style="--c:${o.skin.c}">${o.skin.el}${face(o,72)}<select data-i="${i}" aria-label="${i?'Second':'First'} player">${D.players.map(p=>`<option value="${esc(p.id)}" ${p.id===o.id?'selected':''} ${p.id===pick[1-i]&&D.players.length<3?'disabled':''}>${esc(p.name)}</option>`).join('')}</select></label>`;
  return`<div class="tw">${sel(0,a)}<b class="vs">VS</b>${sel(1,b)}</div><p class="gh" style="text-align:center">${wa===wb?`All square, ${wa} each`:`${nm(wa>wb?a:b)} wins the tape ${Math.max(wa,wb)}-${Math.min(wa,wb)}`}</p><ul class="tt">${rows}</ul>`}
 
 /* ---- division control ---- */
 function divs(){const own=D.players.map(p=>({p,n:0}));
  const cells=D.divs.map(d=>{const r=D.players.map(p=>({p,v:d.pts[p.id]||0})).sort((x,y)=>y.v-x.v),top=r.filter(x=>x.v===r[0].v),has=r[0].v>0,one=has&&top.length===1;if(one)own.find(o=>o.p===top[0].p).n++;
-  return`<li class="${one?'':'no'}" style="--c:${one?top[0].p.col:'#1e1545'}"><h4>${esc(d.name)}</h4>${one?`<div class="dl">${face(top[0].p,44)}<b>${nm(top[0].p)}</b></div>`:`<div class="dl"><b>${has?'Level':'Up for grabs'}</b></div>`}<div class="dr">${r.map(({p,v})=>`<span><em>${nm(p)}</em><b class="num">${v}</b></span>`).join('')}</div></li>`}).join('');
+  return`<li class="${one?top[0].p.skin.cls:'no'}" style="--c:${one?top[0].p.skin.c:'#1e1545'}">${one?top[0].p.skin.el:''}<h4>${esc(d.name)}</h4>${one?`<div class="dl">${face(top[0].p,44)}<b>${nm(top[0].p)}</b></div>`:`<div class="dl"><b>${has?'Level':'Up for grabs'}</b></div>`}<div class="dr">${r.map(({p,v})=>`<span><em>${nm(p)}</em><b class="num">${v}</b></span>`).join('')}</div></li>`}).join('');
  own.sort((a,b)=>b.n-a.n);const t=own.filter(o=>o.n===own[0].n);
  return`<p class="gh">${!own[0].n?'Every division is up for grabs':t.length>1?`${and(t.map(o=>nm(o.p)))} control ${own[0].n} each`:`${nm(own[0].p)} controls ${own[0].n} of ${D.divs.length} divisions`}</p><p class="soft">Whoever’s fighters have scored the most in a weight class holds it. Card money and bounties aren’t counted.</p><ul class="dg">${cells}</ul>`}
 

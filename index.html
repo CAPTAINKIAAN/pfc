@@ -145,10 +145,11 @@ body[data-view=home] #scene{height:clamp(560px,86vh,860px)}
 #tl .hd{--bh:0px;position:sticky;top:var(--tt,0px);z-index:3;background:var(--bg);padding:6px 0 10px}
 #tl .hd>div{background:var(--c);color:#fff;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center}
 /* a banner is the whole header, with no team colour. A bit of it shows above the name, and that slides away first when you scroll */
-#tl .hd.bns{--bh:48px;top:calc(var(--tt,0px) - var(--bh) - 6px)}#tl .hd.bns>div{align-content:end;padding-top:calc(var(--bh) + 10px)}#tl .hd .tbn{background:#0d0820;position:relative;overflow:hidden}#tl .tbn>canvas{position:absolute;top:0;right:0;image-rendering:pixelated}#tl .tbn>:not(canvas){position:relative}
-/* words on a print get a dark outline, and the print dims behind them */
+#tl .hd.bns{--bh:48px;top:calc(var(--tt,0px) - var(--bh) - 6px)}#tl .hd.bns>div{align-content:end;padding-top:calc(var(--bh) + 10px)}
+/* .tbn is any box a player's print fills in place of their colour, here and in graphs.js and trivia.js. Words on it get a dark outline, and the print dims behind them */
+.tbn{position:relative;overflow:hidden}x-print{position:absolute;inset:0;overflow:hidden}.tbn::before{content:"";position:absolute;inset:0;z-index:1;background:#0d082085}.tbn>:not(x-print){position:relative;z-index:2}.tbn select{text-shadow:none}
 .tbn,#pfhead.bnr>div{text-shadow:2px 0 #0d0820,-2px 0 #0d0820,0 2px #0d0820,0 -2px #0d0820,2px 2px #0d0820,-2px 2px #0d0820,2px -2px #0d0820,-2px -2px #0d0820}:is(.tbn,#pfhead.bnr) :is(.nm_fire,.nm_rainbow){filter:drop-shadow(2px 0 #0d0820) drop-shadow(-2px 0 #0d0820) drop-shadow(0 2px #0d0820) drop-shadow(0 -2px #0d0820)}
-#tl .hd .tbn::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0d082000 24px,#0d082085 calc(var(--bh) + 14px))}#tl .tbn>:not(canvas){z-index:2}
+#tl .hd .tbn::before{background:linear-gradient(#0d082000 24px,#0d082085 calc(var(--bh) + 14px))}#tl ul.pr{border-top:0}#tl li.ps{height:5px;border:0;position:relative}#rank .tbn::before{background:linear-gradient(90deg,#0d082085 150px,#0d082033 250px,#0d082033 calc(100% - 130px),#0d082085 calc(100% - 80px))}
 #tl .hd .av{grid-row:span 2}#tl .hd .who{font-size:26px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}#tl .hd .pt{font-size:28px;font-weight:700;line-height:1}#tl .hd .mo{font-size:18px;grid-column:2/-1}#tl .hd button{grid-column:1/-1}
 #tl .dv{margin-top:22px}#tl .dv h3{font-size:26px;color:#ffc93c;margin-bottom:6px;position:sticky;left:0;width:max-content;max-width:100%}
 #tl ul{list-style:none;margin:0;padding:0;border-top:5px solid var(--c);background:var(--card)}
@@ -346,7 +347,7 @@ body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumb
 <script src="dropdown.js?v=67604701"></script>
 <script src="legends.js?v=e9a3624c"></script>
 <script src="fights.js?v=94d92fbc"></script>
-<script src="graphs.js?v=f7e4bffb"></script>
+<script src="graphs.js?v=ec956536"></script>
 <script src="emblem.js?v=2c999265"></script>
 <script src="looks.js?v=d64f2a1c"></script>
 <script src="prints.js?v=2ad36d4c"></script>
@@ -354,7 +355,7 @@ body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumb
 <script src="trophies.js?v=7cb8b94f"></script>
 <script src="live.js?v=82ce7c63"></script>
 <script src="pixel.js?v=3f31a825"></script>
-<script src="moments.js?v=ea3f05a5"></script><script src="trivia.js?v=73c465ac"></script>
+<script src="moments.js?v=ea3f05a5"></script><script src="trivia.js?v=6468e675"></script>
 <script>
 {
 const COL=['#1238c9','#8a1a9b','#0b6b62','#b04a00','#3d3d3d','#9c1450','#4a6100','#006a9e','#6b3f1d','#5a3fd1','#7a0f14','#2d5f2f'];
@@ -508,7 +509,9 @@ const sid=()=>`${S.league?.gen||'x'}-${S.league?.after||0}`;
 const EV=()=>S.league?.after?S.events.filter(e=>e.date>S.league.after):S.events;
 /* only looks the player has actually bought are ever shown */
 const has=(m,k)=>S.shop.some(x=>x.m===m&&x.k===k),lookOf=id=>{const l=S.prof[id]?.look||{},o={};for(const k of['name','frame','title'])if(LOOKS[k+'_'+l[k]]&&has(id,k+'_'+l[k]))o[k]=l[k];return o};
-const M=id=>S.managers.find(m=>m.id===id),mname=id=>M(id)?.name||S.users[id]?.name||'Former player',mcol=id=>cols()[id]||TC[colOf(id)]||COL[[...String(id)].reduce((t,c)=>t*31+c.charCodeAt(0)>>>0,7)%COL.length],pic=id=>Pixel.ok(S.prof[id]?.pic)?S.prof[id].pic:Pixel.face(id),av=(id,n)=>`<img class="av ${n>=48&&lookOf(id).frame?'fr_'+lookOf(id).frame:''}" src="${Pixel.url(pic(id))}" width="${n}" height="${n}" alt="" style="width:${n}px;height:${n}px">`,dot=id=>Pixel.ok(S.prof[id]?.pic)?`<img class="av" src="${Pixel.url(S.prof[id].pic)}" alt="" style="width:22px;height:22px;border-color:${mcol(id)}">`:`<i class="dot" style="background:${mcol(id)}"></i>`,fontNo=id=>{const c=S.prof[id]?.col,n=Number.isInteger(c)&&c>=1e4?c/1e4|0:0,k=window.NameFonts?.LIST[n-1];return k?n:0},fontOf=id=>{const n=fontNo(id);return n?NameFonts.LIST[n-1]:''},inFont=(h,f)=>f?`<span class="nf nf_${f}">${h}</span>`:h,uname=id=>inFont(esc(mname(id)),fontOf(id)),fancy=(id,f=fontOf(id))=>{const n=lookOf(id).name,h=inFont(esc(mname(id)),f);return n?`<span class="nm_${n}">${h}</span>`:h},badge=id=>{const t=lookOf(id).title;return t?`<span class="ttl">${LOOKS['title_'+t][0]}</span>`:''},plink=id=>`<a class="pl" href="#profile/${esc(id)}">${fancy(id)}</a>`;
+/* what fills a player's box: their print, or their colour if they chose plain. cls and c go on the box, and el goes inside it */
+const skin=id=>banOf(id)?{cls:'tbn',c:'#0d0820',el:`<x-print n="${banOf(id)}" aria-hidden="true"></x-print>`}:{cls:'',c:mcol(id),el:''};
+const M=id=>S.managers.find(m=>m.id===id),mname=id=>M(id)?.name||S.users[id]?.name||'Former player',mcol=id=>cols()[id]||TC[colOf(id)]||COL[[...String(id)].reduce((t,c)=>t*31+c.charCodeAt(0)>>>0,7)%COL.length],pic=id=>Pixel.ok(S.prof[id]?.pic)?S.prof[id].pic:Pixel.face(id),av=(id,n)=>`<img class="av ${n>=48&&lookOf(id).frame?'fr_'+lookOf(id).frame:''}" src="${Pixel.url(pic(id))}" width="${n}" height="${n}" alt="" style="width:${n}px;height:${n}px">`,dot=id=>banOf(id)?`<img class="av" src="${Pixel.url(pic(id))}" alt="" style="width:22px;height:22px">`:Pixel.ok(S.prof[id]?.pic)?`<img class="av" src="${Pixel.url(S.prof[id].pic)}" alt="" style="width:22px;height:22px;border-color:${mcol(id)}">`:`<i class="dot" style="background:${mcol(id)}"></i>`,fontNo=id=>{const c=S.prof[id]?.col,n=Number.isInteger(c)&&c>=1e4?c/1e4|0:0,k=window.NameFonts?.LIST[n-1];return k?n:0},fontOf=id=>{const n=fontNo(id);return n?NameFonts.LIST[n-1]:''},inFont=(h,f)=>f?`<span class="nf nf_${f}">${h}</span>`:h,uname=id=>inFont(esc(mname(id)),fontOf(id)),fancy=(id,f=fontOf(id))=>{const n=lookOf(id).name,h=inFont(esc(mname(id)),f);return n?`<span class="nm_${n}">${h}</span>`:h},badge=id=>{const t=lookOf(id).title;return t?`<span class="ttl">${LOOKS['title_'+t][0]}</span>`:''},plink=id=>`<a class="pl" href="#profile/${esc(id)}">${fancy(id)}</a>`;
 const gone=c=>S.sales.some(s=>s.id===c.lot);
 const live=()=>S.cur?.v===2&&!!S.cur.lot&&!gone(S.cur);
 const going=()=>S.run?.v===2?S.run:null;
@@ -593,19 +596,18 @@ let tOpen='';function teams(){
  const{M:mp,P,K}=tally(EV(),S.sales,cfg,S.stakes,S.rentals),bp=m=>cfg.shop.filter(x=>x.m===m&&x.k==='bounty').reduce((t,x)=>t+(boostOf(x,EV(),cfg).pts||0),0),td=today(),sn=streaks(EV()).now,ms=S.managers;
  const evs=[...S.events].sort((a,b)=>a.date<b.date?-1:1),next=id=>evs.find(e=>e.date>=td&&(e.bouts||[]).some(b=>!b.res?.w&&(slug(b.a)===id||slug(b.b)===id)));
  const own=Object.fromEntries(ms.map(m=>[m.id,S.sales.filter(x=>x.m===m.id)])),divOf=x=>{const d=sl(x).d;return DIVS.includes(d)?d:'Other'},rk=id=>{const r=BY[id]?.rk;return r==='C'?0:+r||99};
- const row=(name,cells,more='')=>`<section class="dv"><h3>${esc(name)}</h3><div class="r">${ms.map(m=>`<ul style="--c:${mcol(m.id)}" aria-label="${esc(m.name)}, ${esc(name)}">${cells(m)||'<li class="no">None</li>'}</ul>`).join('')}</div>${more}</section>`;
+ const row=(name,cells,more='')=>`<section class="dv"><h3>${esc(name)}</h3><div class="r">${ms.map(m=>`<ul ${banOf(m.id)?'class="pr"':`style="--c:${mcol(m.id)}"`} aria-label="${esc(m.name)}, ${esc(name)}">${banOf(m.id)?`<li class="ps" aria-hidden="true">${skin(m.id).el}</li>`:''}${cells(m)||'<li class="no">None</li>'}</ul>`).join('')}</div>${more}</section>`;
  const tile=x=>{const w=x.name.split(' '),j=/^(jr|sr|ii|iii)\.?$/i.test(w[w.length-1])?2:1,last=w.splice(-j).join(' '),r=rk(x.id),n=next(x.id),h=sn[x.id],mu=h?multOf(h+1,cfg):1;
   return`<li><button type="button" class="f" id="tf-${esc(x.id)}" data-f="${esc(x.id)}" aria-expanded="${tOpen===x.id}"><span>${w.length?`<span class="fn">${esc(w.join(' '))}</span>`:''}<b>${esc(last)}</b></span><span class="mt"><b>${P[x.m+'|'+x.id]||0} pts</b> ${[r===0?'<span class="ch">Champ</span>':r<99?'#'+r:'',mu>1?`<span class="ch">×${mu}</span>`:'',n?`<span class="nx">${esc(short(ukDay(n.date)))}</span>`:''].filter(Boolean).join(' ')}</span></button></li>`};
  const more=d=>{const x=S.sales.find(x=>x.id===tOpen);if(!x||!M(x.m)||divOf(x)!==d)return'';const f=BY[x.id],n=next(x.id),b=n&&hasFight(n,x.id),v=b&&(slug(b.a)===x.id?b.b:b.a);
-  return`<div class="more" style="--c:${mcol(x.m)}"><canvas id="tl-c" width="108" height="158" role="img" aria-label="Arcade drawing of ${esc(x.name)}"></canvas><div><p><b>${esc(x.name)}</b>, ${uname(x.m)}’s team</p><p>${[`Bought for $${+x.price||0}`,f?.tag,f?.rec&&'Record '+f.rec,f?.nat&&'From '+f.nat].filter(Boolean).map(esc).join('. ')}.</p><p>${n?`Fights ${esc(v)} on ${esc(cardWhen(n.date).split('. ')[0])}`:'No fight booked'}.</p>${hotText(sn[x.id])}</div></div>`};
+  return`<div class="more" style="--c:${banOf(x.m)?'#fff1e0':mcol(x.m)}"><canvas id="tl-c" width="108" height="158" role="img" aria-label="Arcade drawing of ${esc(x.name)}"></canvas><div><p><b>${esc(x.name)}</b>, ${uname(x.m)}’s team</p><p>${[`Bought for $${+x.price||0}`,f?.tag,f?.rec&&'Record '+f.rec,f?.nat&&'From '+f.nat].filter(Boolean).map(esc).join('. ')}.</p><p>${n?`Fights ${esc(v)} on ${esc(cardWhen(n.date).split('. ')[0])}`:'No fight booked'}.</p>${hotText(sn[x.id])}</div></div>`};
  const by=d=>m=>{const l=own[m.id].filter(x=>divOf(x)===d).sort((a,b)=>rk(a.id)-rk(b.id)||b.price-a.price),k=d==='Other'?0:cfg.perdiv-l.length;return l.map(tile).join('')+(k>0?`<li class="no">Needs ${k}${l.length?' more':''}</li>`:'')};
  const picks=m=>S.rentals.filter(x=>x.m===m.id).map(x=>`<li class="sub">${esc(x.name)}<small>${esc((S.events.find(e=>e.id===x.e)?.name||'Past event').split(':')[0])}</small></li>`).join('');
  const extra=m=>[['Card money',K[m.id]],['Bounties',bp(m.id)],['Deep Cut',cfg.trivia[m.id]]].filter(x=>x[1]).map(([t,v])=>`<li class="sub"><b class="num">${v} pts</b><small>${t}</small></li>`).join('');
- const head=m=>{const c=forM(cfg,m.id),p=purse(m.id,S.sales,c),bad=cfg.season&&rosterIssue(p.own,c);return`<div ${banOf(m.id)?'class="tbn"':`style="--c:${mcol(m.id)}"`}>${banOf(m.id)?`<canvas data-n="${banOf(m.id)}" role="img" aria-label="${esc(Prints.LIST[banOf(m.id)-1][1])} banner"></canvas>`:''}${av(m.id,48)}<span class="who">${plink(m.id)}${badge(m.id)}</span><span class="pt num">${mp[m.id]||0} pts</span><span class="mo num">$${cfg.season?wallet(m.id,S.moves,cfg)+' bank':p.left+' left'}${p.slots?`, ${p.slots} open`:''}${bad?`. Team ${esc(bad)}`:''}</span>${S.owner&&!cfg.season&&!p.own.length?`<button data-rm="${esc(m.id)}">Remove</button>`:''}</div>`};
+ const head=m=>{const k=skin(m.id),c=forM(cfg,m.id),p=purse(m.id,S.sales,c),bad=cfg.season&&rosterIssue(p.own,c);return`<div class="${k.cls}" style="--c:${k.c}">${k.el}${av(m.id,48)}<span class="who">${plink(m.id)}${badge(m.id)}</span><span class="pt num">${mp[m.id]||0} pts</span><span class="mo num">$${cfg.season?wallet(m.id,S.moves,cfg)+' bank':p.left+' left'}${p.slots?`, ${p.slots} open`:''}${bad?`. Team ${esc(bad)}`:''}</span>${S.owner&&!cfg.season&&!p.own.length?`<button data-rm="${esc(m.id)}">Remove</button>`:''}</div>`};
  const extraRow=(t,f)=>ms.some(f)?row(t,f):'',other=S.sales.some(x=>divOf(x)==='Other');
  $('tl').style.setProperty('--n',ms.length||1);$('tl').classList.toggle('many',ms.length>3);
  put('tl',!ms.length?'<p class="soft">Nobody has joined yet.</p>':`<div class="r hd${ms.some(m=>banOf(m.id))?' bns':''}">${ms.map(head).join('')}</div>`+[...ROUNDS,...(other?['Other']:[])].map(d=>row(d,by(d),more(d))).join('')+extraRow('PPV picks',picks)+extraRow('Extra points',extra));
- tlBans();
  if($('tl-c'))window.Faceoff?.portrait($('tl-c'),tOpen,(BY[tOpen]||LEG[tOpen])?.nat||(BY[tOpen]||LEG[tOpen])?.born||'');
 }
 const links=id=>{const f=FEED.events.find(x=>x.id===id);return f?`<br><small>Card: ${[['UFC.com',f.ufc],['ESPN',f.espn]].filter(x=>x[1]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join(', ')}</small>`:''};
@@ -702,7 +704,7 @@ function events(){
 function table(){
  graphs();
  const{M:mp,F,K,B}=tally(EV(),S.sales,cfg,S.stakes,S.rentals),r=S.managers.map(m=>({m,p:mp[m.id]||0})).sort((a,b)=>b.p-a.p);
- put('rank',r.map(x=>{const n=1+r.filter(y=>y.p>x.p).length,l=[K[x.m.id]?`${K[x.m.id]} from card money`:'',B[x.m.id]?`${B[x.m.id]} from the shop`:'',cfg.trivia[x.m.id]?`${cfg.trivia[x.m.id]} from Deep Cut`:''].filter(Boolean);return`<li style="--c:${mcol(x.m.id)}"><span class="pos" aria-label="${ord(n)}">${n}</span>${av(x.m.id,44)}<div class="nm"><b>${plink(x.m.id)}</b>${l.length?`<small>${l.join(', ')}</small>`:''}</div><span class="big num">${x.p}</span></li>`}).join('')||'<li>Add players to start the table.</li>');
+ put('rank',r.map(x=>{const k=skin(x.m.id),n=1+r.filter(y=>y.p>x.p).length,l=[K[x.m.id]?`${K[x.m.id]} from card money`:'',B[x.m.id]?`${B[x.m.id]} from the shop`:'',cfg.trivia[x.m.id]?`${cfg.trivia[x.m.id]} from Deep Cut`:''].filter(Boolean);return`<li class="${k.cls}" style="--c:${k.c}">${k.el}<span class="pos" aria-label="${ord(n)}">${n}</span>${av(x.m.id,44)}<div class="nm"><b>${plink(x.m.id)}</b>${l.length?`<small>${l.join(', ')}</small>`:''}</div><span class="big num">${x.p}</span></li>`}).join('')||'<li>Add players to start the table.</li>');
  put('topf',Object.values(F).sort((a,b)=>b.pts-a.pts).slice(0,10).map(f=>{const s=S.sales.find(x=>x.id===f.id);return`<li><span class="nm">${esc(f.name)}<small>${s?uname(s.m):'Not owned now'}</small></span><b class="num">${f.pts}</b></li>`}).join('')||'<li class="soft">Fighters rank here after the first results.</li>');
  const say=(k,l)=>{put('ru-'+k,l.map(x=>`<li><span class="nm">${esc(x)}</span></li>`).join(''));$('rg-'+k).hidden=!l.length},C=cfg.card;
  say('draft',[`Each team buys ${cfg.spots} fighters with $${cfg.cash}: ${cfg.perdiv} from each of the ${DIVS.length} men’s divisions, plus ${cfg.spots-DIVS.length*cfg.perdiv} flex spots for any division.`,
@@ -733,7 +735,7 @@ function graphData(){const evs=[...EV()].sort((a,b)=>a.date<b.date?-1:1),st=stre
  /* each trivia set's points are their own step on the title race, on the day its set closed */
  for(const[id,w]of Object.entries(S.trivia?.weeks||{}))if(w.s===sid()&&Object.keys(w.w||{}).length)cards.push({d:id.slice(0,10),name:'Deep Cut trivia',trivia:true,when:short(id.slice(0,10)),pts:{...w.w}});cards.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  const nx=S.events.filter(ahead).sort((a,b)=>a.date<b.date?-1:1)[0]||FEED.events.filter(ahead).sort((a,b)=>a.date<b.date?-1:1)[0];
- return{me:S.me,next:nx?day(ukDay(nx.date)):'',players:ms.map(m=>({id:m.id,name:m.name,font:fontOf(m.id),col:mcol(m.id),pic:Pixel.url(pic(m.id))})),cards,divs:DIVS.map(d=>({name:d,pts:dv[d]})),tape:Object.fromEntries(ms.map(m=>{const o=profStats(m.id);return[m.id,{...o,best:o.night?.n||0}]}))}}
+ return{me:S.me,next:nx?day(ukDay(nx.date)):'',players:ms.map(m=>({id:m.id,name:m.name,font:fontOf(m.id),col:mcol(m.id),skin:skin(m.id),pic:Pixel.url(pic(m.id))})),cards,divs:DIVS.map(d=>({name:d,pts:dv[d]})),tape:Object.fromEntries(ms.map(m=>{const o=profStats(m.id);return[m.id,{...o,best:o.night?.n||0}]}))}}
 var grH='';function graphs(){if(!$('gr').clientWidth)return grH='';const d=graphData(),h=JSON.stringify(d);if(h===grH)return;grH=h;window.Graphs?.show($('gr'),d)}
 /* ---------- shop ---------- */
 const ICON={x15:'<path fill="#4fd6e8" d="M6 1h4v2h2v4h-2v2H8v2h4v3H4v-3l2-2V9H4V3h2z" opacity=".25"/><path fill="#4fd6e8" d="M7 1h3v5h3v2h-1v2h-1v2h-1v3H7V9H4V6h1V4h1V2h1z"/>',x2:'<path fill="#ffc93c" d="M6 0h3v5h3v2h-1v2h-1v2H9v2H8v1H6V8H3V5h1V3h1V1h1z"/><path fill="#fff1e0" d="M12 1h3v4h1v2h-1v1h-1v2h-1v1h-1V7h-1V5h1z"/>',x3:'<path fill="#e2263c" d="M7 0h2v2h1v2h2V3h1v3h1v6h-1v2h-2v1H5v-1H3v-2H2V6h1V5h1v2h1V4h1V2h1z"/><path fill="#ffc93c" d="M7 6h2v2h1v2h1v3h-1v1H6v-1H5v-3h1V8h1z"/>',bounty:'<path fill="#f3dcb8" d="M2 1h12v14H2z"/><path fill="#8a5a10" d="M2 1h12v1H2zM2 14h12v1H2zM4 3h8v2H4z"/><path fill="#5b1626" d="M6 6h4v1h1v3h-1v1H6v-1H5V7h1zM4 12h8v1H4z"/>',spot:'<path fill="#2f62ff" d="M5 2h6v2h1v4h-1v2H5V8H4V4h1zM2 11h12v4H2z"/><path fill="#fff1e0" d="M7 11h2v1h1v2H9v1H7v-1H6v-2h1z"/>'},icon=k=>`<svg viewBox="0 0 16 16" aria-hidden="true">${ICON[k]}</svg>`;
@@ -878,9 +880,12 @@ $('pfcol').onclick=e=>{const b=e.target.closest('[data-i]');if(b){pfCol=+b.datas
 /* banners: free prints based on fighters' own shorts. While you edit, your profile shows the one you're trying */
 const paintBan=(c,n,w,h,z=2)=>{c.width=Math.ceil(w/z);c.height=Math.ceil(h/z);c.style.width=c.width*z+'px';c.style.height=c.height*z+'px';c.getContext('2d').drawImage(Prints.draw(Prints.LIST[n-1][0],c.width,c.height),0,0)};
 const headBg=id=>{const h=$('pfhead'),mine=id===S.me&&!$('fprof').hidden,n=mine?pfBan:banOf(id),c=h.querySelector('canvas'),t=h.querySelector('h3');if(t&&t.dataset.f!==String(mine?pfFont:fontNo(id))){t.dataset.f=mine?pfFont:fontNo(id);t.innerHTML=fancy(id,mine?window.NameFonts?.LIST[pfFont-1]||'':undefined)}h.style.background=n?'#0d0820':mine&&TC[pfCol]||mcol(id);h.classList.toggle('bnr',!!n);if(mine)$('pfban').style.setProperty('--tc',TC[pfCol]||mcol(id));if(!c)return;c.hidden=!n;if(!n||!h.clientWidth)return;const k=[n,h.clientWidth,h.clientHeight].join();if(c.dataset.k!==k){c.dataset.k=k;paintBan(c,n,h.clientWidth,h.clientHeight)}};
-/* the same banners fill each team's header on the Teams tab */
-function tlBans(){for(const c of document.querySelectorAll('#tl .tbn>canvas')){const b=c.parentNode,w=b.clientWidth,h=b.clientHeight,k=w+'x'+h;if(!w||c.dataset.k===k)continue;c.dataset.k=k;paintBan(c,+c.dataset.n,w,h,w<220?1:2)}}
-new ResizeObserver(tlBans).observe($('tl'));
+/* <x-print n="4"> fills its box with banner 4 and repaints when the box changes size. A thin strip shows the middle of the print */
+customElements.define('x-print',class extends HTMLElement{
+ connectedCallback(){if(!this.c){this.c=document.createElement('canvas');this.c.style.cssText='position:absolute;top:0;right:0;image-rendering:pixelated';this.attachShadow({mode:'open'}).append(this.c);this.ro=new ResizeObserver(()=>this.paint())}this.ro.observe(this)}
+ disconnectedCallback(){this.ro.disconnect()}
+ paint(){const w=this.clientWidth,h=this.clientHeight,n=+this.getAttribute('n'),k=[n,w,h].join();if(!w||!h||this.k===k)return;this.k=k;if(h<20){this.c.width=w;this.c.height=h;this.c.getContext('2d').drawImage(Prints.draw(Prints.LIST[n-1][0],w,60),0,-26)}else paintBan(this.c,n,w,h,w<220?1:2)}
+});
 let pfId='';new ResizeObserver(()=>pfId&&headBg(pfId)).observe($('pfhead'));
 const banBtns=()=>{const l=window.Prints?.LIST||[];$('pfbanw').hidden=!l.length;if(!$('pfban').children.length&&l.length){$('pfban').innerHTML='<button type="button" data-n="0"><i></i>Plain colour, no print</button>'+l.map(([,n],i)=>`<button type="button" data-n="${i+1}"><canvas aria-hidden="true"></canvas>${esc(n)}</button>`).join('');$('pfban').querySelectorAll('canvas').forEach((c,i)=>paintBan(c,i+1,260,60,1))}for(const b of $('pfban').children)b.setAttribute('aria-pressed',+b.dataset.n===pfBan)};
 const fontBtns=()=>{const l=window.NameFonts?.LIST||[];$('pffontw').hidden=!l.length;put('pffont',['',...l].map((k,i)=>`<button type="button" id="pff-${i}" data-n="${i}" aria-pressed="${i===pfFont}"><b>${inFont(esc(mname(S.me)),k)}</b>${k?NameFonts.NAMES[k]:'Normal'}</button>`).join(''))};
@@ -1162,7 +1167,7 @@ const start=async d=>{
  for(const k of['managers','sales','rentals','stakes','events','moves'])db.collection(k==='moves'?'league/moves/items':k).onSnapshot(s=>{const was=S[k]?.length;S[k==='events'?'raw':k]=s.docs.map(x=>k==='rentals'?x.data():{...x.data(),id:x.id});if(k==='sales'&&got.has(k)&&S[k].length>was&&!cfg.season){window.Arena?.sold()}if(k==='stakes'){S.stakeDocs=S.stakes;mixStakes()}if(k==='managers'){S[k].sort((a,b)=>a.at-b.at);if(!S.owner&&!s.metadata?.fromCache&&!M(S.me))return location.reload()}ok(k,s)},dead);
 };
 {const t=store('pfc-said');if(t){store('pfc-said','');toast(t)}}
-window.Trivia?.init({S,$,esc,av,plink,mcol,mname,M,pic,toast,store,nowMs,sid,cfg:()=>cfg,db:()=>db,hostFree:()=>!bkHold&&!bkBusy&&!dealBusy&&!sealBusy});if(document.body.dataset.view==='trivia')window.Trivia?.show();
+window.Trivia?.init({S,$,esc,av,plink,skin,mname,M,pic,toast,store,nowMs,sid,cfg:()=>cfg,db:()=>db,hostFree:()=>!bkHold&&!bkBusy&&!dealBusy&&!sealBusy});if(document.body.dataset.view==='trivia')window.Trivia?.show();
 start({});
 }
 </script>
