@@ -9,6 +9,7 @@ A free, fan-made fantasy UFC league for friends. All money is pretend. Not conne
 - `live.js`: reads UFC.com's live feed during a card (display only, never saved)
 - `data/ufc.json`: rankings, fighters, fight cards, odds and results
 - `trivia.js`: Deep Cut, the weekly trivia game. Its question sets are in `data/trivia.json`, and `data/trivia-names.json` lists every UFC fighter. `moments.js` draws the scenes on the lift’s floors
+- `trophies.js`: draws the trophy cabinet on profiles and decides who has earned what
 - `tools/`: helpers for drawing new fighters, explained in `tools/LOOKS.md`; the site doesn't use them
 
 ## Credits
