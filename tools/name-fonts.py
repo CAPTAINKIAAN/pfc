@@ -1,4 +1,4 @@
-"""Makes name-fonts.js, the username fonts sold in the shop: 8-bit versions of ten open-licence fonts.
+"""Makes name-fonts.js, the free username fonts in Edit profile: 8-bit versions of ten open-licence fonts.
 Each letter is drawn on a coarse grid and rebuilt from square cells. All of them share VT323's line height, so
 changing a name's font never moves the lines around it. Licences: fonts/NAME-FONTS-LICENSES.txt
 
@@ -6,9 +6,9 @@ changing a name's font never moves the lines around it. Licences: fonts/NAME-FON
   python tools/name-fonts.py FOLDER     the folder needs the .ttf files named below, and VT323-Regular.ttf,
                                         all from github.com/google/fonts
 
-A player's choice is saved as a place in this list, so only ever add to the end. Then add the shop entry
-(LOOKS in index.html, name_f + key) and update name-fonts.js?v= (the first 8 of its sha1)."""
-import base64,os,sys,tempfile
+A player's choice is saved as a place in this list, so only ever add to the end. Give it a name in
+NAMES, then update name-fonts.js?v= (the first 8 of its sha1)."""
+import base64,json,os,sys,tempfile
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 from fontTools.ttLib import TTFont
@@ -19,6 +19,7 @@ SRC=sys.argv[1]
 # key: file, height of a capital in cells, how much of a cell must be covered, gap added after each letter in cells, height of a capital in em
 F={'poster':('Anton-Regular',21,.6,1,.80),'varsity':('Graduate-Regular',17,.3,1,.68),'marker':('PermanentMarker-Regular',19,.4,1,.70),'stencil':('BlackOpsOne-Regular',17,.5,0,.64),
 'knockout':('Bangers-Regular',19,.55,1,.80),'west':('Rye-Regular',20,.3,0,.70),'robe':('Lobster-Regular',22,.5,0,.80),'tattoo':('PirataOne-Regular',21,.4,1,.86),'horror':('Creepster-Regular',20,.5,1,.80),'metal':('MetalMania-Regular',21,.38,1,.82)}
+NAMES={'poster':'Fight Poster','varsity':'Varsity','marker':'Marker','stencil':'Stencil','knockout':'Knockout','west':'Old West','robe':'Ring Robe','tattoo':'Tattoo','horror':'Horror','metal':'Heavy Metal'}
 vt=TTFont(f'{SRC}/VT323-Regular.ttf');U=vt['head'].unitsPerEm;ASC,DES=vt['hhea'].ascent,vt['hhea'].descent
 def outline(bm):
     """turn a bitmap into closed contours that follow the cell edges, filled cells on the right"""
@@ -63,17 +64,17 @@ def make(key,out):
     fb.setupHorizontalHeader(ascent=ASC,descent=DES);fb.setupOS2(sTypoAscender=ASC,sTypoDescender=DES,sTypoLineGap=0,usWinAscent=ASC,usWinDescent=-DES)
     old=t['name'];fb.setupNameTable({'familyName':'PFC '+key.title(),'styleName':'Regular','copyright':(old.getDebugName(0) or '')+' Redrawn on a pixel grid for the PFC league site.','licenseDescription':old.getDebugName(13) or '','licenseInfoURL':old.getDebugName(14) or ''});fb.setupPost(keepGlyphNames=False);fb.font.flavor='woff2';fb.save(out)
 
-JS="""/* Username fonts from the shop, made by tools/name-fonts.py; don't edit by hand. Licences: fonts/NAME-FONTS-LICENSES.txt
+JS="""/* Username fonts, made by tools/name-fonts.py; don't edit by hand. Licences: fonts/NAME-FONTS-LICENSES.txt
    They travel inside this file so they're ready before the first name is drawn, and nothing moves while they load.
    A player's choice is saved as a place in LIST, so only ever add to the end. */
 window.NameFonts=(()=>{const D={
 %s
-};const LIST=Object.keys(D);let css='.nf{font-weight:400;font-synthesis:none}';
+};const LIST=Object.keys(D),NAMES=%s;let css='.nf{font-weight:400;font-synthesis:none}';
 for(const k of LIST){try{const f=new FontFace('nf-'+k,Uint8Array.from(atob(D[k]),c=>c.charCodeAt(0)));document.fonts.add(f);f.load().catch(()=>{})}catch{}css+=`.nf.nf_${k}{font-family:nf-${k},VT,monospace}`}
-document.head.append(Object.assign(document.createElement('style'),{textContent:css}));return{LIST}})();
+document.head.append(Object.assign(document.createElement('style'),{textContent:css}));return{LIST,NAMES}})();
 """
 rows=[]
 with tempfile.TemporaryDirectory() as d:
     for k in F:make(k,f'{d}/{k}');rows.append(f"{k}:'{base64.b64encode(open(f'{d}/{k}','rb').read()).decode()}'")
 out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','name-fonts.js')
-open(out,'w').write(JS%',\n'.join(rows));print(len(rows),'fonts,',os.path.getsize(out),'bytes')
+open(out,'w').write(JS%(',\n'.join(rows),json.dumps(NAMES)));print(len(rows),'fonts,',os.path.getsize(out),'bytes')
