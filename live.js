@@ -4,11 +4,15 @@
 const BASE='https://d29dxerjsp82wz.cloudfront.net/api/v3/',ms=t=>+new Date(t),WK=6048e5;
 const load=async(p,k)=>{const r=await fetch(BASE+p);if(!r.ok)throw new Error('feed '+r.status);const d=(await r.json())[k];return d&&(d.EventId||d.FightId)?d:null};
 const get=id=>load(`event/live/${id}.json`,'LiveEventDetail'),fight=id=>load(`fight/live/${id}.json`,'LiveFightDetail');
-/* the day the card is on where it takes place, which is how the site dates cards */
-const dayAt=d=>{const m=/([+-])(\d\d):(\d\d)/.exec(d.TimeZone||''),o=m?(m[1]==='-'?-1:1)*(+m[2]*60+ +m[3]):0;return new Date(ms(d.StartTime)+o*6e4).toISOString().slice(0,10)};
+/* the US date of a card, which is how the site files cards, even for ones held in Australia */
+const NY=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}),dayAt=d=>NY.format(new Date(d.StartTime));
+const nearId=date=>1353+Math.round((ms(date)-ms('2027-01-16'))/WK),isCard=d=>!!d&&!!d.StartTime&&/ufc/i.test(d.Name||'');
+/* start times of the cards around a date: {US date: {id, s: first fight, m: main card}} in UTC */
+const times=async date=>{const out={},near=nearId(date),ids=[];for(let i=near-6;i<=near+14;i++)ids.push(i);let bad=0;for(let i=0;i<ids.length;i+=7)for(const d of await Promise.all(ids.slice(i,i+7).map(id=>get(id).catch(()=>{bad++;return null}))))if(isCard(d)){const m=(d.FightCard||[]).find(f=>f.CardSegment==='Main'&&f.CardSegmentStartTime);out[dayAt(d)]={id:d.EventId,s:d.StartTime,m:m?m.CardSegmentStartTime:null}}
+ if(bad===ids.length)throw new Error('feed unreachable');return out};
 /* the feed numbers its cards roughly one a week, so start from a card we know and look either side */
-const find=async date=>{const near=1353+Math.round((ms(date)-ms('2027-01-16'))/WK),ids=[near];for(let i=1;i<=16;i++)ids.push(near+i,near-i);
- for(let i=0;i<ids.length;i+=5){let bad=0;const l=await Promise.all(ids.slice(i,i+5).map(id=>get(id).catch(()=>{bad++;return null})));if(bad===l.length)throw new Error('feed unreachable');const d=l.find(d=>d&&d.StartTime&&/ufc/i.test(d.Name||'')&&dayAt(d)===date);if(d)return d.EventId}return null};
+const find=async date=>{const near=nearId(date),ids=[near];for(let i=1;i<=16;i++)ids.push(near+i,near-i);
+ for(let i=0;i<ids.length;i+=5){let bad=0;const l=await Promise.all(ids.slice(i,i+5).map(id=>get(id).catch(()=>{bad++;return null})));if(bad===l.length)throw new Error('feed unreachable');const d=l.find(d=>isCard(d)&&dayAt(d)===date);if(d)return d.EventId}return null};
 const METHOD=t=>/^KO|could not|doctor/i.test(t||'')?'ko':/^sub/i.test(t||'')?'sub':/^dec/i.test(t||'')?'dec':/^(dq|disq)/i.test(t||'')?'dq':'';
 const nameOf=f=>[f.Name?.FirstName,f.Name?.LastName].filter(Boolean).join(' ');
 /* one fight as the site shows it */
@@ -34,5 +38,5 @@ const view=d=>{const fights=(d.FightCard||[]).filter(f=>f.Status!=='Canceled'&&f
 /* what each man did, round by round, latest first */
 const rounds=(d,f)=>{const of=id=>d.RoundStats?.find(x=>x.FighterId===id)?.Rounds||[],s=r=>r?{sig:r.SigStrikesLanded||0,td:r.TakedownsLanded||0,kd:r.Knockdowns||0,ctl:r.ControlTime||'0:00'}:{sig:0,td:0,kd:0,ctl:'0:00'},A=of(f.aid),B=of(f.bid);
  return[...new Set([...A,...B].map(r=>r.RoundNumber))].sort((a,b)=>b-a).map(n=>({n,a:s(A.find(r=>r.RoundNumber===n)),b:s(B.find(r=>r.RoundNumber===n))}))};
-window.Live={get,fight,find,view,rounds};
+window.Live={get,fight,find,times,view,rounds};
 })();
