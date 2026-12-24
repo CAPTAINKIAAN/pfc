@@ -12,5 +12,5 @@
  "feed": "https://api.github.com/repos/CAPTAINKIAAN/pfc/contents/live.json?ref=live-fight",
  "a": {"id": "jake-paul", "name": "Jake Paul", "nat": "United States", "odds": 1.4, "rec": "12-2", "ko": "7", "height": "6ft 1in", "reach": "76in", "age": "29"},
  "b": {"id": "cedric-doumbe", "name": "Cedric Doumbe", "nat": "Cameroon", "odds": 2.75, "rec": "1-0", "ko": "0", "height": "5ft 8in", "reach": "75in", "age": "34"},
- "res": null
+ "res": {"w": "b", "m": "ko", "r": 6}
 }
