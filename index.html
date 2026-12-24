@@ -59,6 +59,7 @@ header h1{text-shadow:3px 3px 0 #a83d6e;font-size:clamp(20px,3.4vw,30px);overflo
 .ms.tr{white-space:normal;border-color:#ffc93c;width:min(86%,560px)}.ms.tr h4{margin:0 0 8px;color:#ffc93c;font-size:22px}.ms.tr .sw{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ms.tr ul{margin-top:2px}.ms.tr li{border-top:1px solid #ffffff2e;padding:4px 0}.ms.tr .st{margin-top:10px;font-weight:700}.ms.tr .row{margin-top:10px}
 #chsend{display:grid;gap:10px;margin-top:12px}#chsend textarea{resize:vertical;min-height:72px}#chtrade{background:var(--card);border:3px solid #ffc93c;padding:14px;margin-top:12px}#chnote{margin-top:10px;font-size:18px}
 .ib{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 2px;color:inherit;text-decoration:none}.ib .nm{flex:1;min-width:0}.ib small{display:block;color:var(--soft);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ib i{background:#e2263c;color:#fff;font-style:normal;padding:2px 9px;font-weight:700}
+nav a[hidden]{display:none}
 nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
 nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border:3px solid transparent}
 nav a[aria-current]{background:#ffc93c;color:#0d0820;border-color:#0d0820}
@@ -67,7 +68,7 @@ nav a[aria-current]{background:#ffc93c;color:#0d0820;border-color:#0d0820}
 <div id="top"><header><div class="band">
  <div class="row" style="justify-content:space-between"><h1 id="lname">Pop Fighting Championship</h1>
  <div id="tools"><a id="cred" href="#credits" aria-label="Credits" title="Credits"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M8 0h1v1H8zM8 1h1v1H8zM7 2h3v1H7zM7 3h3v1H7zM6 4h5v1H6zM6 5h5v1H6zM0 6h17v1H0zM1 7h15v1H1zM2 8h13v1H2zM3 9h11v1H3zM4 10h9v1H4zM4 11h9v1H4zM3 12h4v1H3zM10 12h4v1H10zM3 13h3v1H3zM11 13h3v1H11zM2 14h2v1H2zM13 14h2v1H13zM2 15h1v1H2zM14 15h1v1H14z"/></svg></a><button id="openset" hidden aria-label="League settings" title="League settings"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M7 0h3v1H7zM7 1h3v1H7zM3 2h1v1H3zM7 2h3v1H7zM13 2h1v1H13zM2 3h13v1H2zM3 4h11v1H3zM3 5h11v1H3zM3 6h3v1H3zM11 6h3v1H11zM0 7h6v1H0zM11 7h6v1H11zM0 8h6v1H0zM11 8h6v1H11zM0 9h6v1H0zM11 9h6v1H11zM3 10h3v1H3zM11 10h3v1H11zM3 11h11v1H3zM3 12h11v1H3zM2 13h13v1H2zM3 14h1v1H3zM7 14h3v1H7zM13 14h1v1H13zM7 15h3v1H7zM7 16h3v1H7z"/></svg></button></div></div>
- <nav><a href="#home">Home</a><a href="#auction">Auction</a><a href="#teams">Teams</a><a href="#market">Market</a><a href="#shop">Shop</a><a href="#events">Events</a><a href="#table">Table</a><a href="#profile">Profile<i id="unread" hidden></i></a></nav>
+ <nav><a href="#home">Home</a><a href="#auction" id="navauc">Auction</a><a href="#teams">Teams</a><a href="#market">Market</a><a href="#shop">Shop</a><a href="#events">Events</a><a href="#table">Table</a><a href="#profile">Profile<i id="unread" hidden></i></a></nav>
 </div></header>
 <style>
 #scene{position:relative;height:250px;overflow:hidden;background:#0f0a2a}
@@ -92,7 +93,7 @@ body[data-view=home] #scene{height:clamp(560px,86vh,860px)}
 </style>
 <div id="scene"><canvas id="cage" role="img" aria-label="Pixel-art octagon under the night skyline of the next card’s host city"></canvas>
  <div id="jumbo"><div id="mid" aria-live="polite"></div><p id="secs" class="num"></p><div id="track"><div id="clock"></div></div><button id="gobtn" hidden style="margin-top:12px">Start auction</button></div>
- <div id="hero"><h2 id="htitle"></h2><p id="hnext"></p><div class="row" id="hbtn"><a href="#auction" class="cta">Enter the auction</a></div></div></div>
+ <div id="hero"><h2 id="htitle"></h2><p id="hnext"></p><div class="row" id="hbtn"><a href="#auction" class="cta" id="cta">Enter the auction</a></div></div></div>
 </div>
 <div id="note" role="status"><div class="band" id="notet">Loading the league…</div></div>
 
@@ -135,7 +136,7 @@ body[data-view=home] #scene{height:clamp(560px,86vh,860px)}
 #plist .nm,.lst .nm{flex:1}#plist .nm small,.lst small{display:block;color:var(--soft);font-size:18px}
 </style>
 <div class="band"><div class="cols"><div><h2>Coming up</h2><p class="soft" id="rnd" style="margin-top:8px"></p><ul class="lst" id="next" style="margin-top:12px"></ul></div><div><h2>Sold</h2><ul class="lst" id="sold" style="margin-top:12px"></ul></div></div>
- <details id="look"><summary>Look up any fighter</summary><div class="row" style="margin-top:12px"><input id="q" class="grow" style="flex:2 1 180px" type="search" placeholder="Search fighters" aria-label="Search fighters"><select id="div" class="grow" aria-label="Division"></select></div><ul id="plist"></ul></details><p class="soft" style="font-size:18px;margin-top:14px;max-width:none" id="psrc"></p></div>
+ <div id="lookbox"><details id="look"><summary>Look up any fighter</summary><div class="row" style="margin-top:12px"><input id="q" class="grow" style="flex:2 1 180px" type="search" placeholder="Search fighters" aria-label="Search fighters"><select id="div" class="grow" aria-label="Division"></select></div><ul id="plist"></ul></details><p class="soft" style="font-size:18px;margin-top:14px;max-width:none" id="psrc"></p></div></div>
 </section>
 
 <section data-v="teams" class="band">
@@ -439,8 +440,10 @@ const short=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).t
 function views(){let v=location.hash.slice(1).split('/')[0];if(!['home','auction','teams','market','shop','events','table','profile','credits'].includes(v))v='home';document.body.dataset.view=v;document.querySelectorAll('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const n=document.querySelector('nav'),c=n.querySelector('[aria-current]');v==='credits'?$('cred').setAttribute('aria-current','page'):$('cred').removeAttribute('aria-current');if(c)n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
 function clockSig(){const n=live()?[S.cur.n,S.cur.k,going()?.on?1:0].join('|'):'';if(n===sig)return;sig=n;span=cfg.open*1e3;end=n?Date.now()+span:0;if(n){const low=(S.cur.high?.amt||0)+1;$('bidamt').value=low;const h=S.cur.high?`${S.cur.high.m}|${S.cur.high.amt}`:'';if(lotWas.n===S.cur.n&&h&&h!==lotWas.h)window.Arena?.bid();lotWas={n:S.cur.n,h}}else lotWas={n:lotWas.n||'-'}}
 let lotWas={n:'-'};
+/* the auction tab goes once the season starts, and comes back if the draft is reopened or a new season begins. The fighter search moves to Teams meanwhile */
+const auctionTab=over=>{if(store('pfc-over')!==(over?'1':'0'))store('pfc-over',over?'1':'0');$('navauc').hidden=over;const c=$('cta'),t=over?'See the teams':'Enter the auction';if(c.textContent!==t){c.textContent=t;c.hash=over?'#teams':'#auction'}const home=over?document.querySelector('[data-v=teams]'):document.querySelector('[data-v=auction]>.band:last-of-type'),box=$('lookbox');if(box.parentElement!==home){box.style.marginTop=over?'36px':'';home.append(box)}if(over&&document.body.dataset.view==='auction')location.replace('#teams')};
 function draw(){
- cfg=cfgOf(S.league);viewEvents();bankUp(cfg,S.shop.filter(x=>x.s===sid()),EV(),S.managers,S.stakes);const ready=S.league!==undefined;$('lname').textContent=cfg.name;$('htitle').textContent=cfg.name;{const l=(S.events.length?S.events:FEED.events).filter(e=>e.date>=today()).sort((a,b)=>a.date<b.date?-1:1)[0],city=(l?.venue||'').split(',').pop().trim();window.Arena?.city(city);$('hnext').hidden=!l;if(l){const n=Math.round((dt(l.date)-dt(today()))/864e5);$('hnext').textContent=`Next card: ${[l.name,city,day(l.date)].filter(Boolean).join(', ')}${n?`, ${n} ${n===1?'day':'days'} to go`:', tonight'}`}}$('hbtn').hidden=!S.league;
+ cfg=cfgOf(S.league);viewEvents();bankUp(cfg,S.shop.filter(x=>x.s===sid()),EV(),S.managers,S.stakes);const ready=S.league!==undefined;$('lname').textContent=cfg.name;$('htitle').textContent=cfg.name;{const l=(S.events.length?S.events:FEED.events).filter(e=>e.date>=today()).sort((a,b)=>a.date<b.date?-1:1)[0],city=(l?.venue||'').split(',').pop().trim();window.Arena?.city(city);$('hnext').hidden=!l;if(l){const n=Math.round((dt(l.date)-dt(today()))/864e5);$('hnext').textContent=`Next card: ${[l.name,city,day(l.date)].filter(Boolean).join(', ')}${n?`, ${n} ${n===1?'day':'days'} to go`:', tonight'}`}}$('hbtn').hidden=!S.league;if(S.league)auctionTab(!!cfg.season);
  $('setup').hidden=!(ready&&!S.league&&S.owner);$('jumbo').hidden=!S.league;{const v=document.body.dataset.view;$('app').hidden=!['home','credits'].includes(v)&&(!ready||!S.league&&v!=='profile')}$('openset').hidden=!(S.owner&&S.league);
  if(ready&&S.synced)note(S.userErr?'Accounts aren’t switched on yet. The host needs to publish the latest security rules in Firebase.':!S.league&&!S.owner?'The host hasn’t set up a league yet. You can still log in and set up your profile.':'');
  if(S.synced)joinBox();if(!S.league){upcoming();return profile()}
@@ -804,7 +807,7 @@ const loadFeed=async()=>{try{const q=await fetch('data/ufc.json');if(!q.ok)throw
  $('div').innerHTML='<option value="">All divisions</option>'+Object.keys(FEED.rankings).map(d=>`<option>${esc(d)}</option>`).join('');
  $('psrc').textContent=`Rankings from UFC.com (${day(FEED.ranked)}). Records from ESPN, Wikipedia and UFC.com, and some miss recent fights. Fighting styles are UFC.com’s own labels unless marked “our label”. Fight cards from UFC.com and ESPN, checked ${day(FEED.checked)}.`};
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
-addEventListener('hashchange',()=>{views();$('fprof').hidden=true;draw()});views();
+addEventListener('hashchange',()=>{views();$('fprof').hidden=true;draw()});$('navauc').hidden=store('pfc-over')==='1';views();
 const start=async d=>{
  await loadFeed();draw();
  const timer=setTimeout(()=>note('Still trying to reach the league. Check your internet connection.'),10000);
