@@ -1,11 +1,25 @@
 {
  "state": "on",
- "round": 2,
- "at": "2026-12-24T22:28:00Z",
+ "round": 3,
+ "at": "2026-12-24T22:30:58Z",
  "log": [
-  {"x": "Doumbe walks out to Metallica, pushing a baby carriage, in a robe that says “Happy Retirement, Jake”. Paul follows a punch-throwing robot out."},
-  {"r": 1, "x": "Paul works behind his jab while Doumbe mostly watches. Doumbe goes down in the last seconds, but the replay rules it a slip, not a knockdown. Ringside reporters have it 10-9 Paul."}
+  {
+   "x": "Doumbe walks out to Metallica, pushing a baby carriage, in a robe that says “Happy Retirement, Jake”. Paul follows a punch-throwing robot out."
+  },
+  {
+   "r": 1,
+   "x": "Paul works behind his jab while Doumbe mostly watches. Doumbe goes down in the last seconds, but the replay rules it a slip, not a knockdown. Ringside reporters have it 10-9 Paul."
+  },
+  {
+   "r": 2,
+   "x": "Paul does most of the work again, but Doumbe rattles him with an overhand right near the bell. Ringside reporters have it 20-18 Paul."
+  }
  ],
- "card": ["Chantelle Cameron beat Mikaela Mayer on points, 97-93, 96-94, 96-94", "Alistair Overeem beat Errol Zimmerman, KO in round 5", "Tamm Thibeault beat Melinda Watpool, TKO in round 2", "Jahmal Harvey beat Craig Morgan, KO in round 1"],
+ "card": [
+  "Chantelle Cameron beat Mikaela Mayer on points, 97-93, 96-94, 96-94",
+  "Alistair Overeem beat Errol Zimmerman, KO in round 5",
+  "Tamm Thibeault beat Melinda Watpool, TKO in round 2",
+  "Jahmal Harvey beat Craig Morgan, KO in round 1"
+ ],
  "res": null
 }
