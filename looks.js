@@ -176,7 +176,7 @@ window.LOOKS={
 'rashad-evans':{t:'dark',hair:'thin',hc:BLACK,beard:'goatee',build:'mid',h:1.01,sh:['#eceaf0','#20202c'],shp:'plain'},
 'alistair-overeem':{t:'brown',hair:'curltop',hc:BLACK,beard:'stubble',build:'big',h:1.06,ears:1,sh:['#a9b0bc','#20202c'],shp:'fleck'},
 'carlos-condit':{t:'fair',hair:'thick',hc:'#1c1615',beard:'full',build:'lean',h:1.04,ears:1,sh:['#20202c','#eceaf0'],shp:'slash',ink:{near:2,far:2,belly:3}},
-'jake-paul':{t:'fair',hair:'crop2',hc:'#6b4a30',beard:'full',bc:'#5e3d27',build:'big',h:1.03,sh:['#20202c','#ffc93c'],shp:'band',box:1,ink:{near:1,far:1,belly:4,legs:1}},
-'cedric-doumbe':{t:'dark',hair:'low',hc:'#141012',beard:'short',build:'mid',h:.96,sh:['#eceaf0','#2f8a4a'],shp:'band',box:1}
+'jake-paul':{t:'fair',hair:'curltop',hc:'#a8793f',hh:'#e8c27a',beard:'full',bc:'#a4622f',brow:'#7a5230',build:'big',h:1.03,sh:['#20202c','#ffc93c'],shp:'band',box:1,ink:{near:1,far:1,belly:4,legs:1}},
+'cedric-doumbe':{t:'dark',hair:'bald',hc:'#141012',beard:'long',build:'mid',h:.96,sh:['#eceaf0','#2f8a4a'],shp:'band',box:1}
 };
 })();
