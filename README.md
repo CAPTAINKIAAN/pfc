@@ -4,6 +4,7 @@ A free, fan-made fantasy UFC league for friends. All money is pretend. Not conne
 
 - `index.html`: the site
 - `cloud.js`: connects the site to Firebase
+- `live.js`: reads UFC.com's live feed during a card (display only, never saved)
 - `data/ufc.json`: rankings, fighters, fight cards, odds and results
 
 ## Credits
