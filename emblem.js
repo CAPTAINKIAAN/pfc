@@ -36,7 +36,10 @@ const KIND=[[/muay/i,'muaythai','Muay Thai headband'],[/kick/i,'kick','Shin guar
 const kind=t=>KIND.find(k=>k[0].test(t||''))||[0,'none','Octagon'];
 const flagsOf=n=>(n||'').split(/ and |\/|, /).length>1&&!FLAGS.includes(n)?n.split(/ and |\/|, /).map(x=>flagsOf(x)[0]).filter(x=>x>=0):[FLAGS.findIndex(x=>x.toLowerCase()===(n||'').trim().toLowerCase())].filter(x=>x>=0);
 let t=0,was='';
-window.Emblem={FLAGS,describe:f=>kind(f.style)[2]+(flagsOf(f.nat||f.born).length?' over the flag of '+(f.nat||f.born):''),
+window.Emblem={FLAGS,
+/* just the waving flag, any size. Returns false when we don't have it */
+flag(x,nat,X,Y,W,H,t){const fl=flagsOf(nat);if(!fl.length||!sheet.complete||!sheet.naturalWidth)return false;for(let i=0;i<W;i++){const n=fl[Math.min(fl.length-1,i*fl.length/W|0)],w=Math.sin(i/14-t/9),u=Math.min(63,i*64/W|0);x.drawImage(sheet,n%10*64+u,(n/10|0)*48,1,48,X+i,Y+R(w*2)-3,1,H+6);if(w>.45||w<-.45){x.fillStyle=w>0?'#ffffff1c':'#1c071326';x.fillRect(X+i,Y,1,H)}}return true},
+describe:f=>kind(f.style)[2]+(flagsOf(f.nat||f.born).length?' over the flag of '+(f.nat||f.born):''),
 draw(c,f){const x=c.getContext('2d'),k=kind(f.style)[1],fl=flagsOf(f.nat||f.born);t++;x.imageSmoothingEnabled=false;x.fillStyle='#32121f';x.fillRect(0,0,72,54);
  if(fl.length&&sheet.complete&&sheet.naturalWidth)for(let i=0;i<72;i++){const n=fl[Math.min(fl.length-1,i*fl.length/72|0)],w=Math.sin(i/9-t/6),u=Math.min(63,i*64/72|0);x.drawImage(sheet,n%10*64+u,(n/10|0)*48,1,48,i,R(w*1.6)-2,1,58);x.fillStyle=w>.45?'#ffffff1c':w<-.45?'#1c071326':'#0000';x.fillRect(i,0,1,54)}
  else for(let y=0;y<54;y+=6)for(let i=0;i<72;i+=6)if((i+y)/6%2===0){x.fillStyle='#4b1a34';x.fillRect(i,y,6,6)}
