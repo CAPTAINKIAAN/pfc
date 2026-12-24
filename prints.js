@@ -147,14 +147,39 @@ green(p){const u=p.u,W='#eceaf0',G='#9a98a6',K='#141318';p.all((X,Y)=>{const x=m
  const P=pa(),med=spr(60,60,u,q=>{q.e(K,30,30,29);for(let i=0;i<24;i++){const a=i*Math.PI/12;q.e(W,30+Math.cos(a)*27,30+Math.sin(a)*27,i%2?1:1.7)}for(let i=0;i<8;i++){const a=i*Math.PI/4;q.f(W,leaf(30+Math.cos(a)*9,30+Math.sin(a)*9,15,7,a)).f(K,leaf(30+Math.cos(a)*11.5,30+Math.sin(a)*11.5,10,4,a)).e(W,30+Math.cos(a)*16,30+Math.sin(a)*16,1.3)}for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;q.e(G,30+Math.cos(a)*20,30+Math.sin(a)*20,1.6)}q.e(W,30,30,7).e(K,30,30,5.4).e(W,30,30,2.6)});
  for(const x of spots(p,60,132,14)){p.put(P,x-34*u,p.h/2-32*u).put(P,x-34*u,p.h/2+2*u,1).put(P,x-66*u,p.h/2-15*u,1);p.put(med,x,p.h/2-30*u)}
  p.all((X,Y)=>{const e=Math.min(Y,p.h-1-Y)/u,x=mod(X/u,6)-3;return e<1?W:e<5?Math.abs(x)+Math.abs(e-3)<1.7?W:K:e<6?W:0})},
+/* Dustin Poirier: Louisiana palms and flowers on black, with blue diamonds hidden among them */
+poirier(p){const u=p.u,K='#120f16';p.all((X,Y)=>(X+Y*3)%17===0?'#2a1a2c':K);
+ const frond=(c,d,n)=>spr(62,40,u,q=>{const at=i=>[4+i*54,30-Math.sin(i*2.2)*20];for(let i=0;i<n;i++){const[x,y]=at(i/n),l=15-Math.abs(i/n-.4)*13;for(const m of[-1,1])q.f(i%3?c:d,leaf(x,y,l,2.5,-.32+m*1.02))}q.s(d,'M4 30C16 18 32 6 58 13',1.3)}),
+  mon=(c,d,e)=>spr(38,38,u,q=>{q.f(d,'M19 38C15 33 4 33 1 22C-1 11 9 1 19 6C29 1 39 11 37 22C34 33 23 33 19 38Z').f(c,'M19 35C15 31 6 31 3 21C2 12 10 4 19 8.4C28 4 36 12 35 21C32 31 23 31 19 35Z');for(const m of[-1,1])for(let i=0;i<4;i++)q.f(K,leaf(19+m*20,4+i*8.4,17-Math.abs(i-1.5)*1.6,3.6,m>0?Math.PI-(.25-i*.24):.25-i*.24));q.s(e,'M19 8V37',1.4).s(e,'M19 15L8 11M19 15L30 11M19 23L7 22M19 23L31 22',1)}),
+  flw=(c,d,k)=>spr(20,20,u,q=>{for(let i=0;i<k;i++)q.f(d,leaf(10,10,9.6,5.4,i*6.283/k-1.57));for(let i=0;i<k;i++)q.f(c,leaf(10,10,8.2,3.6,i*6.283/k-1.57));q.e('#ffd65c',10,10,1.6)}),
+  dia=spr(24,22,u,q=>q.f('#dfe8ff','M5 1H19L23.4 7L12 21L.6 7Z').f('#3a5be0','M6 2.4H18L21.6 7L12 19L2.4 7Z').f('#8fa8ff','M6 2.4L8 7H2.4Z').f('#c9d6ff','M12 2.4L15.6 7H8.4Z').f('#6f8cf5','M8.4 7H15.6L12 19Z').s('#dfe8ff','M2.4 7H21.6',1));
+ const F=[frond('#ee6a45','#c8321f',17),frond('#e8493c','#ff9a6a',17)],M=[mon('#63c9b8','#2b7f7c','#d8567a'),mon('#5a3fc4','#2f1f86','#e0508a')],W=[flw('#e02a42','#8f1020',6),flw('#b7a2ee','#6a4fc0',5),flw('#4fc04a','#1f7a2c',7)];
+ const H=p.h/u,cw=34,rh=27;for(let r=-1;r<H/rh+1;r++)for(let c=-1;c<p.w/u/cw+2;c++){const x=p.w-(c*cw+(r&1)*17+30)*u,y=(r*rh-4)*u;p.put(F[mod(c+r,2)],x-12*u,y+hash(c,r,1)*5*u,mod(c+r*2,4)>1)}
+ for(let r=-1;r<H/rh+1;r++)for(let c=-1;c<p.w/u/cw+2;c++){const x=p.w-(c*cw+(r&1)*17+30)*u,y=(r*rh-4)*u,i=mod(c*2+r,5);if(i<2)p.put(M[i],x+(hash(c,r,2)*8)*u,y+10*u);else p.put(W[i-2],x+(4+hash(c,r,3)*8)*u,y+(14+hash(c,r,4)*6)*u)}
+ for(let x=p.w-46*u,i=0;x>-24*u;x-=62*u,i++)p.put(dia,x,p.h/2+(i&1?6:-24)*u)},
+/* Jon Jones: a lion's face in torn red and black, gold and white edges and a small cross */
+jones(p){const u=p.u,K='#100c10';p.all((X,Y)=>{const x=X/u,y=Y/u,n=Math.sin(x*.16+Math.sin(y*.21)*1.7)+Math.sin(y*.34+x*.09)*.7+(hash(X>>1,Y>>1)-.5)*.5;return n>1.05?'#8f0f16':n>.95?'#5a0b10':K});
+ const lion=spr(84,62,u,q=>{const R='#e3141c',D='#8f0f16';for(let i=0;i<30;i++){const a=i/30*6.283,l=24+[0,7,3,9,2][i%5];q.f(i%2?R:D,leaf(42+Math.cos(a)*15,30+Math.sin(a)*13,l*(Math.abs(Math.cos(a))*.4+.62),9,a+.3))}
+  q.f(K,'M42 9C54 9 61 16 61 27C61 34 57 38 55 43C52 52 47 57 42 57C37 57 32 52 29 43C27 38 23 34 23 27C23 16 30 9 42 9Z');
+  q.f(R,'M42 11C38 12 37 16 38 22L36 36L33 42C37 45 40 44 42 43C44 44 47 45 51 42L48 36L46 22C47 16 46 12 42 11Z').f(R,'M26 18C30 13 34 14 36 20L31 20Z').f(R,'M58 18C54 13 50 14 48 20L53 20Z').f(R,'M26 31C28 36 31 38 33 38L34 33Z').f(R,'M58 31C56 36 53 38 51 38L50 33Z');
+  q.f('#ffc93c','M27 23L36 26.4L34 28.8C31 28.6 28.6 26.6 27 23Z').f('#ffc93c','M57 23L48 26.4L50 28.8C53 28.6 55.4 26.6 57 23Z').e(K,32.6,26.6,1.1).e(K,51.4,26.6,1.1).s(K,'M39 13V20M45 13V20',1.2);
+  q.f(K,'M37 37H47L42 42.4Z').s(K,'M42 42V46M42 46C39 48 36 47 35 45M42 46C45 48 48 47 49 45',1.4).f(R,'M34 48C38 51 46 51 50 48C49 54 45 56 42 56C39 56 35 54 34 48Z').f('#f8f4ee','M36.4 48.6h2.4l-1 4.4Z').f('#f8f4ee','M45.2 48.6h2.4l-1.4 4.4Z')});
+ p.all((X,Y)=>{const s=mod(slant(p,X,Y,.75)+24,142),j=(mod(Y/u,11)<5?1.6:0)+hash(0,Y/u/4|0)*1.2;return s<104-j||s>138+j?0:s<105.4-j||s>136.6+j?'#f8f4ee':s>107.4&&s<109.4||s>132.6&&s<134.6?'#d9a52c':K});
+ for(let x=p.w-(84-24+20)*u;x>-84*u;x-=142*u)p.put(lion,x,p.h/2-31*u);
+ const cr=spr(16,26,u,q=>q.f('#f8f4ee','M6.4 1H9.6V7.4H15V10.4H9.6L9 25H7L6.4 10.4H1V7.4H6.4Z'));for(let x=p.w-(121-24+23+8)*u+0*u;x>-20*u;x-=142*u)p.put(cr,x,p.h/2-13*u)},
+/* Stipe Miocic: charcoal checks for Croatia, with a silver checked shield */
+miocic(p){const u=p.u;p.all((X,Y)=>{const x=Math.floor((p.w-X)/u/12),y=Math.floor(Y/u/12),d=(X+Y)%3===0;return(x+y)&1?d?'#4c4954':'#444149':d?'#29272e':'#232127'});
+ p.all((X,Y)=>{const s=mod(slant(p,X,Y,.8)+10,132);return s>86&&s<89||s>108&&s<111?'#f4f3f6':s>=89&&s<=108?'#141217':0});
+ const sh=spr(48,54,u,q=>{const d='M4 4H44V28C44 40 34 48 24 52C14 48 4 40 4 28Z';q.f('#f4f3f6','M2 2H46V28C46 42 35 50 24 54C13 50 2 42 2 28Z').f('#141217',d);const m=new Px(48*u,54*u,u);m.f('#ffffff','M6 6H42V28C42 38.6 33 46 24 49.6C15 46 6 38.6 6 28Z');const a=m.g.getImageData(0,0,m.w,m.h).data;q.all((X,Y)=>{if(!a[(Y*m.w+X)*4+3])return 0;const i=Math.floor((X/u-6)/7.2),j=Math.floor((Y/u-6)/7.2);return(i+j)&1?'#d9d8df':'#a81c26'})});
+ for(let x=p.w-(38+24-10+8)*u;x>-50*u;x-=132*u)p.put(sh,x,p.h/2-27*u)},
 };
 const cache={};
 /* w and h are in art pixels. One design is 60 units high; a tall banner (on a phone) shows more pattern, not a stretched one */
 const draw=(id,w,h,u=Math.max(1,Math.min(h,96)/60))=>{const k=[id,w,h,u].join();if(cache[k])return cache[k];const p=new Px(w,h,u);ART[id](p);return cache[k]=p.c};
 /* a piece the size of a pair of shorts, for the fighter himself: [design width, left edge] */
-const CUT={pereira:[300,150],holloway:[300,120],topuria:[190,72],moreno:[150,37],pantoja:[190,28],makhachev:[260,100],merab:[180,76],chimaev:[190,62],volkanovski:[190,64],yan:[200,60],aspinall:[190,70],oliveira:[260,100],plessis:[240,75],rountree:[240,95],green:[190,70]};
+const CUT={pereira:[300,150],holloway:[300,120],topuria:[190,72],moreno:[150,37],pantoja:[190,28],makhachev:[260,100],merab:[180,76],chimaev:[190,62],volkanovski:[190,64],yan:[200,60],aspinall:[190,70],oliveira:[260,100],plessis:[240,75],rountree:[240,95],green:[190,70],poirier:[260,90],jones:[190,70],miocic:[190,80]};
 const cuts={},cut=id=>cuts[id]??=(()=>{const c=mk(112,34),[w,x]=CUT[id];c.getContext('2d').drawImage(draw(id,w,34,34/60),-x,0);return c})();
 /* a player's banner is saved as its place in this list, so only ever add to the end */
-const LIST=[['pereira','Alex Pereira'],['chimaev','Khamzat Chimaev'],['holloway','Max Holloway'],['topuria','Ilia Topuria'],['moreno','Brandon Moreno'],['pantoja','Alexandre Pantoja'],['aspinall','Tom Aspinall'],['makhachev','Islam Makhachev'],['merab','Merab Dvalishvili'],['volkanovski','Alexander Volkanovski'],['yan','Petr Yan'],['oliveira','Charles Oliveira'],['plessis','Dricus Du Plessis'],['rountree','Khalil Rountree Jr.'],['green','King Green']];
+const LIST=[['pereira','Alex Pereira'],['chimaev','Khamzat Chimaev'],['holloway','Max Holloway'],['topuria','Ilia Topuria'],['moreno','Brandon Moreno'],['pantoja','Alexandre Pantoja'],['aspinall','Tom Aspinall'],['makhachev','Islam Makhachev'],['merab','Merab Dvalishvili'],['volkanovski','Alexander Volkanovski'],['yan','Petr Yan'],['oliveira','Charles Oliveira'],['plessis','Dricus Du Plessis'],['rountree','Khalil Rountree Jr.'],['green','King Green'],['poirier','Dustin Poirier'],['jones','Jon Jones'],['miocic','Stipe Miocic']];
 window.Prints={LIST,cut,has:id=>!!ART[id],draw};
 })();

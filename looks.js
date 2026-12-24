@@ -103,6 +103,9 @@ window.LOOKS={
 'charles-oliveira':{t:'tan',hair:'crop2',hc:'#d8cfb8',hh:'#f4eedd',brow:'#2a201c',beard:'chin',bc:'#4a3830',build:'lean',h:1.0,ears:1,sh:['#20202c','#d3202b'],shp:'fleck',print:'oliveira',ink:{near:1,far:1,chest:'full',neck:1}},
 'dricus-du-plessis':{t:'fair',hair:'crop2',hc:'#4a3022',beard:'short',bc:'#7a4a30',build:'mid',h:1.03,ears:1,sh:['#1f6a3a','#f0b82a'],shp:'band',print:'plessis'},
 'khalil-rountree-jr':{t:'brown',hair:'bald',hc:'#17110f',beard:'full',build:'mid',h:1.03,ears:1,sh:['#20202c','#8d8fa6'],shp:'fleck',print:'rountree',ink:{near:1,far:1,chest:'full',belly:2,neck:1}},
-'king-green':{t:'brown',hair:'bald',hc:'#17110f',beard:'full',build:'lean',h:.99,sh:['#20202c','#eceaf0'],shp:'fleck',print:'green',ink:{near:1,far:1,chest:'half',belly:1}}
+'king-green':{t:'brown',hair:'bald',hc:'#17110f',beard:'full',build:'lean',h:.99,sh:['#20202c','#eceaf0'],shp:'fleck',print:'green',ink:{near:1,far:1,chest:'half',belly:1}},
+'dustin-poirier':{t:'tan',hair:'buzz',hc:'#3a2a22',beard:'stubble',bc:'#7a5640',build:'lean',h:.98,ears:1,sh:['#20202c','#ee6a45'],shp:'fleck',print:'poirier',ink:{near:1,far:1,chest:'script'}},
+'jon-jones':{t:'brown',hair:'crop2',hc:'#17110f',beard:'full',build:'big',h:1.07,ears:1,sh:['#a81c2a','#20202c'],shp:'fleck',print:'jones',ink:{chest:'script'}},
+'stipe-miocic':{t:'fair',hair:'crop2',hc:'#2c211c',beard:'short',bc:'#4a3a30',build:'big',h:1.07,ears:1,sh:['#33313a','#f4f3f6'],shp:'fleck',print:'miocic',chair:1}
 };
 })();
