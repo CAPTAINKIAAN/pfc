@@ -54,7 +54,9 @@ let loadingNames=null;const loadNames=()=>loadingNames??=json('data/trivia-names
 /* follow the player's own go at the current set */
 function watch(){const id=current(),k=id&&player()?`trivia/${id}_${X.S.me}`:'';if(k===key)return;stop?.();stop=null;key=k;go=last=null;goErr='';loaded=false;shown=0;next=false;busy='';if(!k)return;
  stop=X.db().doc(k).onSnapshot(s=>{if(key!==k)return;goErr='';last=s.exists?s.data():null;if(!busy)go=last;if(!s.metadata?.fromCache||s.exists)loaded=true;badge();draw()},e=>{if(key!==k)return;goErr=e.code||'error';badge();draw()})}
-const badge=()=>{const b=X.$('dcn'),on=!!key&&loaded&&!goErr&&(go?.a||[]).length<ROUNDS;b.hidden=!on;X.$('dcb').hidden=!player();X.$('dcb').setAttribute('aria-label',on?'Deep Cut trivia, ready to play':'Deep Cut trivia')};
+const badge=()=>X.games();
+/* the line and dot for the Games page */
+const status=()=>{const id=sets?current():'';if(!player()||!id||!loaded||goErr)return{on:false,text:goErr==='permission-denied'?'Not switched on yet':'Nothing on right now'};const n=(go?.a||[]).length;return n<ROUNDS?{on:true,text:go?'Carry on':'Ready to play'}:{on:false,text:'Played'}};
 const phase=()=>{const n=go?.n||0,a=(go?.a||[]).length;return n>a?'play':a&&shown===a?'after':a===ROUNDS?'done':a||next?'ready':'lobby'};
 /* the clock runs from when the question appeared on this device, or from the saved start if the page was opened somewhere else */
 const mark=n=>`${key}|${n}`,began=()=>{const[k,t]=(X.store('pfc-dc')||'').split('@');if(k===mark(go.n))return+t;const s=go.t?.toMillis?.()||Date.now();return Math.min(s,Date.now())},left=()=>Math.max(0,began()+SECS*1e3-Date.now());
@@ -112,7 +114,7 @@ function results(){const l=closed().filter(id=>sets[id]);if(!l.length)return'';i
 function draw(){if(!X||!here())return;const box=X.$('dc');if(!box._on){box._on=true;const s=document.createElement('style');s.textContent=CSS;document.head.append(s)}
  const id=sets?current():'',msg=setErr?'The questions didn’t load. Reload the page to try again.':!X.S.synced||!sets?'Loading…':!player()?'Deep Cut is for the league’s players.':!id?'No game is on right now. A new set of questions will show up here when it’s ready.':goErr==='permission-denied'?'Deep Cut isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':goErr?'Your game didn’t load. Reload the page to try again.':!loaded||!find?'Loading…':'';
  const p=msg?'':phase(),res=sets&&X.S.synced&&player()&&!['play','after','ready'].includes(p)?results():'',g=JSON.stringify([msg,p,busy,shown,go?.n,go?.a,id,res,X.S.me&&X.pic(X.S.me)]);if(g===sig&&box.firstChild)return;sig=g;clearInterval(tick);
- box.innerHTML=(msg?`${HEAD}<p class="lg" style="margin-top:12px">${msg}</p>`:`<div class="dcg"><div id="dcp">${V[p]()}</div><div id="dcsh"><canvas id="dccv" width="300" height="500" role="img" aria-label="A lift going down past five moments, with your profile picture in it"></canvas><ol id="dcfl">${sets[id].floors.map((f,k)=>`<li><p><b>${X.esc(f[1])}</b><em>${RANGE[k]}</em><span>${X.esc(f[2])}</span></p><div>${(go?.a||[]).map((n,i)=>[n,points(sets[id].q[i],n)]).filter(x=>floorOf(x[1])===k).slice(-3).map(x=>`<small>${X.esc(x[0])} ${x[1]}</small>`).join('')}</div></li>`).join('')}</ol></div></div>`)+(res?`<div id="dcres">${res}</div>`:'');
+ box.innerHTML=`<p style="margin-bottom:14px"><a href="#games">All games</a></p>`+(msg?`${HEAD}<p class="lg" style="margin-top:12px">${msg}</p>`:`<div class="dcg"><div id="dcp">${V[p]()}</div><div id="dcsh"><canvas id="dccv" width="300" height="500" role="img" aria-label="A lift going down past five moments, with your profile picture in it"></canvas><ol id="dcfl">${sets[id].floors.map((f,k)=>`<li><p><b>${X.esc(f[1])}</b><em>${RANGE[k]}</em><span>${X.esc(f[2])}</span></p><div>${(go?.a||[]).map((n,i)=>[n,points(sets[id].q[i],n)]).filter(x=>floorOf(x[1])===k).slice(-3).map(x=>`<small>${X.esc(x[0])} ${x[1]}</small>`).join('')}</div></li>`).join('')}</ol></div></div>`)+(res?`<div id="dcres">${res}</div>`:'');
  if(p==='play'&&!busy){X.$('dca').focus({preventScroll:true});tick=setInterval(clock,200);clock()}
  if(p){const x=p==='after'?points(sets[id].q[shown-1],go.a[shown-1]):0;target=x?(x-10)/90:p==='done'?1:0;lift()}}
 
@@ -133,5 +135,5 @@ function init(x){X=x;const box=X.$('dc');
 /* called whenever the league's data changes */
 function update(){if(!X.S.synced)return;badge();loadSets().then(()=>{if(sets)watch();badge();draw();settle()})}
 const show=()=>{if(!X)return;loadNames();loadSets().then(draw);sig='';draw()};
-root.Trivia={...api,init,update,show};
+root.Trivia={...api,init,update,show,status};
 })(typeof window!=='undefined'?window:globalThis);
