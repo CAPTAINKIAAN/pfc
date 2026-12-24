@@ -111,7 +111,7 @@ const current=()=>Object.keys(sets||{}).filter(id=>openOf(sets[id])<=X.nowMs()&&
 const loadSets=()=>loading??=fetch('data/sprawl.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{sets=j.sets||{};setErr=false},e=>{console.error(e);setErr=true;loading=null});
 const doc=p=>X.db().doc(p),refused=e=>e?.code==='permission-denied',val=async p=>{const s=await doc(p).get();if(!s.exists&&s.metadata?.fromCache)throw new Error('offline');return s.exists?s.data():null};
 /* a document the rules may still be keeping shut */
-const peek=p=>val(p).catch(e=>{if(refused(e))return null;throw e}),cap=s=>s[0].toUpperCase()+s.slice(1),live=p=>P.includes(p);
+const peek=p=>val(p).catch(e=>{if(refused(e))return null;throw e}),cap=s=>s&&s[0].toUpperCase()+s.slice(1),live=p=>P.includes(p);
 /* league points. A solved puzzle counts at once: the player's page saves scores/{round}/p/{1 to 3}_{player}, which the rules only accept if
    that player's go really is solved. Everyone in the league can read those, and they hold the season and the time, nothing about the guesses.
    Once the host's page has saved a closed round in league/sprawl, that record is used instead, so nothing counts twice. In a record, w is the
@@ -184,19 +184,32 @@ function past(){const l=closed().filter(id=>!got[id]?.none);if(!l.length)return'
  if(!w){need(id);return head+`<p class="soft">${got[id]?.err?'The results didn’t load. They’ll be tried again shortly.':'Loading…'}</p>`}
  const rec=X.S.sprawl?.weeks?.[id],s=X.cfg().season,pts=rec||(s&&id>=s.start)||scores[id]?.l.length?award(w.p):{},look=m=>({...X.skin(m),av:X.av(m,48),name:X.plink(m)});
  return head+(w.p.some(p=>Object.keys(p.a).length)?results(w.p,look,pts):'<p>Nobody played this one.</p>')+w.p.map((p,d)=>`<details><summary>${DIFF[d][0]} answers</summary><div class="scm">${p.k.map((c,k)=>row({k,n:p.n[k],t:uncode(c).map(i=>p.t[i])})).join('')}</div></details>`).join('')}
-function draw(){if(!X||!here())return;const box=X.$('sc');style();const id=sets?current():'',bad=P.find(p=>p.err);
- const msg=setErr?'The puzzles didn’t load. Reload the page to try again.':!X.S.synced||!sets?'Loading…':!player()?'Sprawl is for the league’s players.':!id?'Nothing on right now.':bad?.err==='permission-denied'?'Sprawl isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':bad?'Your goes didn’t load. Reload the page to try again.':P.some(p=>!p.loaded)?'Loading…':!ready&&!P.some(p=>p.go)?'Nearly ready. It opens once the host has visited the site.':'';
+/* guests: the same boards with practice rounds, checked here because nothing rides on them. A go is saved in this browser, as three puzzles' guesses */
+let gR=null,gGo=null,gErr=false,gAsk=null;
+const gLoad=()=>gAsk??=root.Guest.load().then(d=>{const goes=r=>root.Guest.get('sprawl-'+r.id)||[null,null,null];gR=d.sprawl.find(r=>goes(r).some(g=>!g||!over(g.r)))||d.sprawl.at(-1);gGo=goes(gR);gErr=false},e=>{console.error(e);gErr=true}).then(()=>{gAsk=null;note()});
+const gSave=()=>root.Guest.put('sprawl-'+gR.id,gGo);
+const gView=d=>{const p=gR.p[d],go=gGo[d],c=p.g.map(g=>code(g.i)),end=over(go.r),seen=go.g.filter(x=>c.includes(x)).map(x=>c.indexOf(x));
+ return{tiles:p.t,g:go.g,r:go.r,groups:[...seen,...c.map((_,k)=>k).filter(k=>end&&!seen.includes(k))].map(k=>({k,n:p.g[k].n,why:end?p.g[k].why:'',i:p.g[k].i,t:p.g[k].i.map(i=>p.t[i]),late:!seen.includes(k)&&!solved(go.r)}))}};
+async function gGuess(d,x){const go=gGo[d];go.r+=verdict(gR.p[d].g.map(g=>code(g.i)),x);go.g.push(x);gSave();return gView(d)}
+function gPick(d){if(!gR||cur>=0)return;gGo[d]??={g:[],r:''};gSave();cur=d;note()}
+function gDraw(box){if(!gR&&!gErr)gLoad();const s=JSON.stringify(['guest',gErr,gR?.id,cur,cur<0&&gGo]);if(s===sig&&box.firstChild)return;sig=s;
+ if(!gR){box.innerHTML=`<div class="scp">${HEAD()}<p class="lg">${gErr?'The puzzles didn’t load. Reload the page to try again.':'Loading…'}</p></div>`;return}
+ if(cur>=0){box.innerHTML='<div id="scb0"></div>';return Board(X.$('scb0'),gView(cur),{d:cur,guess:x=>gGuess(cur,x),back:()=>{cur=-1;draw()},done:()=>X.games()})}
+ box.innerHTML=menu(cap(gR.theme||''),gGo.map(g=>state({go:g})),-1,X.guestNote())}
+function draw(){if(!X||!here())return;const box=X.$('sc');style();if(X.guest())return gDraw(box);const id=sets?current():'',bad=P.find(p=>p.err);
+ const msg=setErr?'The puzzles didn’t load. Reload the page to try again.':!X.S.synced||!sets?'Loading…':!id?'Nothing on right now.':bad?.err==='permission-denied'?'Sprawl isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':bad?'Your goes didn’t load. Reload the page to try again.':P.some(p=>!p.loaded)?'Loading…':!ready&&!P.some(p=>p.go)?'Nearly ready. It opens once the host has visited the site.':'';
  const p=msg?null:P[cur],up=p?.go&&p.tiles&&(p.busy||p.go.g.length===p.go.r.length);if(up&&p.busy)return;
  const res=!p&&sets&&X.S.synced&&player()?past():'',end=!msg&&P.every(q=>state(q)==='won'||state(q)==='lost')?foot(id):'',s=up?mark(p):JSON.stringify([msg,cur,P.map(q=>[state(q),q.busy]),end,res]);if(s===sig&&box.firstChild)return;sig=s;
  if(up){box.innerHTML='<div id="scb0"></div>';return Board(X.$('scb0'),view(p),{d:p.d,guess:x=>guess(p,x),back:()=>{cur=-1;draw()},done:()=>X.games()})}
  box.innerHTML=(msg?`<div class="scp">${HEAD()}<p class="lg">${msg}</p></div>`:p?`<div class="scp">${HEAD()}<p class="lg">Loading…</p></div>`:menu(cap(sets[id].theme),P.map(state),P.findIndex(q=>q.busy),end))+(res?`<div class="scp" style="margin-top:44px">${res}</div>`:'')}
 /* the line and dot for the Games page */
-const status=()=>{const id=sets?current():'',off=P.some(p=>p.err==='permission-denied');if(!player()||off||!id||P.some(p=>!p.loaded)||!(ready||P.some(p=>p.go)))return{on:false,text:off?'Not switched on yet':id&&P.length&&P.every(p=>p.loaded)?'Nearly ready':'Nothing on right now'};const n=P.filter(p=>p.go&&over(p.go.r)).length;return n===3?{on:false,text:'Played'}:{on:true,text:P.some(p=>p.go)?`${3-n} to play`:'Ready to play'}};
+const status=()=>{if(X?.guest()){if(!gR){if(!gErr)gLoad();return{on:false,text:''}}const n=gGo.filter(g=>g&&over(g.r)).length;return n===3?{on:false,text:'Played'}:{on:true,text:gGo.some(Boolean)?`${3-n} to play`:'Ready to play'}}
+ const id=sets?current():'',off=P.some(p=>p.err==='permission-denied');if(!player()||off||!id||P.some(p=>!p.loaded)||!(ready||P.some(p=>p.go)))return{on:false,text:off?'Not switched on yet':id&&P.length&&P.every(p=>p.loaded)?'Nearly ready':'Nothing on right now'};const n=P.filter(p=>p.go&&over(p.go.r)).length;return n===3?{on:false,text:'Played'}:{on:true,text:P.some(p=>p.go)?`${3-n} to play`:'Ready to play'}};
 function init(x){X=x;const m=/^#sprawl-setup-([0-9a-f]{32})$/.exec(location.hash);if(m){secret=m[1];history.replaceState(null,'','#games')}
- X.$('sc').addEventListener('click',e=>{const b=e.target.closest('[data-d]'),p=b&&P[+b.dataset.d];if(!p)return;if(p.go){cur=p.d;draw()}else start(p)});X.$('sc').addEventListener('change',e=>{if(e.target.id==='scpick'){pick=e.target.value;sig='';draw()}});
+ X.$('sc').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b&&X.guest())return gPick(+b.dataset.d);const p=b&&P[+b.dataset.d];if(!p)return;if(p.go){cur=p.d;draw()}else start(p)});X.$('sc').addEventListener('change',e=>{if(e.target.id==='scpick'){pick=e.target.value;sig='';draw()}});
  setInterval(()=>{if(X.S.synced&&sets){watch();follow();claim();host();draw()}},5000)}
 /* called whenever the league's data changes */
 function update(){if(!X?.S.synced)return;if(secret&&!X.S.owner){secret='';X.toast('Sign in as the host first, then open the set-up link again.')}loadSets().then(()=>{if(sets){watch();follow()}X.games();draw();host()})}
-const show=()=>{if(!X)return;sig='';cur=-1;loadSets().then(draw);draw()};
+const show=()=>{if(!X)return;sig='';cur=-1;if(!gAsk)gR=null;loadSets().then(draw);draw()};
 Object.assign(root.Sprawl,{init,update,show,status,won,steps});
 })(typeof window!=='undefined'?window:globalThis);

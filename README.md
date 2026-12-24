@@ -11,6 +11,7 @@ A free, fan-made fantasy UFC league for friends. All money is pretend. Not conne
 - `trivia.js`: Deep Cut, the weekly trivia game. Its question sets are in `data/trivia.json`, and `data/trivia-names.json` lists every UFC fighter. `moments.js` draws the scenes on the lift’s floors
 - `sprawl.js`: Sprawl, the connections game. Its puzzles are in `data/sprawl.json`, encrypted; the host’s page unlocks them into Firebase, where the rules check every guess
 - `walkout.js`: Walkout, the guess the fighter game. `data/walkout.json` says who is hidden each week, encrypted, and `data/walkout/` holds the facts the answers come from, one file per version; keep the old ones. The host’s page loads the coming weeks into Firebase, where the rules open an answer only once it’s been asked for
+- `guest.js`: lets people outside the league play the three games. They get the practice sets in `data/guest.json`, never the league’s own questions, and their goes stay in their browser
 - `trophies.js`: draws the trophy cabinet on profiles and decides who has earned what
 - `name-fonts.js`: the free username fonts in Edit profile, made by `tools/name-fonts.py`
 - `tools/`: helpers for drawing new fighters, explained in `tools/LOOKS.md`; the site doesn't use them
