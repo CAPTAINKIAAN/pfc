@@ -17,7 +17,7 @@ else if(cmd==='check'){
  const W={t:'pale fair tan olive brown dark',hair:'buzz low crop crop2 high swept swept2 thick bangs caesar box afro bigafro twists curltop mop tousle rows tail streak bald thin brush pomp slick curls shag long wave longcurl dreads braids topbraids',
   beard:'0 stubble short full long longred strap straplong goatee goatlong thin chin stache',build:'lean mid big heavy',shp:'plain band slash fleck stars short'},
   I={near:'1 2 3',far:'1 2 3',chest:'numbers scorpion shield diamond runes script beast letters birds stars sun wings full all colour half mask sword',belly:'1 2 3 4 5',neck:'1 2',legs:'1',cheek:'1',wrist:'1'},
-  K='t hair hc hh brow beard bc build h ears eye sh shp chair smile ink print'.split(' '),hex=/^#[0-9a-f]{6}$/i,bad=[];
+  K='t hair hc hh brow beard bc build h ears eye sh shp chair smile ink print box'.split(' '),hex=/^#[0-9a-f]{6}$/i,bad=[];
  for(const[id,f]of Object.entries(LOOKS)){const no=m=>bad.push(`${id}: ${m}`);if(f.print&&!window.Prints.has(f.print))no(`no print called ${f.print} in prints.js`);
   for(const k in f)if(!K.includes(k))no(`unknown setting ${k}`);
   for(const k in W)if(!W[k].split(' ').includes(String(f[k])))no(`${k} "${f[k]}"`);

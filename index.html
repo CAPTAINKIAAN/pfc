@@ -97,6 +97,7 @@ body[data-view=home] #scene{height:clamp(560px,86vh,860px)}
  <div id="hero"><h2 id="htitle"></h2><p id="hnext"></p><div class="row" id="hbtn"><a href="#auction" class="cta" id="cta">Enter the auction</a></div></div></div>
 </div>
 <div id="note" role="status"><div class="band" id="notet">Loading the league…</div></div>
+<div id="ofs" hidden></div>
 
 <section id="setup" class="band" hidden>
 <style>#setup form{max-width:640px;display:grid;gap:16px;margin-top:16px}.three label{align-content:space-between}.three input{min-height:44px;height:48px}.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}</style>
@@ -357,13 +358,13 @@ body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumb
 <script src="fights.js?v=94d92fbc"></script>
 <script src="graphs.js?v=f30f3424"></script>
 <script src="emblem.js?v=2c999265"></script>
-<script src="looks.js?v=eed21fed"></script>
+<script src="looks.js?v=7e0d3f39"></script>
 <script src="prints.js?v=2ad36d4c"></script>
-<script src="faceoff.js?v=dc717e81"></script>
+<script src="faceoff.js?v=fd9600e8"></script>
 <script src="trophies.js?v=66b5aaa9"></script>
 <script src="live.js?v=82ce7c63"></script>
 <script src="pixel.js?v=3f31a825"></script>
-<script src="guest.js?v=5f0afbaa"></script><script src="moments.js?v=ea3f05a5"></script><script src="trivia.js?v=0f5cc7c4"></script><script src="sprawl.js?v=81aac59d"></script><script src="walkout.js?v=deebe61a"></script><script src="throw.js?v=28e82c1b"></script>
+<script src="guest.js?v=5f0afbaa"></script><script src="moments.js?v=ea3f05a5"></script><script src="trivia.js?v=0f5cc7c4"></script><script src="sprawl.js?v=81aac59d"></script><script src="walkout.js?v=deebe61a"></script><script src="throw.js?v=28e82c1b"></script><script src="oneoff.js?v=704905e3"></script>
 <script>
 {
 const COL=['#1238c9','#8a1a9b','#0b6b62','#b04a00','#3d3d3d','#9c1450','#4a6100','#006a9e','#6b3f1d','#5a3fd1','#7a0f14','#2d5f2f'];
@@ -454,7 +455,7 @@ const bankUp=(c,shop,evs,ms,stakes,td=today())=>{c.shop=c.season?shop:[];c.bank=
   c.bank[m]=done.reduce((t,e)=>{const k=stakes.find(x=>x.e===e.id&&x.m===m),u=k&&k.at<cardShut(e)?Math.min(c.card,stakeSum(k.on)):0;return t+Math.floor((c.card-u)*KEEP)},0)-mine.reduce((t,x)=>t+(x.e&&boostOf(x,evs,c,st,td).s==='void'?0:costOf(x)),0)}return c};
 /* the league's settings as they apply to one player, with any extra roster spots */
 const forM=(c,m)=>c.xs?.[m]?{...c,spots:c.spots+c.xs[m]}:c;
-const tally=(evs,sales,c,stakes=[],rentals=[])=>{const M={},F={},P={},K={},B={},st=streaks(evs);for(const x of c.shop||[]){if(!x.e)continue;const r=boostOf(x,evs,c,st);if(!r.pts)continue;M[x.m]=(M[x.m]||0)+r.pts;B[x.m]=(B[x.m]||0)+r.pts;if(x.k!=='bounty')P[x.m+'|'+x.f]=(P[x.m+'|'+x.f]||0)+r.pts}for(const k of stakes){const e=evs.find(x=>x.id===k.e),w=e&&cardWon(e,k,c,rentals);if(w?.pts){K[k.m]=(K[k.m]||0)+w.pts;M[k.m]=(M[k.m]||0)+w.pts}}for(const e of evs)for(const b of e.bouts||[])for(const s of['a','b']){const v=score(b,s,c,st.at.get(b)?.[s]);if(v===null)continue;const id=slug(b[s]||''),o=b.res['o'+s];if(!o)continue;F[id]??={id,name:b[s],pts:0};F[id].pts+=v;M[o]=(M[o]||0)+v;P[o+'|'+id]=(P[o+'|'+id]||0)+v}for(const g of[c.trivia,c.sprawl,c.walkout,c.throw])for(const[m,p]of Object.entries(g||{}))M[m]=(M[m]||0)+p;return{M,F,P,K,B}};
+const tally=(evs,sales,c,stakes=[],rentals=[])=>{const M={},F={},P={},K={},B={},st=streaks(evs);for(const x of c.shop||[]){if(!x.e)continue;const r=boostOf(x,evs,c,st);if(!r.pts)continue;M[x.m]=(M[x.m]||0)+r.pts;B[x.m]=(B[x.m]||0)+r.pts;if(x.k!=='bounty')P[x.m+'|'+x.f]=(P[x.m+'|'+x.f]||0)+r.pts}for(const k of stakes){const e=evs.find(x=>x.id===k.e),w=e&&cardWon(e,k,c,rentals);if(w?.pts){K[k.m]=(K[k.m]||0)+w.pts;M[k.m]=(M[k.m]||0)+w.pts}}for(const[m,p]of Object.entries(c.oneoff||{})){K[m]=(K[m]||0)+p;M[m]=(M[m]||0)+p}for(const e of evs)for(const b of e.bouts||[])for(const s of['a','b']){const v=score(b,s,c,st.at.get(b)?.[s]);if(v===null)continue;const id=slug(b[s]||''),o=b.res['o'+s];if(!o)continue;F[id]??={id,name:b[s],pts:0};F[id].pts+=v;M[o]=(M[o]||0)+v;P[o+'|'+id]=(P[o+'|'+id]||0)+v}for(const g of[c.trivia,c.sprawl,c.walkout,c.throw])for(const[m,p]of Object.entries(g||{}))M[m]=(M[m]||0)+p;return{M,F,P,K,B}};
 /* lock in who owned each fighter when the result was first saved */
 const stamp=(ev,old,sales,rentals=[],eid=ev.id)=>{for(const b of ev.bouts){if(!b.res?.w){b.res=null;continue}const p=old?.bouts?.find(x=>x.id===b.id);for(const s of['a','b']){b['rk'+s]=rankedIn(b,s);const id=slug(b[s]),same=p?.res?.w&&slug(p[s])===id;b.res['o'+s]=same?p.res['o'+s]??null:(rentals.find(x=>x.e===eid&&x.id===id)||sales.find(x=>x.id===id&&(x.from||dayOf(x.at))<=ev.date))?.m??null}}return ev};
 /* ---- season: free agents, drops and trades ---- */
@@ -487,7 +488,8 @@ window.__rules={bankUp,boostOf,forM,streaks,multOf,settle,windowsOf,wallet,locke
 
 /* what everyone sees: the saved events, with new fights, odds and results from the data file added. The host's page then saves that */
 const fid=n=>'f'+slug(n.a)+'-'+slug(n.b),canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
-function viewEvents(){const raw=S.raw||[],f=new Map(FEED.events.map(e=>[e.id,e]));S.events=[...raw.map(e=>f.has(e.id)?{...merge(f.get(e.id),e,S.sales,fid,S.rentals),id:e.id}:e),...FEED.events.filter(e=>!raw.some(x=>x.id===e.id)).map(e=>({...merge(e,null,S.sales,fid,S.rentals),id:e.id}))]}
+/* a one-off fight (oneoff.js) keeps a marker in events so stakes on it are allowed. It isn't a UFC card, so it's left out here */
+function viewEvents(){const raw=(S.raw||[]).filter(e=>!e.oneoff),f=new Map(FEED.events.map(e=>[e.id,e]));S.events=[...raw.map(e=>f.has(e.id)?{...merge(f.get(e.id),e,S.sales,fid,S.rentals),id:e.id}:e),...FEED.events.filter(e=>!raw.some(x=>x.id===e.id)).map(e=>({...merge(e,null,S.sales,fid,S.rentals),id:e.id}))]}
 /* one save reaches the page as several updates, a moment apart. This waits until they're all in */
 const settled=()=>new Promise(r=>setTimeout(r,250));
 /* saving a result fixes who owned each fighter, so cards, trades and signings must be saved in the order they happened. "before" is a day: only cards held earlier than that */
@@ -562,11 +564,11 @@ let lotWas={n:'-'};
 /* the auction tab goes once the season starts, and comes back if the draft is reopened or a new season begins. The fighter search moves to Teams meanwhile */
 const auctionTab=over=>{if(store('pfc-over')!==(over?'1':'0'))store('pfc-over',over?'1':'0');$('navauc').hidden=over;const c=$('cta'),t=over?'See the teams':'Enter the auction';if(c.textContent!==t){c.textContent=t;c.hash=over?'#teams':'#auction'}const home=over?document.querySelector('[data-v=teams]'):document.querySelector('[data-v=auction]>.band:last-of-type'),box=$('lookbox');if(box.parentElement!==home){box.style.marginTop=over?'36px':'';home.append(box)}if(over&&document.body.dataset.view==='auction')location.replace('#teams')};
 function draw(){
- cfg=cfgOf(S.league);viewEvents();bankUp(cfg,S.shop.filter(x=>x.s===sid()),EV(),S.managers,S.stakes);cfg.trivia=window.Trivia?.won(S.trivia,sid())||{};cfg.sprawl=window.Sprawl?.won(S.sprawl,sid())||{};cfg.walkout=window.Walkout?.won(S.walkout,sid())||{};cfg.throw=window.Throw?.won(S.throw,sid())||{};const ready=S.league!==undefined;$('lname').textContent=cfg.name;$('htitle').textContent=cfg.name;{const l=(S.events.length?S.events:FEED.events).filter(ahead).sort((a,b)=>a.date<b.date?-1:1)[0],city=(l?.venue||'').split(',').pop().trim();window.Arena?.city(city);$('hnext').hidden=!l;if(l){const n=daysTo(l),s=startOf(l.date);$('hnext').textContent=`Next card: ${[l.name,city,day(ukDay(l.date))+(s?`, ${UKT.format(s)} UK time`:'')].filter(Boolean).join(', ')}${n?`, ${n} ${n===1?'day':'days'} to go`:', tonight'}`}}$('hbtn').hidden=!S.league;if(S.league&&!S.out)auctionTab(!!cfg.season);
+ cfg=cfgOf(S.league);viewEvents();bankUp(cfg,S.shop.filter(x=>x.s===sid()),EV(),S.managers,S.stakes);cfg.trivia=window.Trivia?.won(S.trivia,sid())||{};cfg.sprawl=window.Sprawl?.won(S.sprawl,sid())||{};cfg.walkout=window.Walkout?.won(S.walkout,sid())||{};cfg.throw=window.Throw?.won(S.throw,sid())||{};cfg.oneoff=window.OneOff?.won(S.stakes,cfg)||{};const ready=S.league!==undefined;$('lname').textContent=cfg.name;$('htitle').textContent=cfg.name;{const l=(S.events.length?S.events:FEED.events).filter(ahead).sort((a,b)=>a.date<b.date?-1:1)[0],city=(l?.venue||'').split(',').pop().trim();window.Arena?.city(city);$('hnext').hidden=!l;if(l){const n=daysTo(l),s=startOf(l.date);$('hnext').textContent=`Next card: ${[l.name,city,day(ukDay(l.date))+(s?`, ${UKT.format(s)} UK time`:'')].filter(Boolean).join(', ')}${n?`, ${n} ${n===1?'day':'days'} to go`:', tonight'}`}}$('hbtn').hidden=!S.league;if(S.league&&!S.out)auctionTab(!!cfg.season);
  $('setup').hidden=!(ready&&!S.league&&S.owner);$('jumbo').hidden=!S.league;{const v=document.body.dataset.view;$('app').hidden=!['home','credits'].includes(v)&&(!ready||!S.league&&v!=='profile')}$('openset').hidden=!(S.owner&&S.league);
  if(ready&&S.synced)note(S.userErr?'Accounts aren’t switched on yet. The host needs to publish the latest security rules in Firebase.':!S.league&&!S.owner?'The host hasn’t set up a league yet. You can still log in and set up your profile.':'');
  if(S.synced)joinBox();if(!S.league||S.out){upcoming();if(S.synced){games();window.Trivia?.update();window.Sprawl?.update();window.Walkout?.update();window.Throw?.update()}return profile()}
- clockSig();arena();pool();teams();events();table();market();shop();syncChats();profile();syncOffers();settled().then(runDeals);autoBackup();liveHead();window.Trivia?.update();window.Sprawl?.update();window.Walkout?.update();window.Throw?.update();
+ clockSig();arena();pool();teams();events();table();market();shop();syncChats();profile();syncOffers();settled().then(runDeals);autoBackup();liveHead();window.Trivia?.update();window.Sprawl?.update();window.Walkout?.update();window.Throw?.update();window.OneOff?.update();
 }
 function arena(){
  const on=live(),c=S.cur,run=going(),f=BY[c?.lot],up=queueNow(),full=S.managers.length>1&&S.managers.every(m=>!purse(m.id,S.sales,cfg).slots);
@@ -748,6 +750,7 @@ function graphData(){const evs=[...EV()].sort((a,b)=>a.date<b.date?-1:1),st=stre
  for(const{d,pts}of window.Sprawl?.steps(S.sprawl,sid())||[])cards.push({d,name:'Sprawl',trivia:true,when:short(d),pts});
  for(const{d,pts}of window.Throw?.steps(S.throw,sid())||[])cards.push({d,name:'Throw',trivia:true,when:short(d),pts});
  for(const[id,w]of Object.entries(S.walkout?.weeks||{}))if(w.s===sid()&&Object.keys(w.w||{}).length)cards.push({d:id.slice(0,10),name:'Walkout',trivia:true,when:short(id.slice(0,10)),pts:{...w.w}});
+ if(Object.keys(cfg.oneoff||{}).length)cards.push({...window.OneOff.step(),pts:{...cfg.oneoff}});
  cards.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  const nx=S.events.filter(ahead).sort((a,b)=>a.date<b.date?-1:1)[0]||FEED.events.filter(ahead).sort((a,b)=>a.date<b.date?-1:1)[0];
  return{me:S.me,next:nx?day(ukDay(nx.date)):'',players:ms.map(m=>({id:m.id,name:m.name,font:fontOf(m.id),col:mcol(m.id),skin:skin(m.id),pic:Pixel.url(pic(m.id))})),cards,divs:DIVS.map(d=>({name:d,pts:dv[d]})),tape:Object.fromEntries(ms.map(m=>{const o=profStats(m.id);return[m.id,{...o,pts:o.pts-o.trivia-o.sprawl-o.walkout-o.throw,best:o.night?.n||0}]}))}}
@@ -1191,7 +1194,7 @@ const GAMES=[{v:'trivia',name:'Deep Cut',logo:'<img src="deepcut.png?v=0e2bbcaa"
 /* anyone who isn't one of the league's players is a guest here: they get practice sets that stay in their browser, see guest.js */
 const guest=()=>!!S.synced&&!(S.me&&M(S.me)),guestNote=()=>`You’re playing as a guest, so points don’t count.${S.me||S.owner?'':' In the league? <a href="#home">Log in</a> first.'}`;
 const games=()=>{const l=GAMES.map(g=>({...g,...g.of()?.status?.()})),on=S.synced&&!guest()&&l.some(g=>g.on);$('gmb').hidden=!S.synced;$('gmg').hidden=!guest();put('gmg',guestNote());$('gmn').hidden=!on;$('gmb').setAttribute('aria-label',on?'Games, one is ready to play':'Games');put('gml',S.synced?l.map(g=>`<li><a href="#${g.v}" class="${g.on?'on':''}">${g.logo}<div><h3>${g.name}</h3><p>${g.what}</p><p>${g.on?`<b>${esc(g.text)}</b>`:`<span class="soft">${esc(g.text||'')}</span>`}</p></div></a></li>`).join(''):'<li>Loading…</li>')};
-{const x={uname,print:id=>Prints.LIST[banOf(id)-1]?.[0],redraw:()=>{if(S.synced)draw()},S,$,esc,av,plink,skin,mname,M,pic,toast,store,nowMs,sid,games,guest,guestNote,cfg:()=>cfg,db:()=>db,hostFree:()=>!bkHold&&!bkBusy&&!dealBusy&&!sealBusy};window.Trivia?.init(x);window.Sprawl?.init(x);window.Walkout?.init(x);window.Throw?.init(x)}views();games();
+{const x={uname,print:id=>Prints.LIST[banOf(id)-1]?.[0],redraw:()=>{if(S.synced)draw()},S,$,esc,av,plink,skin,mname,M,pic,toast,store,nowMs,sid,games,guest,guestNote,cfg:()=>cfg,db:()=>db,hostFree:()=>!bkHold&&!bkBusy&&!dealBusy&&!sealBusy};window.Trivia?.init(x);window.Sprawl?.init(x);window.Walkout?.init(x);window.Throw?.init(x);window.OneOff?.init({...x,run,put,amer,cardPts,live})}views();games();
 start({});
 }
 </script>

@@ -42,6 +42,7 @@ Some men have their own custom fight shorts. If he does, he wears them here too,
 - `beard`: 0, stubble, short, full, long, longred (long, with lighter strands), strap (no moustache), straplong (long, no moustache), goatee, goatlong, thin (thin moustache and chin), chin (chin only), stache (moustache only); `bc` beard colour if it differs
 - `build`: lean (about bantamweight to lightweight), mid (muscular welterweight to light heavyweight), big (thick, heavyweight), heavy (large belly)
 - `h` height: 1.0 is about 5ft 11in, .93 is 5ft 5in, 1.07 is 6ft 5in
+- `box:1` boxing gloves, for a man drawn for a boxing match
 - `ears:1` cauliflower ears; `chair` chest hair 1 light, 2 heavy; `smile:1`
 - `sh` shorts: `[main colour, trim colour]`; `shp` pattern: plain, band (checked waistband), slash, fleck, stars, short
 - `ink` tattoos, only the ones he has:

@@ -1,0 +1,14 @@
+{
+ "id": "oneoff-paul-doumbe",
+ "date": "2026-12-25",
+ "day": "2026-12-24",
+ "name": "Jake Paul vs Cedric Doumbe",
+ "short": "Paul vs Doumbe",
+ "info": "Boxing, 8 rounds at cruiserweight. Coca-Cola Arena, Dubai",
+ "closes": "2026-12-24T22:00:00Z",
+ "until": "2026-12-28T00:00:00Z",
+ "book": "BetMGM",
+ "a": {"id": "jake-paul", "name": "Jake Paul", "nat": "United States", "odds": 1.4, "rec": "12-2", "ko": "7", "height": "6ft 1in", "reach": "76in", "age": "29"},
+ "b": {"id": "cedric-doumbe", "name": "Cedric Doumbe", "nat": "Cameroon", "odds": 2.75, "rec": "1-0", "ko": "0", "height": "5ft 8in", "reach": "75in", "age": "34"},
+ "res": null
+}

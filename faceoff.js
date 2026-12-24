@@ -103,7 +103,7 @@ function man(f0,side,pose=''){const f={...(f0||GEN[side])},choke=pose==='choke',
  const cx=50,fy=150,dy=kneel?25*k:sit?54*k-14:0,Y=y=>fy-(136-y)*k+dy,X=x=>cx+(x-50)*w;
  const inkOn=(A,m,y0=0,y1=999,x1=999)=>{if(!m)return;const g=A.g.getImageData(0,0,A.w,A.h),q=g.data,cs=m===3?['#2f7a3a','#b8322c',IC,'#d08a2a']:[IC];for(let y=0;y<A.h;y++)for(let x=0;x<A.w;x++){const i=(y*A.w+x)*4;if(!q[i+3]||y<y0||y>y1||x>x1)continue;const n=hash(x>>1,y>>1,3),v=m===2?((x*2+y)%6<3||n<.15):(n<.56||((x+y)%7===0));if(!v)continue;const col=cs[(hash(x>>2,y>>2,9)*cs.length)|0],a=m===3?.85:.8;for(let j=0;j<3;j++)q[i+j]=q[i+j]*(1-a)+parseInt(col.slice(1+j*2,3+j*2),16)*a}A.g.putImageData(g,0,0)};
  const limb=(P,o={})=>{const A=new Lay(112,156),col=o.c||[b,s,h];for(const[x0,y0,x1,y1,r,q]of P)A.cap(col[0],x0,y0,x1,y1,r,q);for(const[x0,y0,x1,y1,r,q]of P)A.cap(col[1],x0-r*.62,y0+r*.25,x1-q*.62,y1+q*.25,r*.62,q*.62,c);if(col[2])for(const[x0,y0,x1,y1,r,q]of P)A.cap(col[2],x0+r*.32,y0+(y1-y0)*.12,x0+(x1-x0)*.7+q*.32,y0+(y1-y0)*.7,r*.3,q*.26,c);o.fx?.(A);L.put(A.line(INK))};
- const glove=(x,y)=>{limb([[x-3.5*(x>60?.5:1),y+3,x-1,y+1,3.8*lm,4.2*lm]],{c:['#f4ead8','#c9bca6',0]});limb([[x+3,y+1.4,x+6.2*lm,y+1.4,3*lm,2.8*lm]],{c:[b,s,0]});limb([[x-1,y,x+2.4,y-1,5.2*lm,4.7*lm]],{c:G})};
+ const glove=(x,y)=>{if(f.box){limb([[x-5,y+4,x-2,y+2,4.3*lm,4.6*lm]],{c:['#f4ead8','#c9bca6',0]});limb([[x-1,y,x+4*lm,y-1,6.9*lm,6.4*lm]],{c:G});return}limb([[x-3.5*(x>60?.5:1),y+3,x-1,y+1,3.8*lm,4.2*lm]],{c:['#f4ead8','#c9bca6',0]});limb([[x+3,y+1.4,x+6.2*lm,y+1.4,3*lm,2.8*lm]],{c:[b,s,0]});limb([[x-1,y,x+2.4,y-1,5.2*lm,4.7*lm]],{c:G})};
  const bare=[s,d,b];
  /* far arm, reaching out in front */
  const sx=X(62),sy=Y(47),ex=X(70)+1,ey=Y(62),wx=X(77)+2,wy=Y(48);
@@ -115,13 +115,13 @@ function man(f0,side,pose=''){const f={...(f0||GEN[side])},choke=pose==='choke',
  else if(low){limb([[sx,sy,X(68),Y(62),6*lm,4.6*lm],[X(68),Y(62),X(69),Y(76),4.8*lm,3.4*lm]],farC);glove(X(69)+1,Y(80))}
  else{limb([[sx,sy,ex,ey,6*lm,4.6*lm],[ex,ey,wx,wy,4.9*lm,3.4*lm]],farC);glove(wx+1.5,wy-4)}
  /* legs: far then near */
- const foot=(x,y,col)=>limb([[x,y,x+7*w,y+1,3.1,2.5]],{c:col});
+ const foot=(x,y,col)=>limb(f.box?[[x,y-9,x,y,3.9,3.5],[x,y,x+7*w,y+1,3.3,2.7]]:[[x,y,x+7*w,y+1,3.1,2.5]],{c:f.box?['#2c2838','#17131f','#5a5470']:col});
  if(sit){if(!choke){const hy=Y(82)+1;const kx=Math.min(X(82),87),fx=Math.min(X(92),97);limb([[X(56),hy,kx,122,7.6*lm,5.4*lm],[kx,122,fx,145,5.4*lm,3.2]],{c:[mixc(b,s,.45),d,b]});foot(fx,146,[mixc(b,s,.45),d,b])}}
  else if(kneel){const F=[mixc(b,s,.45),d,b],hy=Y(82);
   limb([[X(56),hy,X(70),144,7.8*lm,5.4*lm],[X(68),145.5,X(52),147,4.6*lm,3]],{c:F});limb([[X(43),hy,X(56),144.5,8.6*lm,5.8*lm],[X(54),146,X(30),147.4,4.9*lm,3]]);foot(X(27)-4*w,147.4,[b,s,h])}
  else{
- foot(X(65),147,[mixc(b,s,.45),d,b]);limb([[X(58),Y(84),X(66),Y(106),7.6*lm,5.4*lm],[X(66),Y(107),X(65)-.5,145,5.6*lm,3.2]],{c:[mixc(b,s,.45),d,b],fx:A=>{if(ink.legs)inkOn(A,1,Y(104))}});
- foot(X(30),147,[b,s,h]);limb([[X(42),Y(84),X(35),Y(106),8.4*lm,5.8*lm],[X(35),Y(107),X(30),145,6*lm,3.3]],{fx:A=>{if(ink.legs)inkOn(A,1,Y(104))}})}
+ foot(X(65),147,[mixc(b,s,.45),d,b]);limb([[X(58),Y(84),X(66),Y(106),7.6*lm,5.4*lm],[X(66),Y(107),X(65)-.5,145,5.6*lm,3.2]],{c:[mixc(b,s,.45),d,b],fx:A=>{if(ink.legs)inkOn(A,1,Y(104))}});if(f.box)foot(X(65),147)
+ foot(X(30),147,[b,s,h]);limb([[X(42),Y(84),X(35),Y(106),8.4*lm,5.8*lm],[X(35),Y(107),X(30),145,6*lm,3.3]],{fx:A=>{if(ink.legs)inkOn(A,1,Y(104))}});if(f.box)foot(X(30),147)}
  /* torso */
  const B=new Lay(112,156),sc=(x,y)=>`${X(x).toFixed(1)} ${Y(y).toFixed(1)}`,p=(...a)=>{let o='',i=0;for(const q of a)o+=typeof q==='string'?q:(o.slice(-1).match(/[MLC ]/)?'':' ')+sc(...q);return o};
  B.f(b,p('M',[40,37],'C',[33,38],[28,42],[29,50],'C',[30,57],[33,63],[34-fat*7,72],'L',[34-fat*4,82],'L',[62+fat*4,82],'L',[62+fat*8,72],'C',[63+fat*3,64],[67,57],[66.5,49],'C',[66,42],[62,38],[56,37],'Z'));
@@ -171,17 +171,18 @@ const hold=(w,l,side,down)=>cache['hold'+side+w+'|'+l+down]??=(()=>{const L=new 
 const words={},word=(m,col)=>{if(!document.fonts?.check('8px Press'))return null;return words[m+col]??=(()=>{const L=new Lay(m.length*8+4,14);L.raw(g=>{g.font='8px Press';g.textBaseline='top';g.fillText(m,2,3)},col);return L.line(INK)})()};
 const HOW={ko:'KO/TKO',sub:'SUBMISSION',dec:'DECISION',dq:'DISQUALIFIED',draw:'DRAW',nc:'NO CONTEST'};
 /* the cage never changes, so it's drawn once */
-let cage=null;const arena=()=>{if(cage)return cage;const S=new Lay(W,H);S.r('#140c32',0,0,W,H);for(const[x,c]of[[40,'#ff8a941c'],[W-40,'#8fb8ff1c']])for(let y=0;y<90;y++){const w=10+y*.45;S.r(c,Math.round(x-w),y,Math.round(w*2),1)}
+let cage={};const arena=(ring=false)=>{if(cage[ring])return cage[ring];const S=new Lay(W,H);S.r('#140c32',0,0,W,H);for(const[x,c]of[[40,'#ff8a941c'],[W-40,'#8fb8ff1c']])for(let y=0;y<90;y++){const w=10+y*.45;S.r(c,Math.round(x-w),y,Math.round(w*2),1)}
  for(let row=0;row<5;row++)for(let x=-4+row%2*4;x<W;x+=9){const n=hash(x,row),c=['#33226a','#2b1c5c','#3d2a78','#241650'][n*4|0],y=26+row*10+(n*7|0)%4;S.r(c,x,y+4,9,12).r(c,x+2,y,5,5)}
- S.r('#0e0828',0,74,W,52);for(let y=74;y<126;y++)for(let x=0;x<W;x++)if((x+y)%8===0||(x-y+800)%8===0)S.r('#453a86',x,y,1,1);S.r('#17131f',0,70,W,5).r('#3a3350',0,70,W,1);
+ if(ring){/* a boxing ring: dark hall, four ropes with the light on them */S.r('#0e0828',0,74,W,52).r('#1c1148',0,112,W,14);for(const[y,c,d]of[[72,'#e2263c','#8f1128'],[86,'#fff1e0','#a99cc4'],[100,'#fff1e0','#a99cc4'],[114,'#2f62ff','#1a37a8']])S.r(INK,0,y-1,W,5).r(c,0,y,W,2).r(d,0,y+2,W,1);for(const x of[62,W-64])S.r(INK,x-1,72,4,46).r('#cfc5e0',x,73,2,44)}
+ else{S.r('#0e0828',0,74,W,52);for(let y=74;y<126;y++)for(let x=0;x<W;x++)if((x+y)%8===0||(x-y+800)%8===0)S.r('#453a86',x,y,1,1);S.r('#17131f',0,70,W,5).r('#3a3350',0,70,W,1);}
  for(const[x,c,d]of[[4,'#e2263c','#8f1128'],[W-12,'#2f62ff','#1a37a8']])S.r(INK,x-1,60,10,68).r(c,x,61,8,66).r(d,x+6,61,2,66).r('#ffffff60',x+1,62,1,64);
  S.r('#cfc5e0',0,126,W,42).r('#a99cc4',0,126,W,2).at(W/2,156).s('#b4a8cc','M-96 0A96 15 0 0 0 96 0A96 15 0 0 0 -96 0',2).s('#b4a8cc','M-70 0A70 9 0 0 0 70 0A70 9 0 0 0 -70 0',1);
- for(const x of[66,150])S.at(x,161).e('#8f82b0',0,0,36,3.6);return cage=S};
+ for(const x of[66,150])S.at(x,161).e('#8f82b0',0,0,36,3.6);return cage[ring]=S};
 const V=['1...1','1...1','1...1','1...1','.1.1.','.1.1.','..1..'],Z=['.111.','1...1','1....','.111.','....1','1...1','.111.'];
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let cv=null,f=null,t=0,last=0,flash=[],on=false;
 /* the ending starts at tick e0: right after the walk-in, or the moment a result arrives. Reduce motion goes straight to the last picture */
-let e0=0;const GRIP=38;const paint=()=>{const g=cv.getContext('2d'),r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};g.imageSmoothingEnabled=false;g.drawImage(arena().c,0,0);
+let e0=0;const GRIP=38;const paint=()=>{const g=cv.getContext('2d'),r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};g.imageSmoothingEnabled=false;g.drawImage(arena(!!f.ring).c,0,0);
  for(const p of flash){r('#fff',p.x-2,p.y,5,1);r('#fff',p.x,p.y-2,1,5)}
  const k=still?1:Math.min(1,t/11),ease=1-(1-k)**3,q0=f.end?still?99:t-e0:-1,sub=f.win&&f.how==='sub',grip=sub&&q0>=2&&q0<GRIP,q=sub?q0<2?q0:q0-GRIP+4:q0,over=!grip&&q>=4,ko=f.end&&f.how==='ko',fight=f.state==='on'&&!f.end,hit=ko&&q>=2&&q<8;
  const shake=!still&&t>10&&t<15||hit?(t%2?1:-1):0,lose=f.how==='ko'?'down':f.how==='sub'?'rub':f.how==='dq'?'sag':'beat';
@@ -226,7 +227,7 @@ const soloPaint=()=>{const{c,id,nat}=solo,g=c.getContext('2d'),r=(k,x,y,w,h)=>{g
  for(let y=94;y<133;y++)for(let x=0;x<108;x++)if((x+y)%8===0||(x-y+800)%8===0)r('#2f2668',x,y,1,1);r('#3a3350',0,93,108,1);r('#cfc5e0',0,133,108,25);r('#a99cc4',0,133,108,2);
  for(let i=-4;i<5;i++){const w=Math.round(42*Math.sqrt(1-(i/4.6)**2));r('#8f82b0',52-w,151+i,w*2,1)}g.drawImage(figure(id,'a').c,0,0)};
 const soloLoop=n=>{if(!solo?.c.isConnected||!solo.c.getClientRects().length){soloOn=false;return}requestAnimationFrame(soloLoop);if(n-soloLast<72)return;soloLast=n;soloT++;soloPaint()};
-/* f: {a:{id,nat},b:{id,nat},champ,state,win,end,how}. end is a, b, draw or nc once there's a result; how is ko, sub, dec or dq. fresh starts the walk-in again */
+/* f: {a:{id,nat},b:{id,nat},champ,ring (true for a boxing ring instead of the cage),state,win,end,how}. end is a, b, draw or nc once there's a result; how is ko, sub, dec or dq. fresh starts the walk-in again */
 window.Faceoff={W,H,sprite:(id,side,pose)=>figure(id,side,pose).c,has:id=>!!LOOK[id],
  /* one fighter on his own in front of his flag, for the Teams tab. Canvas is 108 by 158, so the tallest men fit */
  portrait(c,id,nat){solo={c,id,nat};soloPaint();if(!soloOn&&!still){soloOn=true;requestAnimationFrame(soloLoop)}},
