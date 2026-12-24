@@ -3095,6 +3095,13 @@
    "nat": "United States",
    "style": "MMA",
    "url": "https://www.ufc.com/athlete/tommy-mcmillen"
+  },
+  "mario-pinto": {
+   "rec": "13-0",
+   "by": "e",
+   "nat": "Portugal",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/mario-pinto"
   }
  },
  "others": {
@@ -3208,6 +3215,9 @@
   ],
   "Featherweight": [
    "Tommy McMillen"
+  ],
+  "Heavyweight": [
+   "Mario Pinto"
   ]
  }
 }
