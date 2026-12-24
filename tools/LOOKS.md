@@ -46,7 +46,7 @@ Some men have their own custom fight shorts. If he does, he wears them here too,
 - `sh` shorts: `[main colour, trim colour]`; `shp` pattern: plain, band (checked waistband), slash, fleck, stars, short
 - `ink` tattoos, only the ones he has:
   - `near` (arm on the left of the picture) and `far` (lead arm): 1 full sleeve, 2 bold lines, 3 coloured
-  - `chest`: numbers, scorpion, shield, diamond, runes, script, beast, letters, birds, stars, sun, wings, half (his right side), full, all (chest and stomach), colour, mask
+  - `chest`: numbers, scorpion, shield, diamond, runes, script, beast, letters, birds, stars, sun, wings, half (his right side), full, all (chest and stomach), colour, mask, sword (throat to stomach)
   - `belly`: 1 to 3 small pieces, 4 lettering, 5 a disc; `neck` 1 or 2; `legs`, `cheek`, `wrist`: 1
 
 If nothing fits, use the closest word. Add a new one to `faceoff.js`, `looks.mjs` and this list only if he would be unrecognisable without it.
