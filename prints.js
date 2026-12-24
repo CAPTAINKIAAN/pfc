@@ -166,20 +166,49 @@ jones(p){const u=p.u,K='#100c10';p.all((X,Y)=>{const x=X/u,y=Y/u,n=Math.sin(x*.1
   q.f(K,'M37 37H47L42 42.4Z').s(K,'M42 42V46M42 46C39 48 36 47 35 45M42 46C45 48 48 47 49 45',1.4).f(R,'M34 48C38 51 46 51 50 48C49 54 45 56 42 56C39 56 35 54 34 48Z').f('#f8f4ee','M36.4 48.6h2.4l-1 4.4Z').f('#f8f4ee','M45.2 48.6h2.4l-1.4 4.4Z')});
  p.all((X,Y)=>{const s=mod(slant(p,X,Y,.75)+24,142),j=(mod(Y/u,11)<5?1.6:0)+hash(0,Y/u/4|0)*1.2;return s<104-j||s>138+j?0:s<105.4-j||s>136.6+j?'#f8f4ee':s>107.4&&s<109.4||s>132.6&&s<134.6?'#d9a52c':K});
  for(let x=p.w-(84-24+20)*u;x>-84*u;x-=142*u)p.put(lion,x,p.h/2-31*u);
- const cr=spr(16,26,u,q=>q.f('#f8f4ee','M6.4 1H9.6V7.4H15V10.4H9.6L9 25H7L6.4 10.4H1V7.4H6.4Z'));for(let x=p.w-(121-24+23+8)*u+0*u;x>-20*u;x-=142*u)p.put(cr,x,p.h/2-13*u)},
+ const cr=spr(16,26,u,q=>q.f('#f8f4ee','M6.4 1H9.6V7.4H15V10.4H9.6L9 25H7L6.4 10.4H1V7.4H6.4Z'));for(let x=p.w-(121-24+23+8)*u;x>-20*u;x-=142*u)p.put(cr,x,p.h/2-13*u)},
 /* Stipe Miocic: charcoal checks for Croatia, with a silver checked shield */
 miocic(p){const u=p.u;p.all((X,Y)=>{const x=Math.floor((p.w-X)/u/12),y=Math.floor(Y/u/12),d=(X+Y)%3===0;return(x+y)&1?d?'#4c4954':'#444149':d?'#29272e':'#232127'});
  p.all((X,Y)=>{const s=mod(slant(p,X,Y,.8)+10,132);return s>86&&s<89||s>108&&s<111?'#f4f3f6':s>=89&&s<=108?'#141217':0});
  const sh=spr(48,54,u,q=>{const d='M4 4H44V28C44 40 34 48 24 52C14 48 4 40 4 28Z';q.f('#f4f3f6','M2 2H46V28C46 42 35 50 24 54C13 50 2 42 2 28Z').f('#141217',d);const m=new Px(48*u,54*u,u);m.f('#ffffff','M6 6H42V28C42 38.6 33 46 24 49.6C15 46 6 38.6 6 28Z');const a=m.g.getImageData(0,0,m.w,m.h).data;q.all((X,Y)=>{if(!a[(Y*m.w+X)*4+3])return 0;const i=Math.floor((X/u-6)/7.2),j=Math.floor((Y/u-6)/7.2);return(i+j)&1?'#d9d8df':'#a81c26'})});
  for(let x=p.w-(38+24-10+8)*u;x>-50*u;x-=132*u)p.put(sh,x,p.h/2-27*u)},
+/* Israel Adesanya: anime lightning over snakeskin and black */
+adesanya(p){const u=p.u;p.all((X,Y)=>{const x=X/u,y=Y/u,s=mod(slant(p,X,Y,-.5)+10,104);if(s<40){const r=Math.floor(y/4),a=mod(x+(r&1)*3.5,7)-3.5,b=mod(y,4)-2,d=Math.abs(a)/3.5+Math.abs(b)/2,big=hash(Math.floor((x+(r&1)*3.5)/7),r,2);return d>.95?'#1a1c22':big<.3?'#3a3f4a':big<.75?'#5b6270':'#7a8290'}if(s<41.4||s>=102.6)return'#0c0c10';const h=Y/p.h;return h>.5&&mod(x+y,3)<1&&hash(x/6|0,y/5|0)<h*.8?'#33363f':'#141519'});
+ const bolt=spr(96,64,u,q=>{const m='M92 -2L74 12L80 14L56 29L63 31L36 46L43 48L10 66',b=['M74 12L58 10L46 15L34 13','M56 29L40 27L30 33L16 31','M63 31L74 38L70 44L84 52','M36 46L24 44L12 49','M43 48L54 56L50 62'];q.s('#8a6a08',m,8);for(const d of b)q.s('#8a6a08',d,4);q.s('#f5c518',m,5);for(const d of b)q.s('#f5c518',d,2);q.s('#fff6c0',m,2)});
+ for(let x=p.w-92*u;x>-96*u;x-=104*u)p.put(bolt,x,p.h/2-32*u)},
+/* Leon Edwards: Britain and Jamaica's flags in greens, with crowns */
+edwards(p){const u=p.u,C=['#12553f','#1c7355','#2c9470','#5cbd98'],N='#0c3a2b';p.all((X,Y)=>{const x=(p.w-X)/u,y=Y/u-p.h/u/2,a=x+y*.55,W=46,k=Math.floor(a/W),s=mod(a,W);if(s<7)return s<.9||s>6.1?N:s>2.6&&s<4.4?C[3]:C[2];
+  const v=Math.floor((y-x*.18+200)/26),i=mod((y-x*.18+200),26);if(i<1)return N;const dx=(s-26.5)/19.5,dy=(i-13.5)/12.5,A=Math.abs(dx),B=Math.abs(dy),d=Math.abs(A-B);
+  if(mod(k+v,2)){if(A<.13||B<.2)return C[3];if(A<.2||B<.31)return N;return d<.13?C[3]:d<.2?N:C[1]}
+  return d<.13?C[3]:d<.2?N:B>A?C[1]:C[0]});
+ const cr=spr(34,28,u,q=>q.f('#f4f3ee','M3 6L10 15L17 3L24 15L31 6L28 24H6Z').f('#5cbd98','M7 19.4H27V21.4H7Z').e('#f4f3ee',3,5,2.2).e('#f4f3ee',17,3,2.4).e('#f4f3ee',31,5,2.2),N);
+ for(let x=p.w-52*u,i=0;x>-34*u;x-=92*u,i++)p.put(cr,x,p.h/2-(i&1?-1:27)*u)},
+/* Justin Gaethje: the American flag in black and grey, worn and faded, with a red edge */
+gaethje(p){const u=p.u,W=150,st=(x,y,r)=>{let a=Math.atan2(x,-y),d=Math.hypot(x,y);a=Math.abs(mod(a,1.2566)-.6283);return d<r*(.42+.58*Math.pow(a/.6283,1.5))};
+ p.all((X,Y)=>{const x=mod(X-p.w,Math.round(W*u))/u,H=p.h/u,wv=Math.sin(x/15)*2.4,y=Y/u+wv,wear=hash(X>>1,Y>>1)+hash(X>>3,Y>>2,3)*.7,dk='#131318';if(x<58&&y<H*.58+wv*.2){const r=Math.floor(y/9),a=mod(x+(r&1)*5.5,11)-5.5,b=mod(y,9)-4.5;return st(a,b,3.7)?wear<.3?'#4a4b55':'#b9bbc6':wear>1.5?'#2c2d35':'#1d1e25'}
+  const k=Math.floor(y/(H/9));return k&1?wear>1.32?'#1d1e25':'#5a5c68':wear>1.45?'#33343d':dk});
+ p.all((X,Y)=>{const s=mod(slant(p,X,Y,.6)+22,W);return s<60||s>76?0:s<61.4||s>74.6?'#0c0c10':s<65?'#c8202c':s<67?'#0c0c10':mod(Y/u,13)<9&&s<72&&s>69?'#f4f3f6':'#0c0c10'})},
+/* Michael Chandler: slate stars and wide slanted bars, with a line of red */
+chandler(p){const u=p.u,T=148,st=(x,y,r)=>{let a=Math.atan2(x,-y),d=Math.hypot(x,y);a=Math.abs(mod(a,1.2566)-.6283);return d<r*(.42+.58*Math.pow(a/.6283,1.5))};
+ p.all((X,Y)=>{const s=mod(slant(p,X,Y,.8)+34,T),y=Y/u,tx=(X+Y)%4===0;if(s<78){const k=Math.floor(s/13);return k===2?s%13<2||s%13>11?'#0f1218':'#d2202e':k&1?tx?'#3f5063':'#36465a':tx?'#161b24':'#0f1218'}
+  if(s<80||s>146)return'#c9d2de';return tx?'#1a222e':'#141a24'});
+ const S=[[0,0,13],[24,-15,7],[-18,17,7],[20,16,5],[-20,-14,5]];const q=spr(60,60,u,g=>g.all((X,Y)=>{for(const[a,b,r]of S)if(st(X/u-30-a,Y/u-30-b,r))return r>9&&!st(X/u-30-a,Y/u-30-b,r-3)?'#f4f3f6':r>9?'#5f7b9a':'#8ea3bb'}));for(let x=p.w-(113-34+24+30)*u;x>-60*u;x-=T*u)p.put(q,x,p.h/2-30*u);p.put(q,p.w+(T-133)*u,p.h/2-30*u)},
+/* Sean O'Malley: hot pink fading through dots, gold trim */
+omalley(p){const u=p.u;p.all((X,Y)=>{const x=mod(p.w-X,Math.round(120*u))/u,y=Y/u,H=p.h/u,a=mod(x+(Math.floor(y/4)&1)*2.5,5)-2.5,b=mod(y,4)-2,g=(Math.sin(x/120*6.283+y/16)+1)/2,r=Math.hypot(a,b);if(r<g*2.5)return g>.72?'#7a0f5c':'#b8178a';return y/H+hash(X>>1,Y>>1)*.2>.75?'#ec2fae':'#fa4fc4'});
+ p.all((X,Y)=>{const s=mod(slant(p,X,Y,.6)+10,120),y=Y/u;if(s>40&&s<64){if(s<42||s>62)return'#7a4e08';if(s<45.4||s>58.6)return'#f2bd3a';if(s<46.6||s>57.4)return'#fff0b0';return mod(y+s*.5,12)<6?'#1a0d18':'#2a1226'}if(s>72&&s<75&&mod(y,17)<12||s>79&&s<82&&mod(y+7,17)<10)return'#fff6fb';return 0});
+ const st=spr(26,26,u,q=>q.f('#f2bd3a','M13 1L16 10L25 13L16 16L13 25L10 16L1 13L10 10Z').f('#fff0b0','M13 6L14.6 11.4L20 13L14.6 14.6L13 20L11.4 14.6L6 13L11.4 11.4Z'),'#7a0f5c');for(let x=p.w-(100-10+18+13)*u;x>-26*u;x-=120*u)p.put(st,x,p.h/2-13*u);p.put(st,p.w-1*u,p.h/2-13*u)},
+/* Paddy Pimblett: bright orange with white trim, for his early days */
+pimblett(p){const u=p.u;p.all((X,Y)=>{const x=X/u,y=Y/u,f=Math.sin(x/17+Math.sin(y/11)*1.6)*6+Math.sin(y/9+x/31)*5+y*.35,k=mod(f,4);return k<.9?'#d63a0c':Y/p.h+hash(X>>1,Y>>1)*.2>.8?'#f04a12':'#ff5a1a'});
+ p.all((X,Y)=>{const s=mod(slant(p,X,Y,.7)+4,118),y=Y/u;if(s<30||s>70)return 0;if(s<33||s>67)return'#fff6ec';if(s<34.4||s>65.6)return'#1a1014';const g=(s-34)/32,a=mod(s+(Math.floor(y/3)&1)*1.5,3)-1.5,b=mod(y,3)-1.5;return Math.hypot(a,b)<(1-Math.abs(g-.5)*2)*1.9+.25?'#ff5a1a':'#1a1014'});
+ for(const[o,w]of[[84,3],[90,1.6]])p.all((X,Y)=>{const s=mod(slant(p,X,Y,.7)+4,118);return s>o&&s<o+w?'#fff6ec':0})},
 };
 const cache={};
 /* w and h are in art pixels. One design is 60 units high; a tall banner (on a phone) shows more pattern, not a stretched one */
 const draw=(id,w,h,u=Math.max(1,Math.min(h,96)/60))=>{const k=[id,w,h,u].join();if(cache[k])return cache[k];const p=new Px(w,h,u);ART[id](p);return cache[k]=p.c};
 /* a piece the size of a pair of shorts, for the fighter himself: [design width, left edge] */
-const CUT={pereira:[300,150],holloway:[300,120],topuria:[190,72],moreno:[150,37],pantoja:[190,28],makhachev:[260,100],merab:[180,76],chimaev:[190,62],volkanovski:[190,64],yan:[200,60],aspinall:[190,70],oliveira:[260,100],plessis:[240,75],rountree:[240,95],green:[190,70],poirier:[260,90],jones:[190,70],miocic:[190,80]};
+const CUT={pereira:[300,150],holloway:[300,120],topuria:[190,72],moreno:[150,37],pantoja:[190,28],makhachev:[260,100],merab:[180,76],chimaev:[190,62],volkanovski:[190,64],yan:[200,60],aspinall:[190,70],oliveira:[260,100],plessis:[240,75],rountree:[240,95],green:[190,70],poirier:[260,90],jones:[190,70],miocic:[190,80],adesanya:[200,60],edwards:[190,70],gaethje:[200,60],chandler:[200,60],omalley:[200,60],pimblett:[200,60]};
 const cuts={},cut=id=>cuts[id]??=(()=>{const c=mk(112,34),[w,x]=CUT[id];c.getContext('2d').drawImage(draw(id,w,34,34/60),-x,0);return c})();
 /* a player's banner is saved as its place in this list, so only ever add to the end */
-const LIST=[['pereira','Alex Pereira'],['chimaev','Khamzat Chimaev'],['holloway','Max Holloway'],['topuria','Ilia Topuria'],['moreno','Brandon Moreno'],['pantoja','Alexandre Pantoja'],['aspinall','Tom Aspinall'],['makhachev','Islam Makhachev'],['merab','Merab Dvalishvili'],['volkanovski','Alexander Volkanovski'],['yan','Petr Yan'],['oliveira','Charles Oliveira'],['plessis','Dricus Du Plessis'],['rountree','Khalil Rountree Jr.'],['green','King Green'],['poirier','Dustin Poirier'],['jones','Jon Jones'],['miocic','Stipe Miocic']];
+const LIST=[['pereira','Alex Pereira'],['chimaev','Khamzat Chimaev'],['holloway','Max Holloway'],['topuria','Ilia Topuria'],['moreno','Brandon Moreno'],['pantoja','Alexandre Pantoja'],['aspinall','Tom Aspinall'],['makhachev','Islam Makhachev'],['merab','Merab Dvalishvili'],['volkanovski','Alexander Volkanovski'],['yan','Petr Yan'],['oliveira','Charles Oliveira'],['plessis','Dricus Du Plessis'],['rountree','Khalil Rountree Jr.'],['green','King Green'],['poirier','Dustin Poirier'],['jones','Jon Jones'],['miocic','Stipe Miocic'],['adesanya','Israel Adesanya'],['edwards','Leon Edwards'],['gaethje','Justin Gaethje'],['chandler','Michael Chandler'],['omalley','Sean O’Malley'],['pimblett','Paddy Pimblett']];
 window.Prints={LIST,cut,has:id=>!!ART[id],draw};
 })();

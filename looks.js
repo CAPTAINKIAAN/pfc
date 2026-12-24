@@ -40,7 +40,7 @@ window.LOOKS={
 'umar-nurmagomedov':{t:'tan',hair:'buzz',hc:'#2a201c',beard:'strap',build:'lean',h:.97,ears:1,sh:['#eceaf0','#20202c'],shp:'band'},
 'payton-talbott':{t:'tan',hair:'curls',hc:'#17110f',beard:'stubble',bc:'#3a2a22',build:'lean',h:.99,sh:['#20202c','#ffffff'],shp:'band',ink:{belly:5}},
 'marcus-mcghee':{t:'olive',hair:'rows',hc:'#3a2a22',beard:'chin',bc:'#6a5040',build:'lean',h:.97,sh:['#20202c','#ffffff'],shp:'band',ink:{near:1,far:1,chest:'birds'}},
-'sean-o-malley':{t:'fair',hair:'braids',hc:'#4a3426',hh:'#8a6a4c',beard:'goatee',bc:'#4a3426',build:'lean',h:1.0,sh:['#e8189a','#ffb0e0'],shp:'fleck',ink:{far:3,chest:'colour',belly:1,wrist:1,cheek:1}},
+'sean-o-malley':{t:'fair',hair:'braids',hc:'#4a3426',hh:'#8a6a4c',beard:'goatee',bc:'#4a3426',build:'lean',h:1.0,sh:['#e8189a','#ffb0e0'],shp:'fleck',print:'omalley',ink:{far:3,chest:'colour',belly:1,wrist:1,cheek:1}},
 'mario-bautista':{t:'olive',hair:'swept',hc:'#17110f',beard:0,build:'lean',h:.98,ears:1,sh:['#20202c','#ffffff'],shp:'slash',ink:{chest:'letters'}},
 'raul-rosas-jr':{t:'olive',hair:'mop',hc:'#131014',beard:0,build:'lean',h:.98,ears:1,sh:['#eceaf0','#20202c'],shp:'band'},
 'merab-dvalishvili':{t:'fair',hair:'crop',hc:'#2c2422',beard:'longred',bc:'#7a4228',build:'mid',h:.95,ears:1,sh:['#c0182e','#20202c'],shp:'fleck',print:'merab'},
@@ -61,7 +61,7 @@ window.LOOKS={
 'diego-lopes':{t:'tan',hair:'tail',hc:'#2a1c17',hh:'#6a4836',beard:'stache',build:'mid',h:1.0,smile:1,sh:['#eceaf0','#2a4a9c'],shp:'slash',ink:{chest:'letters',wrist:1}},
 'rafael-fiziev':{t:'fair',hair:'longcurl',hc:'#5a3a28',hh:'#a07048',beard:'long',bc:'#5e3d2a',build:'mid',h:.97,sh:['#20202c','#ffffff'],shp:'band'},
 'ilia-topuria':{t:'tan',hair:'buzz',hc:'#1c1716',beard:'full',bc:'#2a1f1b',build:'mid',h:.96,sh:['#c0182e','#e0b030'],shp:'fleck',print:'topuria',ink:{far:1,chest:'full'}},
-'paddy-pimblett':{t:'pale',hair:'long',hc:'#b08a52',hh:'#e0c084',brow:'#a07c50',beard:0,build:'lean',h:.99,eye:'#5a9ad0',sh:['#d8362a','#20202c'],shp:'fleck',chair:1},
+'paddy-pimblett':{t:'pale',hair:'long',hc:'#b08a52',hh:'#e0c084',brow:'#a07c50',beard:0,build:'lean',h:.99,eye:'#5a9ad0',sh:['#d8362a','#20202c'],shp:'fleck',print:'pimblett',chair:1},
 'max-holloway':{t:'tan',hair:'caesar',hc:'#131014',beard:'stubble',bc:'#5a4034',build:'lean',h:1.0,sh:['#20202c','#8d8fa6'],shp:'fleck',print:'holloway',ink:{near:1,far:1,chest:'full',belly:4}},
 'carlos-prates':{t:'olive',hair:'curltop',hc:'#131014',beard:0,build:'lean',h:1.03,sh:['#20202c','#8d8fa6'],shp:'fleck',ink:{near:1,far:1,chest:'letters',neck:1}},
 'jack-della-maddalena':{t:'pale',hair:'crop',hc:'#7a5238',beard:'short',bc:'#b0602c',build:'mid',h:1.0,ears:1,sh:['#20202c','#ffffff'],shp:'slash'},
@@ -106,6 +106,10 @@ window.LOOKS={
 'king-green':{t:'brown',hair:'bald',hc:'#17110f',beard:'full',build:'lean',h:.99,sh:['#20202c','#eceaf0'],shp:'fleck',print:'green',ink:{near:1,far:1,chest:'half',belly:1}},
 'dustin-poirier':{t:'tan',hair:'buzz',hc:'#3a2a22',beard:'stubble',bc:'#7a5640',build:'lean',h:.98,ears:1,sh:['#20202c','#ee6a45'],shp:'fleck',print:'poirier',ink:{near:1,far:1,chest:'script'}},
 'jon-jones':{t:'brown',hair:'crop2',hc:'#17110f',beard:'full',build:'big',h:1.07,ears:1,sh:['#a81c2a','#20202c'],shp:'fleck',print:'jones',ink:{chest:'script'}},
-'stipe-miocic':{t:'fair',hair:'crop2',hc:'#2c211c',beard:'short',bc:'#4a3a30',build:'big',h:1.07,ears:1,sh:['#33313a','#f4f3f6'],shp:'fleck',print:'miocic',chair:1}
+'stipe-miocic':{t:'fair',hair:'crop2',hc:'#2c211c',beard:'short',bc:'#4a3a30',build:'big',h:1.07,ears:1,sh:['#33313a','#f4f3f6'],shp:'fleck',print:'miocic',chair:1},
+'israel-adesanya':{t:'dark',hair:'low',hc:'#141012',beard:0,build:'lean',h:1.07,sh:['#20202c','#f2cf17'],shp:'fleck',print:'adesanya',ink:{near:1,chest:'letters',belly:2}},
+'leon-edwards':{t:'brown',hair:'low',hc:'#1c1413',beard:'full',build:'mid',h:1.03,sh:['#1f6a4e','#5cbd98'],shp:'fleck',print:'edwards',ink:{far:1,chest:'script'}},
+'justin-gaethje':{t:'fair',hair:'crop2',hc:'#5a3c28',beard:'full',bc:'#9a5a34',build:'mid',h:.99,ears:1,sh:['#20202c','#8d8fa6'],shp:'fleck',print:'gaethje'},
+'michael-chandler':{t:'tan',hair:'pomp',hc:'#2c1d18',beard:'short',bc:'#5a4034',build:'mid',h:.96,ears:1,sh:['#20283a','#d2202e'],shp:'slash',print:'chandler',ink:{chest:'script'}}
 };
 })();
