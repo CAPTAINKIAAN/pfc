@@ -16,7 +16,7 @@ if(cmd==='todo'){
 else if(cmd==='check'){
  const TONES='pale fair tan olive brown dark'.split(' '),W={hair:'buzz low crop crop2 high swept swept2 thick bangs caesar box afro bigafro twists curltop mop tousle rows tail streak bald thin brush pomp slick curls shag long wave longcurl dreads braids topbraids peak skin lineup recede tight choppy shaved mullet surfer cornrows',
   beard:'0 stubble short full long longred strap straplong goatee goatlong thin chin stache sharp tash van patchy curtain chinstrap wiry brush',build:'lean mid big heavy',shp:'plain band slash fleck stars short'},
-  I={near:'1 2 3',far:'1 2 3',chest:'numbers scorpion shield diamond runes script beast letters birds stars sun wings full all colour half mask sword',belly:'1 2 3 4 5',neck:'1 2',legs:'1',cheek:'1',wrist:'1'},
+  I={chest:'numbers scorpion shield diamond runes script beast letters birds stars sun wings full all colour half mask sword',belly:'1 2 3 4 5',neck:'1 2',legs:'1',cheek:'1',wrist:'1'},
   O={face:'oval long narrow square wide round diamond lantern',eyes:'open deep narrow wide almond droop squint',brows:'normal thin soft thick low angry arch tilt',nose:'normal straight long hook broad flat bent small',mouth:'normal thin full down smirk smile grin open',ear:'big small'},MARKS='hollow lines brow bags flush freckle'.split(' '),BOD='sh wa nk arm leg abs fat'.split(' '),
   K='face eyes brows nose mouth ear marks lip crown red px bod fur fc t hair hc hh brow beard bc build h ears eye sh shp chair smile ink print box'.split(' '),hex=/^#[0-9a-f]{6}$/i,bad=[];
  for(const[id,f]of Object.entries(LOOKS)){const no=m=>bad.push(`${id}: ${m}`);if(f.print&&!window.Prints.has(f.print))no(`no print called ${f.print} in prints.js`);
@@ -25,7 +25,8 @@ else if(cmd==='check'){
   for(const m of(f.marks||'').split(' ').filter(Boolean))if(!MARKS.includes(m))no(`marks "${m}"`);for(const k in f.bod||{})if(!BOD.includes(k)||typeof f.bod[k]!=='number')no(`bod ${k}`);
   for(const k in W)if(!W[k].split(' ').includes(String(f[k])))no(`${k} "${f[k]}"`);
   if(f.ink?.art&&!window.Tattoos.has(f.ink.art))no(`no tattoos called ${f.ink.art} in tattoos.js`);
-  for(const k in f.ink||{})if(k!=='art'&&!(I[k]||'').split(' ').includes(String(f.ink[k])))no(`ink ${k} "${f.ink[k]}"`);
+  for(const k of['near','far'])if(f.ink?.[k]){const[a,b]=f.ink[k].split(' ');if(!window.Tattoos.tiles.includes(a)||b&&!['up','low'].includes(b))no(`ink ${k} "${f.ink[k]}"`)}
+  for(const k in f.ink||{})if(!['art','near','far'].includes(k)&&!(I[k]||'').split(' ').includes(String(f.ink[k])))no(`ink ${k} "${f.ink[k]}"`);
   for(const k of['hc','hh','bc','brow','eye'])if((k==='hc'||f[k]!==undefined)&&!hex.test(f[k]))no(`${k} "${f[k]}"`);
   if(!Array.isArray(f.sh)||f.sh.length!==2||!f.sh.every(x=>hex.test(x)))no('sh needs two colours');if(!(f.h>=.9&&f.h<=1.1))no(`h ${f.h}`)}
  console.log(bad.length?bad.join('\n'):`${Object.keys(LOOKS).length} looks, all fine`);process.exitCode=bad.length?1:0}

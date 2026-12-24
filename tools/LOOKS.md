@@ -34,7 +34,7 @@ Some men have their own custom fight shorts. If he does, he wears them here too,
 
 Two men should never share a face. After hair and beard, set at least `face`, `eyes`, `brows`, `nose` and `mouth`, then whatever else makes him easy to spot. Pick the thing you notice first in his photo and make sure it shows at phone size. The style stays the same: bold and 8-bit, not realistic.
 
-If he has tattoos people know him by, draw them in `tattoos.js` under a short name, one letter per pixel, in the right place and colour, and put `ink:{art:'name'}` on his line. Draw our own simple version. Never trace. Sleeves can use a repeating pattern: tribal, japan (coloured), smoke (shaded), dark, black. The arm on the left of the picture is his right arm. For small or plain tattoos the words under `ink` are enough.
+If he has tattoos people know him by, draw them in `tattoos.js` under a short name, one letter per pixel, in the right place and colour, and put `ink:{art:'name'}` on his line. Draw our own simple version. Never trace. Sleeves can use a repeating pattern (listed under `ink` below), and `word('LORD')` writes capitals. The arm on the left of the picture is his right arm. For small or plain tattoos the words under `ink` are enough.
 
 ## Words
 
@@ -62,8 +62,10 @@ If he has tattoos people know him by, draw them in `tattoos.js` under a short na
 - `ears:1` cauliflower ears; `chair` chest hair 1 light, 2 heavy; `smile:1`
 - `sh` shorts: `[main colour, trim colour]`; `shp` pattern: plain, band (checked waistband), slash, fleck, stars, short
 - `ink` tattoos, only the ones he has:
-  - `near` (arm on the left of the picture) and `far` (lead arm): 1 full sleeve, 2 bold lines, 3 coloured
+  - `near` (arm on the left of the picture) and `far` (lead arm): a pattern for the whole arm, or with `up` or `low` after it for the upper arm or forearm only (`'smoke'`, `'tribal up'`, `'script low'`). Patterns: smoke (shaded sleeve), tribal (bold lines), japan (coloured), script (lettering), bits (small scattered pieces), dark (nearly solid), black
   - `chest`: numbers, scorpion, shield, diamond, runes, script, beast, letters, birds, stars, sun, wings, half (his right side), full, all (chest and stomach), colour, mask, sword (throat to stomach)
   - `belly`: 1 to 3 small pieces, 4 lettering, 5 a disc; `neck` 1 or 2; `legs`, `cheek`, `wrist`: 1
+
+`tools/refs.py` tips: UFC.com's page name can differ from ours (`robert-valentin-frey`, `benjamin-johnston`), and its search returns the wrong man for some retired fighters (Ortiz, Rampage Jackson, Griffin). ESPN's search (`site.api.espn.com/apis/search/v2?query=NAME`) gives a head and shoulders photo of the right one. Always check the photo is him.
 
 If nothing fits, use the closest word. Add a new one to `faceoff.js`, `looks.mjs` and this list only if he would be unrecognisable without it.
