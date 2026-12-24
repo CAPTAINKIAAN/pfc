@@ -692,7 +692,7 @@ function graphData(){const evs=[...EV()].sort((a,b)=>a.date<b.date?-1:1),st=stre
   for(const x of cfg.shop)if(x.e===e.id){const p=boostOf(x,evs,cfg,st).pts||0;if(!p)continue;add(pts,x.m,p);if(x.k!=='bounty'&&dv[divOf(x.f)])add(dv[divOf(x.f)],x.m,p)}
   if(any)cards.push({d:e.date,name:e.name.replace(/^UFC Fight Night: /,''),when:short(ukDay(e.date)),pts})}
  /* each trivia set's points are their own step on the title race, on the day its set closed */
- for(const[id,w]of Object.entries(S.trivia?.weeks||{}))if(w.s===sid()&&Object.keys(w.w||{}).length)cards.push({d:id,name:'Deep Cut trivia',trivia:true,when:short(id),pts:{...w.w}});cards.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+ for(const[id,w]of Object.entries(S.trivia?.weeks||{}))if(w.s===sid()&&Object.keys(w.w||{}).length)cards.push({d:id.slice(0,10),name:'Deep Cut trivia',trivia:true,when:short(id.slice(0,10)),pts:{...w.w}});cards.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  const nx=S.events.filter(ahead).sort((a,b)=>a.date<b.date?-1:1)[0]||FEED.events.filter(ahead).sort((a,b)=>a.date<b.date?-1:1)[0];
  return{me:S.me,next:nx?day(ukDay(nx.date)):'',players:ms.map(m=>({id:m.id,name:m.name,col:mcol(m.id),pic:Pixel.url(pic(m.id))})),cards,divs:DIVS.map(d=>({name:d,pts:dv[d]})),tape:Object.fromEntries(ms.map(m=>{const o=profStats(m.id);return[m.id,{...o,best:o.night?.n||0}]}))}}
 var grH='';function graphs(){if(!$('gr').clientWidth)return grH='';const d=graphData(),h=JSON.stringify(d);if(h===grH)return;grH=h;window.Graphs?.show($('gr'),d)}
