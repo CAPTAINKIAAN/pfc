@@ -454,8 +454,16 @@ window.__rules={bankUp,boostOf,forM,streaks,multOf,settle,windowsOf,wallet,locke
 /* what everyone sees: the saved events, with new fights, odds and results from the data file added. The host's page then saves that */
 const fid=n=>'f'+slug(n.a)+'-'+slug(n.b),canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
 function viewEvents(){const raw=S.raw||[],f=new Map(FEED.events.map(e=>[e.id,e]));S.events=[...raw.map(e=>f.has(e.id)?{...merge(f.get(e.id),e,S.sales,fid,S.rentals),id:e.id}:e),...FEED.events.filter(e=>!raw.some(x=>x.id===e.id)).map(e=>({...merge(e,null,S.sales,fid,S.rentals),id:e.id}))]}
-let synced1=false;async function saveEvents(){if(synced1||bkHold||!S.owner||!S.league||!S.synced||!S.dealsIn)return;synced1=true;while(await runDeals());try{for(const e of S.events){const o=S.raw.find(x=>x.id===e.id);if(o&&canon(clean(o))===canon(clean(e)))continue;const{id,...d}=e;await db.doc('events/'+id).set(clean(d))}
- for(const w of windowsOf(S.events).filter(w=>w.close>nowMs())){const p='league/win_'+w.id,o=await db.doc(p).get();if(!o.exists||o.data().open!==w.open||o.data().close!==w.close)await db.doc(p).set({open:w.open,close:w.close})}}catch{toast('The latest results are showing but didn’t save. Refresh to try again.')}}
+/* one save reaches the page as several updates, a moment apart. This waits until they're all in */
+const settled=()=>new Promise(r=>setTimeout(r,250));
+/* saving a result fixes who owned each fighter, so cards, trades and signings must be saved in the order they happened. "before" is a day: only cards held earlier than that */
+const saveCards=async before=>{for(const e of S.events){if(before&&e.date>=before)continue;const o=S.raw.find(x=>x.id===e.id);if(o&&canon(clean(o))===canon(clean(e)))continue;const{id,...d}=e;await db.doc('events/'+id).set(clean(d))}};
+let synced1=false;async function saveEvents(){if(synced1||bkHold||!S.owner||!S.league||!S.synced||!S.dealsIn)return;synced1=true;await settled();
+ for(;;){if(dealBusy){await new Promise(r=>setTimeout(r,50));continue}if(!await runDeals())break}
+ if(Date.now()<dealRetry){synced1=false;setTimeout(saveEvents,16000);return}
+ /* cards held after a market closed wait for its signings, which call this again once they're saved */
+ const p=pendingWin();try{await saveCards(p&&dayOf(p.close));
+ for(const w of windowsOf(S.events).filter(w=>w.close>nowMs())){const p='league/win_'+w.id,o=await db.doc(p).get();if(!o.exists||o.data().open!==w.open||o.data().close!==w.close)await db.doc(p).set({open:w.open,close:w.close})}if(p){synced1=false;if(pendingWin()?.id!==p.id)saveEvents()}}catch{toast('The latest results are showing but didn’t save. Refresh to try again.')}}
 /* ---------- state ---------- */
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S={backs:null,stakeDocs:[],kept:{},deals:[],dealsIn:false,chats:{},chatErr:false,shop:[],shopErr:false,run:null,league:undefined,cur:{},managers:[],bids:[],sales:[],rentals:[],stakes:[],moves:[],events:[],raw:[],prof:{},profErr:false,users:{},userErr:false,career:{},mkdoc:null,offer:null,sealed:null,owner:false,uid:null,me:null};
@@ -505,7 +513,7 @@ function draw(){
  $('setup').hidden=!(ready&&!S.league&&S.owner);$('jumbo').hidden=!S.league;{const v=document.body.dataset.view;$('app').hidden=!['home','credits'].includes(v)&&(!ready||!S.league&&v!=='profile')}$('openset').hidden=!(S.owner&&S.league);
  if(ready&&S.synced)note(S.userErr?'Accounts aren’t switched on yet. The host needs to publish the latest security rules in Firebase.':!S.league&&!S.owner?'The host hasn’t set up a league yet. You can still log in and set up your profile.':'');
  if(S.synced)joinBox();if(!S.league){upcoming();return profile()}
- clockSig();arena();pool();teams();events();table();market();shop();syncChats();profile();syncOffers();runDeals();autoBackup();liveHead();
+ clockSig();arena();pool();teams();events();table();market();shop();syncChats();profile();syncOffers();settled().then(runDeals);autoBackup();liveHead();
 }
 function arena(){
  const on=live(),c=S.cur,run=going(),f=BY[c?.lot],up=queueNow(),full=S.managers.length>1&&S.managers.every(m=>!purse(m.id,S.sales,cfg).slots);
@@ -752,9 +760,10 @@ $('chlog').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=p
  if(b.dataset.off)return run(()=>db.doc(`dms/${p}/msgs/${k}`).update({st:x.f===S.me?'off':'no'}));
  twice(b,'Tap again to accept',()=>{const q={a:x.f,b:S.me,ag:x.t.ag,bg:x.t.bg,ac:x.t.ac,bc:x.t.bc},bad=tradeIssue(q);if(bad)return toast(bad);run(async()=>{await db.doc('deals/'+k).set({pair:p,s:x.t.s,...q,at:nowMs()});toast(S.owner?'Trade accepted':'Trade accepted. It goes through when the host’s page is next open')})})};
 /* host only: carries out accepted trades, oldest first. One that's no longer legal is marked with the reason */
-const dealt=new Set;let dealBusy=false,dealRetry=0;async function runDeals(){if(dealBusy||bkHold||!S.owner||!S.synced||!cfg.season||Date.now()<dealRetry)return false;const d=S.deals.filter(x=>!x.st&&!dealt.has(x.id)&&x.s===sid()).sort((a,b)=>a.at-b.at)[0];if(!d)return false;
+const nextDeal=()=>S.deals.filter(x=>!x.st&&!dealt.has(x.id)&&x.s===sid()).sort((a,b)=>a.at-b.at)[0];
+const dealt=new Set;let dealBusy=false,dealRetry=0;async function runDeals(){if(dealBusy||bkHold||!S.owner||!S.synced||!cfg.season||Date.now()<dealRetry)return false;const d=nextDeal(),p=pendingWin();if(!d||p&&(sealBusy&&S.sealed?.w===p.id||d.at>=p.close))return false;
  const q={a:d.a,b:d.b,ag:d.ag,bg:d.bg,ac:d.ac,bc:d.bc},bad=!M(d.a)||!M(d.b)?'A player has left the league.':tradeIssue(q);if(/^Enter the result/.test(bad))return false;dealBusy=true;const{id,...rest}=d;
- try{if(bad)await League.batch([['deals/'+id,{...rest,st:'bad',why:bad}]]);else{const strip=x=>{const{id:_,...y}=x;return y},get=k=>S.sales.find(x=>x.id===k),mv=(l,m)=>l.map(k=>['sales/'+k,clean({...strip(get(k)),m,from:dayOf(d.at)})]);
+ try{if(bad)await League.batch([['deals/'+id,{...rest,st:'bad',why:bad}]]);else{await saveCards(dayOf(d.at));const strip=x=>{const{id:_,...y}=x;return y},get=k=>S.sales.find(x=>x.id===k),mv=(l,m)=>l.map(k=>['sales/'+k,clean({...strip(get(k)),m,from:dayOf(d.at)})]);
    await League.batch([['league/moves/items/t-'+id,clean({type:'trade',a:q.a,b:q.b,an:q.ag.map(fname),bn:q.bg.map(fname),ac:q.ac,bc:q.bc,cash:{[q.a]:q.bc-q.ac,[q.b]:q.ac-q.bc},at:nowMs(),prev:Object.fromEntries([...q.ag,...q.bg].map(k=>[k,strip(get(k))]))})],...mv(q.ag,q.b),...mv(q.bg,q.a),['deals/'+id,{...rest,st:'done'}]])}
   dealt.add(id);return true}catch{dealRetry=Date.now()+15000;return false}finally{dealBusy=false}}
 /* ---------- profiles ---------- */
@@ -810,7 +819,9 @@ function syncOffers(){
  if(key!==offKey){offStop?.();offStop=null;offKey=key;S.offer=null;S.offErr=false;if(key){const mine=key;offStop=db.doc(key).onSnapshot(s=>{if(offKey!==mine)return;S.offer=s.exists?s.data():null;S.offErr=false;market()},()=>{S.offErr=true;market()})}}
  const p=pendingWin();if(!p){S.sealed=null;return}
  if(S.sealed?.w!==p.id){if(sealBusy||Date.now()<sealRetry)return;sealBusy=true;(async()=>{try{const l=[];for(const m of S.managers){const d=await db.doc(oid(p.id,m.id)).get();if(d.exists)l.push(d.data())}S.sealed={w:p.id,list:l}}catch{sealRetry=Date.now()+10000}finally{sealBusy=false}if(S.sealed)draw()})();return}
- if(S.owner&&!sealBusy&&!bkHold&&Date.now()>=sealRetry){const x=outcome(p);if(x.wait)return;sealBusy=true;(async()=>{try{await League.settle(p.id,[...x.moves.map(({id,...d})=>['league/moves/items/'+id,clean(d)]),...Object.entries(x.after).map(([id,d])=>['sales/'+id,d&&clean(d)])],{id:p.id,name:p.name,close:p.close,res:clean(x.res)})}catch{sealRetry=Date.now()+15000}finally{sealBusy=false}})()}
+ /* trades accepted before the market closed go first, unless they're waiting for a result */
+ const nd=S.dealsIn?nextDeal():null,first=!S.dealsIn||dealBusy||nd&&nd.at<p.close&&!/^Enter the result/.test(tradeIssue(nd));
+ if(S.owner&&!sealBusy&&!bkHold&&!first&&Date.now()>=sealRetry){const x=outcome(p);if(x.wait)return;sealBusy=true;(async()=>{try{await saveCards(dayOf(p.close));await League.settle(p.id,[...x.moves.map(({id,...d})=>['league/moves/items/'+id,clean(d)]),...Object.entries(x.after).map(([id,d])=>['sales/'+id,d&&clean(d)])],{id:p.id,name:p.name,close:p.close,res:clean(x.res)})}catch{sealRetry=Date.now()+15000}finally{sealBusy=false}saveEvents()})()}
 }
 /* a dropped fighter's last result has to be in first, or his points would be lost */
 const outcome=p=>{const l=S.sealed.list,td=dayOf(p.close),late=l.flatMap(o=>Object.values(o.bids||{})).map(b=>b.out&&unscored(b.out,S.events,td)).find(Boolean);return{...settle(p,l,S,cfg,tally(EV(),S.sales,cfg,S.stakes,S.rentals).M),wait:late?.name}};
