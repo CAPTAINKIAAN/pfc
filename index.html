@@ -267,7 +267,7 @@ body[data-view=home] #scene{height:clamp(560px,86vh,860px)}
 
 <section data-v="table" class="band">
 <style>
-#rank{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px;padding:0;list-style:none}#rank li{flex:1 1 200px;display:flex;gap:12px;align-items:center;background:var(--c,var(--card));padding:12px 14px}#rank .nm{flex:1}#rank .nm b{display:block;overflow-wrap:anywhere}#rank small{display:block;font-size:18px;line-height:1.15}#rank .big{font-size:34px}#rank .pos{font:22px Press,monospace;color:#ffc93c}
+#rank{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px;padding:0;list-style:none}#rank li{flex:1 1 200px;display:flex;gap:12px;align-items:center;background:var(--c,var(--card));padding:12px 14px}#rank .nm{flex:1}#rank .nm b{display:block;overflow-wrap:anywhere}#rank .big{font-size:34px}#rank .pos{font:22px Press,monospace;color:#ffc93c}
 #gr{margin-bottom:36px}#gr p{margin-top:4px}#gr .gh{font:20px/1.5 Press,VT,monospace;color:#ffc93c;margin-top:18px;max-width:none;text-wrap:balance}
 .gb{display:flex;flex-wrap:wrap;gap:8px}.gb [aria-pressed=true]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
 .gp{position:relative;margin:14px 0 10px}.gp svg{display:block;max-width:100%;touch-action:pan-y}.gp text{font:18px VT,monospace;fill:var(--soft)}.gp .nm{fill:var(--ink)}.gp .v{font-weight:700;font-size:21px;fill:var(--ink)}
@@ -709,8 +709,8 @@ function events(){
 }
 function table(){
  graphs();
- const{M:mp,F,K,B}=tally(EV(),S.sales,cfg,S.stakes,S.rentals),r=S.managers.map(m=>({m,p:mp[m.id]||0})).sort((a,b)=>b.p-a.p);
- put('rank',r.map(x=>{const k=skin(x.m.id),n=1+r.filter(y=>y.p>x.p).length,l=[K[x.m.id]?`${K[x.m.id]} from card money`:'',B[x.m.id]?`${B[x.m.id]} from the shop`:'',cfg.trivia[x.m.id]?`${cfg.trivia[x.m.id]} from Deep Cut`:'',cfg.sprawl[x.m.id]?`${cfg.sprawl[x.m.id]} from Sprawl`:'',cfg.walkout[x.m.id]?`${cfg.walkout[x.m.id]} from Walkout`:''].filter(Boolean);return`<li class="${k.cls}" style="--c:${k.c}">${k.el}<span class="pos" aria-label="${ord(n)}">${n}</span>${av(x.m.id,44)}<div class="nm"><b>${plink(x.m.id)}</b>${l.length?`<small>${l.join(', ')}</small>`:''}</div><span class="big num">${x.p}</span></li>`}).join('')||'<li>Add players to start the table.</li>');
+ const{M:mp,F}=tally(EV(),S.sales,cfg,S.stakes,S.rentals),r=S.managers.map(m=>({m,p:mp[m.id]||0})).sort((a,b)=>b.p-a.p);
+ put('rank',r.map(x=>{const k=skin(x.m.id),n=1+r.filter(y=>y.p>x.p).length;return`<li class="${k.cls}" style="--c:${k.c}">${k.el}<span class="pos" aria-label="${ord(n)}">${n}</span>${av(x.m.id,44)}<div class="nm"><b>${plink(x.m.id)}</b></div><span class="big num">${x.p}</span></li>`}).join('')||'<li>Add players to start the table.</li>');
  put('topf',Object.values(F).sort((a,b)=>b.pts-a.pts).slice(0,10).map(f=>{const s=S.sales.find(x=>x.id===f.id);return`<li><span class="nm">${esc(f.name)}<small>${s?uname(s.m):'Not owned now'}</small></span><b class="num">${f.pts}</b></li>`}).join('')||'<li class="soft">Fighters rank here after the first results.</li>');
  const say=(k,l)=>{put('ru-'+k,l.map(x=>`<li><span class="nm">${esc(x)}</span></li>`).join(''));$('rg-'+k).hidden=!l.length},C=cfg.card;
  say('draft',[`Each team buys ${cfg.spots} fighters with $${cfg.cash}: ${cfg.perdiv} from each of the ${DIVS.length} men’s divisions, plus ${cfg.spots-DIVS.length*cfg.perdiv} flex spots for any division.`,
