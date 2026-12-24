@@ -353,7 +353,7 @@ body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumb
 <script src="dropdown.js?v=67604701"></script>
 <script src="legends.js?v=e9a3624c"></script>
 <script src="fights.js?v=94d92fbc"></script>
-<script src="graphs.js?v=083ff7ec"></script>
+<script src="graphs.js?v=f30f3424"></script>
 <script src="emblem.js?v=2c999265"></script>
 <script src="looks.js?v=eed21fed"></script>
 <script src="prints.js?v=2ad36d4c"></script>
@@ -734,7 +734,7 @@ function table(){
  say('trivia',['Five rounds, 30 seconds each. Name one UFC fighter who fits the question. Less famous right answers score more, from 10 to 100.','Everyone gets the same questions and one go. Answers stay hidden from everyone else, the host included, until the set closes.','First place earns 5 league points, second earns 3 and third earns 1. Tied players both get the higher place’s points, and the next place is skipped. A total of 0 earns nothing.']);
  put('rules',Object.keys(PTS).map(k=>`<li><span class="nm">${PTS[k][0]}</span><b class="num">${cfg.pts[k]>0?'+':''}${cfg.pts[k]}</b></li>`).join('')+[[2,'2nd win in a row'],[3,'3rd win in a row'],[4,'4th win in a row or more']].filter(([n])=>multOf(n,cfg)>1).map(([n,t])=>`<li><span class="nm">${t}, all points from that win</span><b class="num">×${multOf(n,cfg)}</b></li>`).join('')+(cfg.card?'<li><span class="nm">Card money on a winner</span><b class="num">+1 to +15</b></li>':'')+['Fighters nobody owns score no fighter points. If one beats yours, you get 0 for the loss.',...(cfg.st4>100||cfg.st3>100||cfg.st2>100?['Win streaks count fights since this league began and stay with the fighter if he changes teams. A loss or draw ends one. Card money isn’t multiplied.']:[])].map(x=>`<li><span class="nm soft">${x}</span></li>`).join(''));
 }
-/* ---------- graphs: the numbers behind graphs.js. Every card's points add up to the table's totals ---------- */
+/* ---------- graphs: the numbers behind graphs.js. Every card's points add up to the table's totals. The tape leaves out points from the games ---------- */
 function graphData(){const evs=[...EV()].sort((a,b)=>a.date<b.date?-1:1),st=streaks(evs),ms=S.managers,dv=Object.fromEntries(DIVS.map(d=>[d,{}])),cards=[],add=(o,k,v)=>{o[k]=(o[k]||0)+v},divOf=id=>BY[id]?.div||S.sales.find(x=>x.id===id)?.div;
  for(const e of evs){const pts={};let any=false;for(const b of e.bouts||[])for(const s of['a','b']){const v=score(b,s,cfg,st.at.get(b)?.[s]);if(v===null)continue;any=true;const o=b.res['o'+s],d=divOf(slug(b[s]||''));if(!o)continue;add(pts,o,v);if(dv[d])add(dv[d],o,v)}
   for(const m of ms){const k=stakeOf(e.id,m.id),w=k&&cardWon(e,k,cfg,S.rentals);if(w?.pts)add(pts,m.id,w.pts)}
@@ -746,7 +746,7 @@ function graphData(){const evs=[...EV()].sort((a,b)=>a.date<b.date?-1:1),st=stre
  for(const[id,w]of Object.entries(S.walkout?.weeks||{}))if(w.s===sid()&&Object.keys(w.w||{}).length)cards.push({d:id.slice(0,10),name:'Walkout',trivia:true,when:short(id.slice(0,10)),pts:{...w.w}});
  cards.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  const nx=S.events.filter(ahead).sort((a,b)=>a.date<b.date?-1:1)[0]||FEED.events.filter(ahead).sort((a,b)=>a.date<b.date?-1:1)[0];
- return{me:S.me,next:nx?day(ukDay(nx.date)):'',players:ms.map(m=>({id:m.id,name:m.name,font:fontOf(m.id),col:mcol(m.id),skin:skin(m.id),pic:Pixel.url(pic(m.id))})),cards,divs:DIVS.map(d=>({name:d,pts:dv[d]})),tape:Object.fromEntries(ms.map(m=>{const o=profStats(m.id);return[m.id,{...o,best:o.night?.n||0}]}))}}
+ return{me:S.me,next:nx?day(ukDay(nx.date)):'',players:ms.map(m=>({id:m.id,name:m.name,font:fontOf(m.id),col:mcol(m.id),skin:skin(m.id),pic:Pixel.url(pic(m.id))})),cards,divs:DIVS.map(d=>({name:d,pts:dv[d]})),tape:Object.fromEntries(ms.map(m=>{const o=profStats(m.id);return[m.id,{...o,pts:o.pts-o.trivia-o.sprawl-o.walkout,best:o.night?.n||0}]}))}}
 var grH='';function graphs(){if(!$('gr').clientWidth)return grH='';const d=graphData(),h=JSON.stringify(d);if(h===grH)return;grH=h;window.Graphs?.show($('gr'),d)}
 /* ---------- shop ---------- */
 const ICON={x15:'<path fill="#4fd6e8" d="M6 1h4v2h2v4h-2v2H8v2h4v3H4v-3l2-2V9H4V3h2z" opacity=".25"/><path fill="#4fd6e8" d="M7 1h3v5h3v2h-1v2h-1v2h-1v3H7V9H4V6h1V4h1V2h1z"/>',x2:'<path fill="#ffc93c" d="M6 0h3v5h3v2h-1v2h-1v2H9v2H8v1H6V8H3V5h1V3h1V1h1z"/><path fill="#fff1e0" d="M12 1h3v4h1v2h-1v1h-1v2h-1v1h-1V7h-1V5h1z"/>',x3:'<path fill="#e2263c" d="M7 0h2v2h1v2h2V3h1v3h1v6h-1v2h-2v1H5v-1H3v-2H2V6h1V5h1v2h1V4h1V2h1z"/><path fill="#ffc93c" d="M7 6h2v2h1v2h1v3h-1v1H6v-1H5v-3h1V8h1z"/>',bounty:'<path fill="#f3dcb8" d="M2 1h12v14H2z"/><path fill="#8a5a10" d="M2 1h12v1H2zM2 14h12v1H2zM4 3h8v2H4z"/><path fill="#5b1626" d="M6 6h4v1h1v3h-1v1H6v-1H5V7h1zM4 12h8v1H4z"/>',spot:'<path fill="#2f62ff" d="M5 2h6v2h1v4h-1v2H5V8H4V4h1zM2 11h12v4H2z"/><path fill="#fff1e0" d="M7 11h2v1h1v2H9v1H7v-1H6v-2h1z"/>'},icon=k=>`<svg viewBox="0 0 16 16" aria-hidden="true">${ICON[k]}</svg>`;
