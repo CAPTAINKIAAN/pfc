@@ -3,8 +3,8 @@
    does it itself, and the site asks Firebase, so the answers never reach a player early. */
 (function(root){
 const LIVES=4;
-/* difficulty, easiest first, named after the running order of a card */
-const LEVELS=[['Early prelims','#e9d9bd','#0d0820'],['Prelims','#4fd6e8','#0d0820'],['Main card','#f2875a','#0d0820'],['Main event','#d11f37','#ffffff']];
+/* how hard each group is, easiest first, as jiu jitsu belts: name, cloth and lettering */
+const LEVELS=[['White belt','#f3ead8','#0d0820'],['Blue belt','#1f5fd0','#ffffff'],['Purple belt','#7b35c0','#ffffff'],['Brown belt','#874c24','#ffffff']];
 /* a guess is saved as its four tile numbers in order, like 0-3-7-12. Each verdict is one letter: h right, n three of the four, m wrong */
 const code=a=>[...a].sort((x,y)=>x-y).join('-'),uncode=s=>s.split('-').map(Number);
 const verdict=(groups,x)=>{const s=new Set(x.split('-')),n=Math.max(...groups.map(g=>g.split('-').filter(t=>s.has(t)).length));return n===4?'h':n===3?'n':'m'};
@@ -12,48 +12,73 @@ const count=(r,c)=>[...r||''].filter(x=>x===c).length,hits=r=>count(r,'h'),misse
 /* three groups found leaves only the fourth, so that finishes it */
 const solved=r=>hits(r)>2,over=r=>solved(r)||misses(r)>=LIVES,found=r=>solved(r)?4:hits(r);
 /* the three puzzles and the league points for solving each. Mistakes don't change the points, and an unsolved puzzle earns nothing.
-   Everyone scores for themselves */
-const DIFF=[['Easy',1,'#3ddc84'],['Medium',2,'#ffc93c'],['Hard',3,'#ff6b7d']];
+   Everyone scores for themselves. Each has its own belt and gi, in KIT */
+const DIFF=[['Easy',1],['Medium',2],['Hard',3]];
 /* a round's league points for each player, from its three puzzles' goes */
 const award=ps=>{const o={};ps.forEach((p,d)=>{for(const[m,g]of Object.entries(p.a))if(solved(g.r))o[m]=(o[m]||0)+DIFF[d][1]});return o};
 const api={LIVES,LEVELS,DIFF,code,uncode,verdict,hits,misses,solved,over,award};if(typeof module!=='undefined'){module.exports=api;return}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 /* the logo: an octagon in four pieces that don't quite line up */
-const LOGO=n=>`<svg class="scl" width="${n}" height="${n}" viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d0820" d="M8 0h12v2h2v2h2v2h2v2h2v12h-2v2h-2v2h-2v2h-2v2H8v-2H6v-2H4v-2H2v-2H0V8h2V6h2V4h2V2h2z"/><path fill="#e9d9bd" d="M9 2h3v10H2V9h2V7h2V5h2V3h1z"/><path fill="#4fd6e8" d="M16 3h3v2h2v2h2v2h2v4H16z"/><path fill="#d11f37" d="M3 15h10v10h-3v-2H8v-2H6v-2H4v-2H3z"/><path fill="#f2875a" d="M15 16h11v3h-2v2h-2v2h-2v2h-1v1h-4z"/></svg>`;
+const LOGO=n=>`<svg class="scl" width="${n}" height="${n}" viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d0820" d="M8 0h12v2h2v2h2v2h2v2h2v12h-2v2h-2v2h-2v2h-2v2H8v-2H6v-2H4v-2H2v-2H0V8h2V6h2V4h2V2h2z"/><path fill="#f3ead8" d="M9 2h3v10H2V9h2V7h2V5h2V3h1z"/><path fill="#3f82f5" d="M16 3h3v2h2v2h2v2h2v4H16z"/><path fill="#9a4fe6" d="M3 15h10v10h-3v-2H8v-2H6v-2H4v-2H3z"/><path fill="#b06a35" d="M15 16h11v3h-2v2h-2v2h-2v2h-1v1h-4z"/></svg>`;
+/* easy is a white belt on a blue gi, medium a purple belt on a black gi, and hard a black belt on a white gi. gi, shade, light, belt, belt
+   shade, the bar at the belt's end, lettering on the belt */
+const KIT=[['#2558b8','#173c86','#4a80e0','#f3ead8','#c3b596','#17131f','#0d0820'],['#322c42','#1f1a2c','#4b4461','#8a3fd1','#5e2796','#0d0812','#ffffff'],['#efe6d4','#c2b498','#fffaf0','#1c1826','#3a3448','#d11f37','#fff1e0']];
+/* a gi on its hanger with the belt tied, drawn a pixel at a time. n is its width */
+const GI=(d,n,on=true)=>{const[C,S,L,B,D,E]=KIT[d],W=44,H=38,g=Array.from({length:H},()=>Array(W).fill('')),put=(x,y,c)=>{if(y>=0&&y<H&&x>=0&&x<W)g[y][x]=c},box=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)put(x+i,y+j,c)};
+ for(let y=4;y<33;y++){const h=y<6?6+(y-4)*3:y>24?12:11;for(let x=22-h;x<22+h;x++)put(x,y,x>=22+h-3||y>31?S:C);
+  if(y>5&&y<22){const o=Math.min(20,11+Math.round((y-5)*.75)),i=10+Math.max(0,Math.round((y-11)*.6));for(let k=i;k<o;k++){const c=y>19?L:k===i?S:C;put(21-k,y,c);put(22+k,y,c===C&&k>o-3?S:c)}}}
+ for(let y=4;y<9;y++)for(let x=22-(8-y);x<22+(8-y);x++)put(x,y,'#0d0820');
+ for(let y=3;y<33;y++){const a=Math.round(6-(y-3)*.42),l=[[21+a,S],[22+a,L],[23+a,L],[24+a,S]],m=[[22-a-3,S],[22-a-2,L],[22-a-1,L],[22-a,S]];if(y<18)for(const[x,c]of l)put(x,y,c);if(y<31)for(const[x,c]of m)if(Math.abs(x-22)<11)put(x,y,c)}
+ if(on){box(11,21,22,4,B);box(11,24,22,1,D);for(let k=0;k<10;k++){const p=k>5&&k<9;box(17-(k>>1),25+k,4,1,p?E:B);box(23+(k>>1),25+k,4,1,p?E:B);if(p&&k===7){box(17-(k>>1),25+k,4,1,'#fff');box(23+(k>>1),25+k,4,1,'#fff')}}box(18,20,8,6,B);box(18,25,8,1,D);box(21,20,1,6,D);box(18,20,8,1,D)}
+ for(let x=9;x<35;x++)if(!g[4][x]||x<15||x>28)put(x,3,'#b06a35');box(21,0,2,3,'#cfc6e6');
+ const at=(x,y)=>g[y]?.[x],o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!g[y][x]&&(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)))o.push([x,y]);for(const[x,y]of o)g[y][x]='#0d0820';
+ let t='';g.forEach((l,y)=>{for(let x=0;x<W;){const c=l[x];let e=x+1;while(e<W&&l[e]===c)e++;if(c)t+=`<path fill="${c}" d="M${x} ${y}h${e-x}v1H${x}z"/>`;x=e}});
+ return`<svg class="scgi" width="${n}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${t}</svg>`};
+const kit=d=>{const k=KIT[d];return`--g:${k[0]};--gs:${k[1]};--gl:${k[2]};--k:${k[3]};--ks:${k[4]};--e:${k[5]};--kf:${k[6]}`};
 const CSS=`.scl{display:block;flex:none}.sch{display:flex;align-items:center;gap:14px;font:400 clamp(24px,4.6vw,38px)/1.3 Press,VT,monospace;color:#fff1e0;text-shadow:4px 4px 0 #d11f37;margin:0}
 .scp{max-width:860px;margin-inline:auto;display:grid;gap:16px}.scp p{margin:0;max-width:none}
-.sctop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}
-.sclf{display:grid;grid-template-columns:repeat(4,44px);gap:4px;border:3px solid #fff1e0;padding:4px;background:#0d0820}.sclf i{height:18px;background:#3ddc84}.sclf[data-l="2"] i{background:#ffc93c}.sclf[data-l="1"] i{background:#ff6b7d}.sclf i.x{background:#3a1520!important}
+
+.sctop{display:flex;justify-content:space-between;align-items:center;gap:12px 24px}.scn{font:400 clamp(15px,2.6vw,22px)/1.3 Press,VT,monospace;background:var(--k);color:var(--kf);padding:10px 14px;border:4px solid #0d0820;box-shadow:0 0 0 3px var(--ks)}
+/* the gi the tiles are sewn on, and the belt round it: a strip of tape at the end of the belt is a mistake you can still make */
+.scgp{display:grid;gap:14px;padding:16px 16px 26px;border:4px solid #0d0820;background:repeating-linear-gradient(45deg,#0000 0 4px,#0001 4px 8px),repeating-linear-gradient(-45deg,#0000 0 4px,#ffffff0d 4px 8px),var(--g);box-shadow:inset 0 0 0 5px var(--gs),inset 0 0 0 8px var(--gl)}
+.scw{background:repeating-linear-gradient(0deg,#0000 0 6px,#0000002e 6px 8px),var(--b)}
+.sclf{--b:var(--k);position:relative;height:44px;margin:4px -20px 0;border-block:4px solid #0d0820;display:flex;justify-content:flex-end}.sclf:before{content:"";position:absolute;left:calc(50% - 32px);top:-11px;width:56px;height:50px;border:4px solid #0d0820;background:linear-gradient(90deg,#0000 24px,var(--ks) 24px 30px,#0000 30px),repeating-linear-gradient(0deg,#0000 0 6px,#0000002e 6px 8px),var(--k)}
+.sclt{background:var(--e);display:flex;gap:9px;padding:0 13px;margin-right:clamp(14px,5vw,44px);border-inline:4px solid #0d0820}.sclt i{width:11px;background:#fff}.sclt i.x{background:#0005}
 .scm,.sct{display:grid;gap:8px}.sct{grid-template-columns:repeat(4,minmax(0,1fr))}
-.sct button{container-type:inline-size;min-height:clamp(72px,14vw,116px);padding:4px;border:0;background:#2a2150;color:#fff1e0;box-shadow:inset -5px -5px 0 #0005;display:grid;place-items:center;text-align:center;touch-action:manipulation}
+.sct button{container-type:inline-size;min-height:clamp(72px,13vw,108px);padding:4px;border:4px solid #0d0820;background:var(--k);color:var(--kf);outline:2px dashed color-mix(in srgb,var(--kf) 45%,#0000);outline-offset:-10px;box-shadow:0 5px 0 #0006;display:grid;place-items:center;text-align:center;touch-action:manipulation}
 .sct button span{font-size:min(36px,calc(92cqw/(var(--n)*.43)));line-height:1.05;font-weight:700;overflow-wrap:normal}
-.sct button[aria-pressed=true]{background:#ffc93c;color:#0d0820;transform:translateY(-3px)}.sct button:disabled{opacity:1;cursor:default}
-.scr{min-height:clamp(72px,14vw,116px);padding:10px 14px;display:grid;align-content:center;gap:4px;background:var(--b);color:var(--f);text-align:center;line-height:1.12}.scr b{font-size:clamp(21px,3.4vw,30px)}.scr span{font-size:clamp(19px,2.8vw,24px)}.scr.no{outline:4px dashed #0d0820aa;outline-offset:-8px}
+.sct button[aria-pressed=true]{background:#ffb81f;color:#0d0820;outline-color:#0d0820;transform:translateY(-4px);box-shadow:0 9px 0 #0006}.sct button:focus-visible{outline:4px solid #4fd6e8;outline-offset:2px}.sct button:disabled{opacity:1;cursor:default}
+.scr{min-height:clamp(72px,13vw,108px);border:4px solid #0d0820;display:grid;grid-template-columns:minmax(0,1fr) auto;background:repeating-linear-gradient(0deg,#0000 0 10px,#0000001f 10px 12px),var(--b);color:var(--f);text-align:center;line-height:1.12;box-shadow:0 5px 0 #0006}.scr>div{display:grid;align-content:center;gap:4px;padding:8px 12px}.scr>i{display:flex;gap:6px;align-items:stretch;justify-content:center;width:74px;margin-right:18px;background:#17131f;border-inline:4px solid #0d0820}.scr>i u{width:8px;background:#fff}.scr b{font-size:clamp(21px,3.4vw,30px)}.scr span{font-size:clamp(19px,2.8vw,24px)}.scr.no{filter:saturate(.45) brightness(.8)}
 .scsay{min-height:1.3em;font-size:25px;line-height:1.3;text-align:center}.scsay b{color:#ffc93c}
 .scb{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px}.scb button{min-height:58px;font-size:23px}
 .scx{list-style:none;margin:0;padding:0;display:grid;gap:6px}.scx li{display:grid;grid-template-columns:auto minmax(0,1fr) auto 3ch;gap:14px;align-items:center;background:var(--c);padding:10px 14px;color:#fff}.scx .nm{font-size:25px;font-weight:700}.scx .pt{font-size:32px;font-weight:700;text-align:right}
 .scqs{display:flex;gap:10px;align-items:start}.scq{display:grid;gap:2px;padding:3px;background:#0d0820;min-width:46px;min-height:20px;align-content:start}.scq div{display:grid;grid-template-columns:repeat(4,8.5px);gap:2px}.scq i{height:7px;background:var(--b)}
-.scd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.scd button{min-height:190px;border:0;background:var(--b);color:#0d0820;box-shadow:inset -6px -6px 0 #0004;display:grid;align-content:center;justify-items:center;gap:10px}.scd b{font:400 clamp(17px,3.2vw,28px)/1.2 Press,VT,monospace}.scd span{font-size:25px}.scd .won,.scd .lost{background:#2a2150;color:#fff1e0}.scd .won b,.scd .won span{color:var(--b)}.scgo{justify-self:center;min-height:56px;padding-inline:30px;font-size:23px}
+
+/* the changing room: three gis on a rail over the mat */
+.scd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:4px solid #0d0820;background:linear-gradient(#874c24 0 0) 0 14px/100% 10px no-repeat,linear-gradient(#5a2f14 0 0) 0 24px/100% 4px no-repeat,repeating-linear-gradient(90deg,#0d0820 0 4px,#0000 4px 33.4%) 0 100%/100% 92px no-repeat,linear-gradient(#0d0820 0 0) 0 calc(100% - 92px)/100% 4px no-repeat,repeating-linear-gradient(0deg,#0000 0 4px,#0002 4px 8px) 0 100%/100% 92px no-repeat,linear-gradient(#4f8f5b 0 0) 0 100%/100% 92px no-repeat,repeating-linear-gradient(90deg,#241a4a 0 28px,#2a1f56 28px 56px)}
+.scd button{min-height:0;border:0;background:none;color:#fff;display:grid;grid-template-rows:auto 92px;justify-items:center;gap:12px;padding:18px 4px 0;box-shadow:none}.scd .scgi{width:min(88%,220px);height:auto;transform-origin:50% 0}.scd button>div{display:grid;gap:8px;align-content:center;text-shadow:3px 3px 0 #0d0820}.scd b{font:400 clamp(13px,3vw,24px)/1.2 Press,VT,monospace}.scd span{font-size:clamp(21px,3vw,27px);font-weight:700;line-height:1}.scd .won span,.scd .on span{color:#ffd65a}.scd .lost .scgi{opacity:.45}.scd button:hover:enabled,.scd button:focus-visible{background:#ffffff1c}
+.scend{display:grid;justify-items:center;gap:8px}.scgo{justify-self:center;min-height:56px;padding-inline:30px;font-size:23px}
 .scp details summary{cursor:pointer;color:#4fd6e8;text-align:center;padding:8px}.scp details p{margin-top:8px;font-size:21px}
-@keyframes scno{0%,100%{translate:0}20%,60%{translate:-7px}40%,80%{translate:7px}}@keyframes scup{from{scale:.9;opacity:.2}}
-@media(prefers-reduced-motion:no-preference){.sct .bad{animation:scno .4s steps(8)}.scr.new{animation:scup .3s steps(5)}}
-@media(max-width:600px){.scm,.sct{gap:5px}.sct button{min-height:19vw;padding:2px}.scr{min-height:19vw;padding:7px 10px}.sclf{grid-template-columns:repeat(4,26px)}.sch{font-size:22px;gap:10px}.sch .scl{width:46px;height:46px}.sctop{flex-wrap:nowrap;gap:8px}.scd{grid-template-columns:minmax(0,1fr);gap:10px}.scd button{min-height:92px;grid-template-columns:1fr auto;align-items:center;justify-items:start;padding-inline:22px}.scx li{grid-template-columns:auto minmax(0,1fr) 3ch;gap:8px 12px}.scx .scqs{grid-column:1/-1;grid-row:2}.scb button{padding-inline:4px}}`;
+@keyframes scsw{0%,100%{rotate:0deg}30%{rotate:3deg}70%{rotate:-3deg}}@keyframes scno{0%,100%{translate:0}20%,60%{translate:-7px}40%,80%{translate:7px}}@keyframes scup{from{scale:.9;opacity:.2}}
+@media(prefers-reduced-motion:no-preference){.sct .bad{animation:scno .4s steps(8)}.scr.new,.scend .scgi{animation:scup .3s steps(5)}.scd button:hover:enabled .scgi{animation:scsw .8s steps(8)}}
+@media(max-width:600px){.scm,.sct{gap:4px}.scgp{padding:9px 8px 20px;gap:12px}.sclf{margin-inline:-12px}.sct button{min-height:19vw;padding:0;border-width:2px;outline-offset:-5px;outline-width:1px}.scr{min-height:19vw;border-width:3px}.scr>div{padding:5px 6px}.scr>i{width:44px;gap:3px;margin-right:8px;border-inline-width:3px}.scr>i u{width:5px}.sch{font-size:22px;gap:10px}.sch .scl{width:46px;height:46px}.sclt i{width:8px}.sclt{gap:7px;padding-inline:9px}.scx li{grid-template-columns:auto minmax(0,1fr) 3ch;gap:8px 12px}.scx .scqs{grid-column:1/-1;grid-row:2}.scb button{padding-inline:4px}}`;
 let styled=false;const style=()=>{if(styled)return;styled=true;document.head.append(Object.assign(document.createElement('style'),{textContent:CSS}))};
 const vars=k=>`--b:${LEVELS[k][1]};--f:${LEVELS[k][2]}`;
-const row=(g,cls='')=>`<div class="scr ${cls}" style="${vars(g.k)}" aria-label="${LEVELS[g.k][0]}"><b>${esc(g.n)}</b><span>${g.t.map(esc).join(', ')}</span></div>`;
-const HEAD=(l=null)=>`<div class="sctop"><h2 class="sch">${LOGO(60)}Sprawl</h2>${l===null?'':`<div class="sclf" data-l="${l}" role="img" aria-label="${l} mistakes left">${Array.from({length:LIVES},(_,k)=>`<i class="${k<l?'':'x'}"></i>`).join('')}</div>`}</div>`;
+const row=(g,cls='')=>`<div class="scr ${cls}" style="${vars(g.k)}" aria-label="${LEVELS[g.k][0]}"><div><b>${esc(g.n)}</b><span>${g.t.map(esc).join(', ')}</span></div><i aria-hidden="true">${'<u></u>'.repeat(g.k+1)}</i></div>`;
+const HEAD=(d=-1)=>`<div class="sctop"><h2 class="sch">${LOGO(60)}Sprawl</h2>${d<0?'':`<span class="scn" style="${kit(d)}">${DIFF[d][0]}</span>`}</div>`;
+const belt=l=>`<div class="sclf scw" role="img" aria-label="${l} mistake${l===1?'':'s'} left"><span class="sclt">${Array.from({length:LIVES},(_,k)=>`<i class="${k<l?'':'x'}"></i>`).join('')}</span></div>`;
 /* the first screen: the three puzzles. states are '', on, won or lost, and busy is the one being opened */
-const menu=(theme,states,busy=-1,foot='')=>`<div class="scp">${HEAD()}<p style="font-size:25px">${theme?`<b style="color:#ffc93c">${esc(theme)}.</b> `:''}Find four groups of four. Four mistakes and you’re out.</p><div class="scd">${DIFF.map(([n,p,c],d)=>{const s=states[d];return`<button type="button" data-d="${d}" class="${s}" style="--b:${c}" ${busy>=0?'disabled':''}><b>${n}</b><span>${busy===d?'Loading…':s==='won'?`Solved, +${p}`:s==='lost'?'Out, 0':s==='on'?'Carry on':`${p} point${p>1?'s':''}`}</span></button>`}).join('')}</div>${foot?`<p class="scsay" style="color:#bdb0e6">${foot}</p>`:''}</div>`;
+const menu=(theme,states,busy=-1,foot='')=>`<div class="scp">${HEAD()}<p style="font-size:25px">${theme?`<b style="color:#ffc93c">${esc(theme)}.</b> `:''}Find four groups of four. Four mistakes and you’re out.</p><div class="scd">${DIFF.map(([n,p],d)=>{const s=states[d];return`<button type="button" data-d="${d}" class="${s}" ${busy>=0?'disabled':''}>${GI(d,220,s!=='lost')}<div><b>${n}</b><span>${busy===d?'Loading…':s==='won'?`Solved, +${p}`:s==='lost'?'Out, 0':s==='on'?'Carry on':`${p} point${p>1?'s':''}`}</span></div></button>`}).join('')}</div>${foot?`<p class="scsay" style="color:#bdb0e6">${foot}</p>`:''}</div>`;
 /* the board. go = {tiles, g: guesses, r: verdicts, groups: the ones this player may see}, and guess(code) resolves to the same shape
-   once the guess has been judged. pts is what solving it earns, back() returns to the three puzzles and done() runs when it's over */
-function Board(box,go,{guess,done,back,pts}={}){
- style();let pick=[],busy=false,say='',order=go.tiles.map((_,i)=>i),fresh=-1;const $=s=>box.querySelector(s);
+   once the guess has been judged. d is the puzzle's place in DIFF, back() returns to the three puzzles and done() runs when it's over */
+function Board(box,go,{guess,done,back,d=0}={}){
+ style();const pts=DIFF[d][1];let pick=[],busy=false,say='',order=go.tiles.map((_,i)=>i),fresh=-1;const $=s=>box.querySelector(s);
  const known=()=>go.groups||[],gone=()=>new Set(known().flatMap(g=>g.i)),left=()=>LIVES-misses(go.r);
  const LEFT=['','one mistake left','two mistakes left','three mistakes left'];
  function draw(){const g=gone(),end=over(go.r),open=order.filter(i=>!g.has(i)),why=known().filter(x=>x.why).sort((a,b)=>a.k-b.k);
-  box.innerHTML=`<div class="scp">${HEAD(left())}<div class="scm">${known().filter(x=>!x.late).map(x=>row(x,x.k===fresh?'new':'')).join('')}${end?known().filter(x=>x.late).map(x=>row(x,'no')).join(''):`<div class="sct" role="group" aria-label="Tiles">${open.map(i=>`<button type="button" data-i="${i}" aria-pressed="${pick.includes(i)}"><span style="--n:${Math.max(4,...go.tiles[i].split(' ').map(w=>w.length))}">${esc(go.tiles[i])}</span></button>`).join('')}</div>`}</div>
-  <p class="scsay" role="status">${end?(solved(go.r)?`Solved. <b>+${pts} point${pts>1?'s':''}</b>`:'Four mistakes. No points this time.'):say}</p>
+  box.innerHTML=`<div class="scp">${HEAD(d)}<div class="scgp" style="${kit(d)}"><div class="scm">${known().filter(x=>!x.late).map(x=>row(x,x.k===fresh?'new':'')).join('')}${end?known().filter(x=>x.late).map(x=>row(x,'no')).join(''):`<div class="sct" role="group" aria-label="Tiles">${open.map(i=>`<button type="button" data-i="${i}" aria-pressed="${pick.includes(i)}"><span style="--n:${Math.max(4,...go.tiles[i].split(' ').map(w=>w.length))}">${esc(go.tiles[i])}</span></button>`).join('')}</div>`}</div>${belt(left())}</div>
+  ${end?`<div class="scend">${GI(d,150,solved(go.r))}`:''}<p class="scsay" role="status">${end?(solved(go.r)?`Solved. <b>+${pts} point${pts>1?'s':''}</b>`:'Four mistakes. No points this time.'):say}</p>${end?'</div>':''}
   ${end?(why.length?`<details><summary>Explain the groups</summary>${why.map(x=>`<p><b>${esc(x.n)}:</b> ${esc(x.why)}</p>`).join('')}</details>`:'')+'<button type="button" class="go scgo" data-a="back">Back to the puzzles</button>':'<div class="scb"><button type="button" data-a="mix">Shuffle</button><button type="button" class="go" data-a="lock">Lock in</button><button type="button" data-a="clear">Clear</button></div>'}</div>`;fresh=-1;
   if(!end)marks()}
  function marks(){for(const b of box.querySelectorAll('.sct button')){const on=pick.includes(+b.dataset.i);b.setAttribute('aria-pressed',on);b.disabled=busy}const l=$('[data-a=lock]');l.disabled=busy||pick.length!==4;l.textContent=busy?'Checking…':'Lock in';$('[data-a=clear]').disabled=busy||!pick.length;$('[data-a=mix]').disabled=busy}
@@ -138,7 +163,7 @@ function draw(){if(!X||!here())return;const box=X.$('sc');style();const id=sets?
  const msg=setErr?'The puzzles didn’t load. Reload the page to try again.':!X.S.synced||!sets?'Loading…':!player()?'Sprawl is for the league’s players.':!id?'Nothing on right now.':bad?.err==='permission-denied'?'Sprawl isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':bad?'Your goes didn’t load. Reload the page to try again.':P.some(p=>!p.loaded)?'Loading…':!ready&&!P.some(p=>p.go)?'Nearly ready. It opens once the host has visited the site.':'';
  const p=msg?null:P[cur],up=p?.go&&p.tiles&&(p.busy||p.go.g.length===p.go.r.length);if(up&&p.busy)return;
  const res=!p&&sets&&X.S.synced&&player()?past():'',s=up?mark(p):JSON.stringify([msg,cur,P.map(q=>[state(q),q.busy]),res]);if(s===sig&&box.firstChild)return;sig=s;
- if(up){box.innerHTML='<div id="scb0"></div>';return Board(X.$('scb0'),view(p),{pts:DIFF[p.d][1],guess:x=>guess(p,x),back:()=>{cur=-1;draw()},done:()=>X.games()})}
+ if(up){box.innerHTML='<div id="scb0"></div>';return Board(X.$('scb0'),view(p),{d:p.d,guess:x=>guess(p,x),back:()=>{cur=-1;draw()},done:()=>X.games()})}
  box.innerHTML=(msg?`<div class="scp">${HEAD()}<p class="lg">${msg}</p></div>`:p?`<div class="scp">${HEAD()}<p class="lg">Loading…</p></div>`:menu(cap(sets[id].theme),P.map(state),P.findIndex(q=>q.busy),P.every(q=>state(q)==='won'||state(q)==='lost')?`Everyone’s results show after ${T().closeText(id)}.`:''))+(res?`<div class="scp" style="margin-top:44px">${res}</div>`:'')}
 /* the line and dot for the Games page */
 const status=()=>{const id=sets?current():'',off=P.some(p=>p.err==='permission-denied');if(!player()||off||!id||P.some(p=>!p.loaded)||!(ready||P.some(p=>p.go)))return{on:false,text:off?'Not switched on yet':id&&P.length&&P.every(p=>p.loaded)?'Nearly ready':'Nothing on right now'};const n=P.filter(p=>p.go&&over(p.go.r)).length;return n===3?{on:false,text:'Played'}:{on:true,text:P.some(p=>p.go)?`${3-n} to play`:'Ready to play'}};
