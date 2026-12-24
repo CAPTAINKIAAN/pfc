@@ -6,4 +6,10 @@ A free, fan-made fantasy UFC league for friends. All money is pretend. Not conne
 - `cloud.js`: connects the site to Firebase
 - `data/ufc.json`: rankings, fighters, fight cards, odds and results
 
-Flags are from [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+## Credits
+
+Built with Claude.
+
+- Flags: [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis, MIT License, turned into pixel art
+- Fonts: Press Start 2P (Copyright 2012 The Press Start 2P Project Authors) and VT323 (Copyright 2011 The VT323 Project Authors), both under the [SIL Open Font License 1.1](https://openfontlicense.org)
+- Fight data: UFC.com, ESPN and Wikipedia

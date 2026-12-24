@@ -234,18 +234,9 @@ body[data-view=home] #scene{height:clamp(560px,86vh,860px)}
 </section>
 <section data-v="credits" class="band">
 <style>
-#crd{max-width:760px;margin:0 auto;text-align:center;display:grid;gap:34px}#crd h2{font-size:clamp(24px,4vw,36px);color:#ffc93c;text-shadow:3px 3px 0 #a83d6e}#crd h3{color:var(--blue);font-size:22px;margin-bottom:8px}#crd p{margin-inline:auto;text-wrap:balance}#crd .bigc{font:24px/1.5 Press,monospace}#crd a{color:inherit;text-underline-offset:4px}#crd small{display:block;color:var(--soft);font-size:19px}
+#crd{max-width:760px;margin:0 auto;text-align:center;display:grid;gap:34px}#crd h2{font-size:clamp(24px,4vw,36px);color:#ffc93c;text-shadow:3px 3px 0 #a83d6e}#crd h3{color:var(--blue);font-size:22px;margin-bottom:8px}#crd p{margin-inline:auto;text-wrap:balance}#crd .bigc{font:clamp(22px,3.4vw,32px)/1.9 Press,monospace}#crd a{color:inherit;text-underline-offset:4px}#crd small{display:block;color:var(--soft);font-size:19px}
 </style>
-<div id="crd"><h2>Credits</h2>
-<div><h3>Created by</h3><p class="bigc">kiaanocus</p><small>Idea, rules and design</small></div>
-<div><h3>Built with</h3><p>Claude, by Anthropic<small>Code, pixel art and writing</small></p></div>
-<div id="crp"></div>
-<div><h3>Fight data</h3><p>UFC.com, ESPN and Wikipedia<small>Rankings, records, fight cards, results and odds</small></p></div>
-<div><h3>Fonts</h3><p>Press Start 2P by CodeMan38<br>VT323 by Peter Hull<small>Both under the SIL Open Font License</small></p></div>
-<div><h3>Flags</h3><p><a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> by Panayiotis Lipiridis<small>MIT License, turned into pixel art</small></p></div>
-<div><h3>Runs on</h3><p>GitHub Pages and Google Firebase</p></div>
-<p class="soft">Pop Fighting Championship is a free fan-made game. All money is pretend. It isn’t connected with or endorsed by the UFC, ESPN or bet365.</p>
-<p class="bigc" style="color:#ffc93c">Thanks for playing!</p></div></section>
+<div id="crd"><h2>Credits</h2><div><h3>Created by</h3><p class="bigc">kiaanocus<br>zacocus<br>nigelocus</p></div></div></section>
 </main>
 <footer class="band" style="font-size:18px;color:var(--soft)"><div class="row" style="justify-content:space-between"><span>A free fan-made game. All money is pretend. Not connected with the UFC, ESPN or bet365.</span><button id="hostgo" hidden>Host sign in</button></div></footer>
 
@@ -453,7 +444,7 @@ function draw(){
  $('setup').hidden=!(ready&&!S.league&&S.owner);$('jumbo').hidden=!S.league;{const v=document.body.dataset.view;$('app').hidden=!['home','credits'].includes(v)&&(!ready||!S.league&&v!=='profile')}$('openset').hidden=!(S.owner&&S.league);
  if(ready&&S.synced)note(S.userErr?'Accounts aren’t switched on yet. The host needs to publish the latest security rules in Firebase.':!S.league&&!S.owner?'The host hasn’t set up a league yet. You can still log in and set up your profile.':'');
  if(S.synced)joinBox();if(!S.league){upcoming();return profile()}
- clockSig();arena();pool();teams();events();table();market();shop();put('crp',S.managers.length?`<h3>Starring</h3><p>${S.managers.map(m=>fancy(m.id)).join('<br>')}</p>`:'');syncChats();profile();syncOffers();runDeals();
+ clockSig();arena();pool();teams();events();table();market();shop();syncChats();profile();syncOffers();runDeals();
 }
 function arena(){
  const on=live(),c=S.cur,run=going(),f=BY[c?.lot],up=queueNow(),full=S.managers.length>1&&S.managers.every(m=>!purse(m.id,S.sales,cfg).slots);
