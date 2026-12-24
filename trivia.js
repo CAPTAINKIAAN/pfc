@@ -1,7 +1,7 @@
 /* Deep Cut: the weekly UFC trivia game. Five rounds, 30 seconds each, and less famous right answers score more.
    data/trivia.json holds the question sets, each named after the Sunday it closes. data/trivia-names.json lists every UFC fighter, best known first.
    Each floor of the lift is a moment that fits the set's theme, drawn in moments.js.
-   trivia/{set}_{player} is one player's go, hidden from everyone else until the set closes. The host's page then copies everyone's answers and the league point into league/trivia */
+   trivia/{set}_{player} is one player's go, hidden from everyone else until the set closes. The host's page then copies everyone's answers and the league points into league/trivia */
 (function(root){
 const ROUNDS=5,SECS=30,RANGE=['10 to 28','29 to 46','47 to 64','65 to 82','83 to 100'];
 
@@ -29,8 +29,9 @@ function Finder(list){
 const points=(q,n)=>{const k=n?q.a.indexOf(n):-1;return k<0?0:q.a.length<2?100:Math.round(10+90*k/(q.a.length-1))};
 const total=(qs,a)=>qs.reduce((t,q,k)=>t+points(q,a?.[k]),0);
 const floorOf=p=>p?Math.min(4,Math.floor((p-10)/18.01)):-1;
-/* one league point for the best total. A tie at the top gives one each, someone who plays alone gets it, and nobody scores with 0 */
-const award=tot=>{const l=Object.entries(tot),top=Math.max(0,...l.map(x=>x[1]));return top?Object.fromEntries(l.filter(x=>x[1]===top).map(([m])=>[m,1])):{}};
+/* league points for the best totals: 5 for first, 3 for second, 1 for third. Tied players share the higher place and the next one is skipped. A total of 0 earns nothing */
+const PLACES=[5,3,1];
+const award=tot=>{const l=Object.entries(tot);return Object.fromEntries(l.map(([m,t])=>[m,t?PLACES[l.filter(x=>x[1]>t).length]||0:0]).filter(x=>x[1]))};
 const winners=(qs,a)=>award(Object.fromEntries(Object.entries(a).map(([m,l])=>[m,total(qs,l)])));
 /* league points this season, from what the host's page saved */
 const won=(doc,sid)=>{const o={};for(const w of Object.values(doc?.weeks||{}))if(w.s===sid)for(const[m,p]of Object.entries(w.w||{}))o[m]=(o[m]||0)+p;return o};
@@ -74,10 +75,11 @@ function clock(){const c=X.$('dcclock');if(!c||busy)return clearInterval(tick);c
 const answersOf=id=>X.S.trivia?.weeks?.[id]?.a||got[id]?.a;
 async function fetchSet(id){const o={};await Promise.all(X.S.managers.map(async m=>{const s=await X.db().doc(`trivia/${id}_${m.id}`).get();if(s.metadata?.fromCache)throw new Error('offline');if(s.exists)o[m.id]=s.data().a||[]}));return o}
 async function need(id){if(answersOf(id)||got[id]?.busy||got[id]?.wait>Date.now())return;got[id]={busy:true};try{got[id]={a:await fetchSet(id)}}catch(e){console.warn('trivia',e);got[id]={err:true,wait:Date.now()+30000}}sig='';draw()}
-/* host only: saves each closed set's answers and its league point, once. If a list of right answers is corrected later, the point is worked out again */
+/* host only: saves each closed set's answers and league points, once. If a list of right answers or the points are changed later, they're worked out again */
+const sum1=o=>Object.entries(o||{}).map(x=>x.join()).sort().join('|');
 async function settle(){if(settling||!X.S.owner||!X.S.triviaIn||!X.hostFree()||Date.now()<holdTill)return;const c=X.cfg();if(!c.season)return;settling=true;
  try{await loadSets();if(!sets)return;const old=X.S.trivia?.weeks||{},add={};
-  for(const id of closed()){const w=old[id];if(w){if(w.s===X.sid()){const v=winners(sets[id].q,w.a||{});if(Object.keys(v).sort().join()!==Object.keys(w.w||{}).sort().join())add[id]={...w,w:v}}continue}
+  for(const id of closed()){const w=old[id];if(w){if(w.s===X.sid()){const v=winners(sets[id].q,w.a||{});if(sum1(v)!==sum1(w.w))add[id]={...w,w:v}}continue}
    if(id<c.season.start)continue;const a=await fetchSet(id);add[id]={s:X.sid(),a,w:winners(sets[id].q,a)}}
   if(Object.keys(add).length&&X.hostFree())await X.db().doc('league/trivia').set({weeks:{...X.S.trivia?.weeks,...add}})}
  catch(e){console.warn('trivia',e);holdTill=Date.now()+60000}finally{settling=false}}
@@ -96,7 +98,7 @@ const CSS=`#dc h2{font-size:clamp(28px,5vw,44px);color:#ffc93c;text-shadow:4px 4
 const qs=()=>sets[current()].q,sum=()=>total(qs(),go?.a);
 const V={
  lobby:()=>{const id=current();return`<h2>Deep Cut</h2><p class="lg gd1">This set: ${X.esc(sets[id].theme)}</p><p class="lg">Everyone can name the headliner. Can you name the guy from the early prelims?</p><button type="button" class="go" data-dc="next">Play</button>
-  <ul class="dcr"><li>${ROUNDS} rounds, ${SECS} seconds each. Name one UFC fighter who fits.</li><li>The less famous your fighter, the deeper the lift goes: 10 points at the top, 100 at the bottom. Each floor is a moment from ${X.esc(sets[id].theme)}.</li><li>One answer a round. A wrong fighter scores 0, but a spelling mistake never costs you.</li><li>The best total wins <b class="gd1">1 league point</b>. A tie at the top gives 1 each.</li><li>You get one go. It closes on ${closeText(id)}, UK time.</li></ul>`},
+  <ul class="dcr"><li>${ROUNDS} rounds, ${SECS} seconds each. Name one UFC fighter who fits.</li><li>The less famous your fighter, the deeper the lift goes: 10 points at the top, 100 at the bottom. Each floor is a moment from ${X.esc(sets[id].theme)}.</li><li>One answer a round. A wrong fighter scores 0, but a spelling mistake never costs you.</li><li>First place wins <b class="gd1">5 league points</b>, second wins 3 and third wins 1. If you tie, you both get the higher place’s points.</li><li>You get one go. It closes on ${closeText(id)}, UK time.</li></ul>`},
  ready:()=>`<h3>Round ${(go?.a||[]).length+1} of ${ROUNDS}</h3><p class="lg">The clock starts when you see the question. Leaving or reloading the page won’t stop it.</p><button type="button" class="go" data-dc="start" ${busy?'disabled':''}>${busy?'Getting the question…':'Show the question'}</button>`,
  play:()=>`<h3>Round ${go.n} of ${ROUNDS}</h3><p id="dcq">${X.esc(qs()[go.n-1].q)}</p>${busy?'<p class="lg">Saving your answer…</p>':`<div id="dcclock"><div><i></i></div><b></b></div><form id="dcf"><input id="dca" aria-label="Fighter’s name" placeholder="Fighter’s name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60"><button class="go">Lock in</button></form><div id="dcask"></div>`}`,
  after:()=>{const k=shown-1,q=qs()[k],n=go.a[k],p=points(q,n),f=floorOf(p),last=shown===ROUNDS;return`<h3>${p?X.esc(sets[current()].floors[f][1]):n?'Not on the list':'Out of time'}</h3><div class="dcs ${p?'gd1':''}">${p}</div><p class="lg">${!n?'No answer locked in.':p?`${X.esc(n)} counts. ${f===4?'That’s a deep cut.':f===0?'Everyone knows that one.':''}`:`${X.esc(n)} doesn’t fit this one.`}</p><p class="soft">${X.esc(q.q)}</p><p>Total so far: <b class="gd1">${sum()}</b></p><button type="button" class="go" data-dc="on">${last?'See your total':'Next round'}</button>`},
@@ -105,7 +107,7 @@ function results(){const l=closed().filter(id=>sets[id]);if(!l.length)return'';i
  if(!a){need(id);return head+`<p class="soft">${got[id]?.err?'The results didn’t load. They’ll be tried again shortly.':'Loading the results…'}</p>`}
  const who=Object.keys(a).map(m=>({m,a:a[m],t:total(Q,a[m])})).sort((x,y)=>y.t-x.t),rec=X.S.trivia?.weeks?.[id],w=rec?rec.w||{}:X.cfg().season&&id>=X.cfg().season.start?winners(Q,a):{};
  if(!who.length)return head+'<p>Nobody played this one.</p>';
- return head+`<ol class="dck">${who.map(x=>`<li class="${w[x.m]?'win':''}" style="--c:${X.mcol(x.m)}">${X.av(x.m,40)}<span class="nm">${X.plink(x.m)}</span>${w[x.m]?'<span>+1 league point</span>':''}<b class="num">${x.t}</b></li>`).join('')}</ol>${Q.map((q,k)=>`<div class="dcd"><p class="lg">${X.esc(q.q)}</p><ul>${who.map(x=>{const n=x.a[k],p=points(q,n);return`<li class="${p?'':'z'}"><span>${X.esc(X.mname(x.m))}</span><span>${n?X.esc(n):'No answer'}</span><b class="num">${p}</b></li>`}).join('')}<li class="top"><span>Deepest cut</span><span>${X.esc(q.a.at(-1))}</span><b class="num">100</b></li></ul><details><summary>All ${q.a.length} answers</summary><p>${q.a.map(n=>`${X.esc(n)} ${points(q,n)}`).join(', ')}</p></details></div>`).join('')}`}
+ return head+`<ol class="dck">${who.map(x=>`<li class="${w[x.m]&&x.t===who[0].t?'win':''}" style="--c:${X.mcol(x.m)}">${X.av(x.m,40)}<span class="nm">${X.plink(x.m)}</span>${w[x.m]?`<span>+${w[x.m]} league point${w[x.m]>1?'s':''}</span>`:''}<b class="num">${x.t}</b></li>`).join('')}</ol>${Q.map((q,k)=>`<div class="dcd"><p class="lg">${X.esc(q.q)}</p><ul>${who.map(x=>{const n=x.a[k],p=points(q,n);return`<li class="${p?'':'z'}"><span>${X.esc(X.mname(x.m))}</span><span>${n?X.esc(n):'No answer'}</span><b class="num">${p}</b></li>`}).join('')}<li class="top"><span>Deepest cut</span><span>${X.esc(q.a.at(-1))}</span><b class="num">100</b></li></ul><details><summary>All ${q.a.length} answers</summary><p>${q.a.map(n=>`${X.esc(n)} ${points(q,n)}`).join(', ')}</p></details></div>`).join('')}`}
 function draw(){if(!X||!here())return;const box=X.$('dc');if(!box._on){box._on=true;const s=document.createElement('style');s.textContent=CSS;document.head.append(s)}
  const id=sets?current():'',msg=setErr?'The questions didn’t load. Reload the page to try again.':!X.S.synced||!sets?'Loading…':!player()?'Deep Cut is for the league’s players.':!id?'No game is on right now. A new set of questions will show up here when it’s ready.':goErr==='permission-denied'?'Deep Cut isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':goErr?'Your game didn’t load. Reload the page to try again.':!loaded||!find?'Loading…':'';
  const p=msg?'':phase(),res=sets&&X.S.synced&&player()&&!['play','after','ready'].includes(p)?results():'',g=JSON.stringify([msg,p,busy,shown,go?.n,go?.a,id,res,X.S.me&&X.pic(X.S.me)]);if(g===sig&&box.firstChild)return;sig=g;clearInterval(tick);
