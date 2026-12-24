@@ -160,5 +160,8 @@ const paint=()=>{const g=cv.getContext('2d'),r=(c,x,y,w,h)=>{g.fillStyle=c;g.fil
  if(f.champ)for(const[i,c]of[[0,'#8a5a10'],[1,'#ffd95a'],[2,'#e0a91f']]){g.strokeStyle=c;g.strokeRect(i+.5,i+.5,W-1-2*i,H-1-2*i)}};
 const loop=n=>{if(!on)return;if(!cv?.isConnected||!cv.getClientRects().length){on=false;return}requestAnimationFrame(loop);if(n-last<72)return;last=n;t++;flash=flash.filter(p=>p.n-->0);if(Math.random()<(f.state==='on'?.5:.25))flash.push({x:Math.round(Math.random()*W),y:Math.round(30+Math.random()*36),n:2});paint()};
 /* f: {a:{id,nat},b:{id,nat},champ,state,win}. fresh starts the walk-in again */
-window.Faceoff={W,H,sprite:(id,side)=>figure(id,side).c,has:id=>!!LOOK[id],show(c,d,fresh){cv=c;f=d;if(fresh){t=0;flash=[]}paint();if(!on&&!still){on=true;requestAnimationFrame(loop)}}};
+window.Faceoff={W,H,sprite:(id,side)=>figure(id,side).c,has:id=>!!LOOK[id],
+ /* one fighter on his own, for the Teams tab. Canvas is 108 by 158, so the tallest men fit */
+ portrait(c,id){const g=c.getContext('2d'),r=(k,x,y,w,h)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};r('#140c32',0,0,108,158);for(let y=67;y<133;y++)for(let x=0;x<108;x++)if((x+y)%8===0||(x-y+800)%8===0)r('#2f2668',x,y,1,1);r('#3a3350',0,66,108,1);r('#cfc5e0',0,133,108,25);r('#a99cc4',0,133,108,2);for(let i=-4;i<5;i++){const w=Math.round(42*Math.sqrt(1-(i/4.6)**2));r('#8f82b0',52-w,151+i,w*2,1)}g.drawImage(figure(id,'a').c,0,0)},
+ show(c,d,fresh){cv=c;f=d;if(fresh){t=0;flash=[]}paint();if(!on&&!still){on=true;requestAnimationFrame(loop)}}};
 })();

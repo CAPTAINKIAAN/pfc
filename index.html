@@ -151,7 +151,7 @@ body[data-view=home] #scene{height:clamp(560px,86vh,860px)}
 #tl .f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;height:auto;min-height:56px;padding:8px 12px;border:0;background:none;box-shadow:none;color:inherit;text-align:left;font-size:21px;line-height:1.1;cursor:pointer}
 #tl .f:hover,#tl .f[aria-expanded=true]{background:#33266b}#tl .f:focus-visible{outline-offset:-3px}#tl .f .fn{display:block;font-size:17px;color:var(--soft);font-weight:400}#tl .f b{overflow-wrap:anywhere}
 #tl .f .mt{font-size:18px;text-align:right;color:var(--soft)}#tl .f .mt b{display:block;color:var(--ink);font-size:21px}#tl .f .ch{color:#ffc93c}#tl .f .nx{color:var(--blue);white-space:nowrap}
-#tl .more{background:#33266b;border-left:6px solid var(--c);padding:12px 16px;margin-top:6px}#tl .more p+p{margin-top:4px}
+#tl .more{background:#33266b;border-left:6px solid var(--c);padding:12px 16px;margin-top:6px;display:flex;gap:18px;align-items:center}#tl .more canvas{box-sizing:content-box;width:216px;height:316px;flex:none;image-rendering:pixelated;border:3px solid #15102c}#tl .more>div{min-width:0}@media(max-width:699px){#tl .more{padding:10px 12px;gap:12px}#tl .more canvas{width:135px;height:197.5px;border-width:2px}}#tl .more p+p{margin-top:4px}
 @media(max-width:760px){#tl .r{gap:0 6px}#tl .hd>div{padding:7px;grid-template-columns:minmax(0,1fr);gap:3px;align-content:start}#tl .hd .av,#tl .hd .ttl{display:none}#tl .hd .who{font-size:21px}#tl .hd .pt{font-size:24px}#tl .hd .mo{font-size:17px;grid-column:auto}#tl .f{grid-template-columns:minmax(0,1fr);padding:8px 7px;min-height:76px;font-size:20px;align-content:start}#tl .f .mt{text-align:left;font-size:17px}#tl .f .mt b{display:inline;font-size:18px}#tl li.no,#tl li.sub{padding:8px 7px;overflow-wrap:anywhere}
 #tl.many{overflow-x:auto}#tl.many .r{grid-template-columns:repeat(var(--n),112px)}#tl.many .hd{position:static}#tl.many .more{position:sticky;left:0;width:calc(100vw - 32px)}}
 .join{background:var(--card);padding:18px;margin-top:16px}
@@ -327,7 +327,7 @@ body.barred{padding-bottom:130px}body.barred #toast{bottom:150px}body.mine #jumb
 <script src="graphs.js?v=21af7569"></script>
 <script src="emblem.js?v=2c999265"></script>
 <script src="looks.js?v=9df24a14"></script>
-<script src="faceoff.js?v=7be9f9e9"></script>
+<script src="faceoff.js?v=4c0818e4"></script>
 <script src="live.js?v=82ce7c63"></script>
 <script src="pixel.js?v=3f31a825"></script>
 <script>
@@ -547,7 +547,7 @@ let tOpen='';function teams(){
  const tile=x=>{const w=x.name.split(' '),j=/^(jr|sr|ii|iii)\.?$/i.test(w[w.length-1])?2:1,last=w.splice(-j).join(' '),r=rk(x.id),n=next(x.id),h=sn[x.id],mu=h?multOf(h+1,cfg):1;
   return`<li><button type="button" class="f" id="tf-${esc(x.id)}" data-f="${esc(x.id)}" aria-expanded="${tOpen===x.id}"><span>${w.length?`<span class="fn">${esc(w.join(' '))}</span>`:''}<b>${esc(last)}</b></span><span class="mt"><b>${P[x.m+'|'+x.id]||0} pts</b> ${[r===0?'<span class="ch">Champ</span>':r<99?'#'+r:'',mu>1?`<span class="ch">×${mu}</span>`:'',n?`<span class="nx">${esc(short(ukDay(n.date)))}</span>`:''].filter(Boolean).join(' ')}</span></button></li>`};
  const more=d=>{const x=S.sales.find(x=>x.id===tOpen);if(!x||!M(x.m)||divOf(x)!==d)return'';const f=BY[x.id],n=next(x.id),b=n&&hasFight(n,x.id),v=b&&(slug(b.a)===x.id?b.b:b.a);
-  return`<div class="more" style="--c:${mcol(x.m)}"><p><b>${esc(x.name)}</b>, ${esc(mname(x.m))}’s team</p><p>${[`Bought for $${+x.price||0}`,f?.tag,f?.rec&&'Record '+f.rec].filter(Boolean).map(esc).join('. ')}.</p><p>${n?`Fights ${esc(v)} on ${esc(cardWhen(n.date).split('. ')[0])}`:'No fight booked'}.</p>${hotText(sn[x.id])}</div>`};
+  return`<div class="more" style="--c:${mcol(x.m)}"><canvas id="tl-c" width="108" height="158" role="img" aria-label="Arcade drawing of ${esc(x.name)}"></canvas><div><p><b>${esc(x.name)}</b>, ${esc(mname(x.m))}’s team</p><p>${[`Bought for $${+x.price||0}`,f?.tag,f?.rec&&'Record '+f.rec].filter(Boolean).map(esc).join('. ')}.</p><p>${n?`Fights ${esc(v)} on ${esc(cardWhen(n.date).split('. ')[0])}`:'No fight booked'}.</p>${hotText(sn[x.id])}</div></div>`};
  const by=d=>m=>{const l=own[m.id].filter(x=>divOf(x)===d).sort((a,b)=>rk(a.id)-rk(b.id)||b.price-a.price),k=d==='Other'?0:cfg.perdiv-l.length;return l.map(tile).join('')+(k>0?`<li class="no">Needs ${k}${l.length?' more':''}</li>`:'')};
  const picks=m=>S.rentals.filter(x=>x.m===m.id).map(x=>`<li class="sub">${esc(x.name)}<small>${esc((S.events.find(e=>e.id===x.e)?.name||'Past event').split(':')[0])}</small></li>`).join('');
  const extra=m=>[['Card money',K[m.id]],['Bounties',bp(m.id)]].filter(x=>x[1]).map(([t,v])=>`<li class="sub"><b class="num">${v} pts</b><small>${t}</small></li>`).join('');
@@ -555,6 +555,7 @@ let tOpen='';function teams(){
  const extraRow=(t,f)=>ms.some(f)?row(t,f):'',other=S.sales.some(x=>divOf(x)==='Other');
  $('tl').style.setProperty('--n',ms.length||1);$('tl').classList.toggle('many',ms.length>3);
  put('tl',!ms.length?'<p class="soft">Nobody has joined yet.</p>':`<div class="r hd">${ms.map(head).join('')}</div>`+[...ROUNDS,...(other?['Other']:[])].map(d=>row(d,by(d),more(d))).join('')+extraRow('PPV picks',picks)+extraRow('Extra points',extra));
+ if($('tl-c'))window.Faceoff?.portrait($('tl-c'),tOpen);
 }
 const links=id=>{const f=FEED.events.find(x=>x.id===id);return f?`<br><small>Card: ${[['UFC.com',f.ufc],['ESPN',f.espn]].filter(x=>x[1]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join(', ')}</small>`:''};
 const METH={ko:'KO/TKO',sub:'Submission',dec:'Decision',dq:'Disqualification'};
@@ -905,7 +906,7 @@ const joinBox=()=>{const add=adding(),inn=loggedIn(),ask=inn&&!!S.league&&!M(S.m
  if(ask){const open=joinable();$('jlt').textContent=open?`You’re logged in as ${S.users[S.me].name}. Join ${cfg.name} before the auction starts.`:`You’re logged in as ${S.users[S.me].name}. This league’s auction has already started, so you can watch and join the next one.`;$('jlgo').hidden=!open}
  $('youare').hidden=!inn;put('youare',inn?`You’re logged in as <b>${esc(mname(S.me))}</b>. <a class="pl" href="#profile">Your profile</a> <button id="switch">Log out</button>`:'')};
 $('youare').onclick=e=>{if(e.target.id==='switch')logOut()};
-$('tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){tOpen=tOpen===b.dataset.f?'':b.dataset.f;return teams()}if(b.dataset.rm)twice(b,'Tap again to remove',()=>run(()=>live()?toast('Finish the current lot first.'):[...S.rentals,...S.stakes].some(x=>x.m===b.dataset.rm)?toast('This player has PPV picks or card money on record.'):League.remove(b.dataset.rm)))};
+$('tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){tOpen=tOpen===b.dataset.f?'':b.dataset.f;teams();return $('tl').querySelector('.more')?.scrollIntoView({block:'nearest'})}if(b.dataset.rm)twice(b,'Tap again to remove',()=>run(()=>live()?toast('Finish the current lot first.'):[...S.rentals,...S.stakes].some(x=>x.m===b.dataset.rm)?toast('This player has PPV picks or card money on record.'):League.remove(b.dataset.rm)))};
 
 
 /* ---------- event editor ---------- */
