@@ -139,18 +139,19 @@ function man(f0,side,pose=''){const f={...(f0||GEN[side])},choke=pose==='choke',
  if(ink.belly===1)glyph(['..#####...###','.#######.#..#','##.####.#####','.#.....#..#.#','###.###.#.##.'],X(43),Y(62));if(ink.belly===3)glyph(['...#...','..###..','.#####.','#######','#.###.#','#######','.##.##.','.#####.','..###..'],X(56),Y(58));if(ink.belly===2)glyph(['.#.#.','..#..','.###.','..#..','#.#.#','..#..'],X(51),Y(62));
  /* trunks */
  const T=new Lay(112,156),[tc,tt]=f.sh,ts=mixc(tc,'#08081a',tc[1]>'c'&&tc[3]>'c'?.24:.4),short=f.shp==='short'?6:0;
+ /* a print from prints.js replaces the plain colour of his shorts; the folds stay as shade */
+ const pr=f.print&&window.Prints?.has(f.print)?window.Prints.cut(f.print):null,wear=A=>{if(!pr)return;const g=A.g.getImageData(0,0,112,156),q=g.data,a=pr.getContext('2d').getImageData(0,0,pr.width,pr.height).data,S=[1,3,5].map(i=>parseInt(ts.slice(i,i+2),16)),y0=Math.round(Y(77));for(let y=0;y<156;y++)for(let x=0;x<112;x++){const i=(y*112+x)*4;if(!q[i+3])continue;const j=(((y-y0)%pr.height+pr.height)%pr.height*pr.width+x)*4,k=S.every((v,n)=>v===q[i+n])?.68:1;for(let n=0;n<3;n++)q[i+n]=a[j+n]*k}A.g.putImageData(g,0,0)};
  T.f(tc,sit?p('M',[33-fat*5,77],'L',[63+fat*7,77],'L',[66+fat*5,92],'L',[32-fat*4,92],'Z'):kneel?p('M',[33-fat*5,77],'L',[63+fat*7,77],'C',[67+fat*3,82],[71,87],[73,93],'L',[62,99],'L',[56,94],'L',[52,100],'L',[37,95],'C',[33,88],[32,82],[33-fat*5,77],'Z'):p('M',[33-fat*5,77],'L',[63+fat*7,77],'C',[66+fat*3,86],[71,93],[73,100-short],'L',[58,102-short],'L',[51,90],'L',[45,102.5-short],'L',[27,99-short],'C',[29,91],[31,84],[33-fat*5,77],'Z'));
  T.f(ts,p('M',[33-fat*5,77],'L',[40,77],'C',[38,88],[36,94],[35,101],'L',[26,99],'Z'),c).f(ts,p('M',[51,84],'L',[55,90],'L',[62,103],'L',[57,103],'L',[50,92],'Z'),c).s(ts,p('M',[46,92],'L',[51,86]),1.2,c);
  const tr=(fn)=>{const g=T.g.getImageData(0,0,112,156),q=g.data,n=[1,3,5].map(i=>parseInt(tt.slice(i,i+2),16));for(let y=0;y<156;y++)for(let x=0;x<112;x++){const i=(y*112+x)*4;if(q[i+3]&&fn(x,y,y-Y(77)))[q[i],q[i+1],q[i+2]]=n}T.g.putImageData(g,0,0)};
  if(f.shp==='slash')tr((x,y)=>{const n=hash((x+y*2)>>3,y>>1,5);return n<.24&&(y&1)});if(f.shp==='fleck')tr((x,y,r)=>(x<X(39)||x>X(63))&&hash(x>>1,y,2)<.3);if(f.shp==='stars')tr((x,y,r)=>{const u=(x+(Math.floor(r/7)%2)*4+80)%9,v=((r|0)+70)%7;return r>5&&(u===3&&v>1&&v<5||v===3&&u>1&&u<5)});
- /* a print from prints.js, worn as his shorts: the folds stay as shade on top */
- const pr=f.print&&window.Prints?.has(f.print)?window.Prints.cut(f.print):null;if(pr){const g=T.g.getImageData(0,0,112,156),q=g.data,a=pr.getContext('2d').getImageData(0,0,pr.width,pr.height).data,S=parseInt(ts.slice(1,3),16);for(let y=0;y<156;y++)for(let x=0;x<112;x++){const i=(y*112+x)*4;if(!q[i+3])continue;const j=(((y-Math.round(Y(77))+pr.height)%pr.height)*pr.width+x%pr.width)*4,k=q[i]===S?.68:1;for(let n=0;n<3;n++)q[i+n]=a[j+n]*k}T.g.putImageData(g,0,0)}
+ wear(T);
  T.f(f.shp==='plain'?tt:tc==='#eceaf0'?'#20202c':'#15131c',p('M',[33-fat*5,77],'L',[63+fat*7,77],'L',[64+fat*7,81],'L',[32-fat*5,81],'Z'),c);if(f.shp==='band')tr((x,y,r)=>r>=1&&r<4&&(x+(y&1))%2===0&&(x<X(43)||x>X(60)));
  if(!kneel&&!sit)T.s(mixc(tc,tc[1]>'c'&&tc[3]>'c'?'#000000':'#ffffff',.3),p('M',[28,98-short],'L',[45,101-short]),1,c).s(mixc(tc,tc[1]>'c'&&tc[3]>'c'?'#000000':'#ffffff',.3),p('M',[58,100.6-short],'L',[72,98.6-short]),1,c);
  if(f.hurt>1)B.e(mixc(b,'#5a1f6e',.3),X(41),Y(63),4,3,c).e(mixc(b,'#5a1f6e',.42),X(41),Y(63),2,1.4,c);
  L.put(B.line(INK));L.put(T.line(INK));
  /* sitting: the near leg, with the shorts over the thigh */
- const thigh=(kx,ky,fx,fy)=>{const hx=X(43),hy=Y(82)+2;limb([[hx,hy,kx,ky,8.4*lm,5.8*lm],[kx,ky,fx,fy,6*lm,3.3]],{fx:A=>{if(ink.legs)inkOn(A,1,ky)}});const u=hx+(kx-hx)*.55,v=hy+(ky-hy)*.55;limb([[hx,hy,u,v,8.8*lm,8.2*lm]],{c:[tc,ts,0]});foot(fx,fy+1,[b,s,h])};
+ const thigh=(kx,ky,fx,fy)=>{const hx=X(43),hy=Y(82)+2;limb([[hx,hy,kx,ky,8.4*lm,5.8*lm],[kx,ky,fx,fy,6*lm,3.3]],{fx:A=>{if(ink.legs)inkOn(A,1,ky)}});const u=hx+(kx-hx)*.55,v=hy+(ky-hy)*.55;limb([[hx,hy,u,v,8.8*lm,8.2*lm]],{c:[tc,ts,0],fx:wear});foot(fx,fy+1,[b,s,h])};
  if(sit&&!choke)thigh(X(76),125,X(84),146);if(caught||choke)part('body');
  /* neck, head */
  head2(L,Math.round(X(48)-14+(low||caught?3:0)),Math.round(Y(35.5)-31+(low||pose==='rub'?5:caught?-1:0)),f,caught?t.map(q=>mixc(q,'#c8283c',pose==='tap'?.34:.26)):t);if(caught||choke)part('head');

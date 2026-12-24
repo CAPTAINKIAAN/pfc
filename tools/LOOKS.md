@@ -20,6 +20,16 @@ Face-offs show arcade-style, full-body 8-bit fighters. `faceoff.js` does the dra
 5. `node tools/preview.mjs /tmp/preview.png id id ...` draws them (needs Playwright). Compare with the photos: hair, beard, skin tone, build, tattoos, shorts. Fix and repeat.
 6. `node tools/looks.mjs stamp`, so browsers fetch the new files.
 
+## Custom shorts
+
+Some men have their own custom fight shorts. If he does, he wears them here too, and the same print is a free profile banner.
+
+1. Search UFC.com for his "Unrivaled" fight shorts and look at a photo of the shorts themselves. If you can't find one, or aren't sure they're his, leave it: `sh` and `shp` are enough.
+2. Add a drawing to `ART` in `prints.js`, in the colours and main motif of the real shorts. Draw it from scratch. No logos, sponsors, names or copied photos.
+3. Add a line to `CUT` (which piece goes on his shorts) and add him to the END of `LIST`. Never reorder `LIST`: players' saved banners are numbers in it.
+4. Add `print:'name'` to his line in `looks.js`. Keep `sh` and `shp`, which are used if the print doesn't load.
+5. Check, preview and stamp as above. The gloves show the corner, so the shorts can be any colour.
+
 ## Words
 
 - `t` skin: pale, fair, tan, olive, brown, dark

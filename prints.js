@@ -153,6 +153,8 @@ const cache={};
 const draw=(id,w,h,u=Math.max(1,Math.min(h,96)/60))=>{const k=[id,w,h,u].join();if(cache[k])return cache[k];const p=new Px(w,h,u);ART[id](p);return cache[k]=p.c};
 /* a piece the size of a pair of shorts, for the fighter himself: [design width, left edge] */
 const CUT={pereira:[300,150],holloway:[300,120],topuria:[190,72],moreno:[150,37],pantoja:[190,28],makhachev:[260,100],merab:[180,76],chimaev:[190,62],volkanovski:[190,64],yan:[200,60],aspinall:[190,70],oliveira:[260,100],plessis:[240,75],rountree:[240,95],green:[190,70]};
-const cut=id=>{const c=mk(112,34),[w,x]=CUT[id];c.getContext('2d').drawImage(draw(id,w,34,34/60),-x,0);return c};
-window.Prints={cut,has:id=>!!ART[id],ids:Object.keys(ART),draw};
+const cuts={},cut=id=>cuts[id]??=(()=>{const c=mk(112,34),[w,x]=CUT[id];c.getContext('2d').drawImage(draw(id,w,34,34/60),-x,0);return c})();
+/* a player's banner is saved as its place in this list, so only ever add to the end */
+const LIST=[['pereira','Alex Pereira'],['chimaev','Khamzat Chimaev'],['holloway','Max Holloway'],['topuria','Ilia Topuria'],['moreno','Brandon Moreno'],['pantoja','Alexandre Pantoja'],['aspinall','Tom Aspinall'],['makhachev','Islam Makhachev'],['merab','Merab Dvalishvili'],['volkanovski','Alexander Volkanovski'],['yan','Petr Yan'],['oliveira','Charles Oliveira'],['plessis','Dricus Du Plessis'],['rountree','Khalil Rountree Jr.'],['green','King Green']];
+window.Prints={LIST,cut,has:id=>!!ART[id],draw};
 })();
