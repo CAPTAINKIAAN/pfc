@@ -60,7 +60,7 @@ const ask=id=>{if(id&&isD(id)&&!sets[id]&&!days[id])loadDay(id).catch(e=>{consol
 /* sets every league player finished before the closing date, with everyone's answers and the day the last one played */
 const early={},saved=id=>X.S.trivia?.weeks?.[id],over=id=>closeOf(id)<=now()||!!early[id]||!!saved(id);
 /* finished sets, newest first: today's, once everyone has played, then the last two weeks' days, with the older sets among them */
-const ended=()=>{const d=root.Daily.today();return[...new Set([...(d&&over(d)?[d]:[]),...root.Daily.closed(),...league().filter(over)])].sort((a,b)=>closeOf(b)-closeOf(a))},dayOver=id=>saved(id)?.d||early[id]?.d||id.slice(0,10);
+const ended=()=>{const d=root.Daily.today('trivia');return[...new Set([...(d&&over(d)?[d]:[]),...root.Daily.closed(undefined,'trivia'),...league().filter(over)])].sort((a,b)=>closeOf(b)-closeOf(a))},dayOver=id=>saved(id)?.d||early[id]?.d||id.slice(0,10);
 const json=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()};
 let loadingSets=null;const loadSets=()=>loadingSets??=json('data/trivia.json').then(j=>{sets=read(j);setErr=false},e=>{console.error(e);setErr=true;loadingSets=null});
 let loadingNames=null;const loadNames=()=>loadingNames??=json('data/trivia-names.json').then(l=>{find=Finder(l);draw()},e=>{console.error(e);loadingNames=null;X.toast('The fighter list didn’t load. Reload the page to try again.')});

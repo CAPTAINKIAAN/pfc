@@ -148,13 +148,13 @@ function past(){const l=[...new Set([...(got[key]?.w?[key]:[]),...root.Daily.clo
 let gP=null,gS=null,gErr=false,gAsk=null;
 const gLoad=()=>gAsk??=root.Daily.guestOf('scramble').then(d=>{const e=d.a.map(([,n,p])=>entry(n,p));gP={...board(d),e,m:new Map(d.a.map((x,i)=>[x[0],[i,e[i]]]))};const s=root.Guest.get('scramble');gS=s?.id===gP.id?s:{id:gP.id,at:0,got:[],end:false,last:0};gErr=false},e=>{console.error(e);gErr=true}).then(()=>{gAsk=null;X.games();draw()});
 const gSave=()=>root.Guest.put('scramble',gS),gOn=()=>gS.at&&!gS.end&&Date.now()<gS.at+SECS*1000,gEnd=()=>{gS.end=true;gS.at=0;gSave()};
-function gDraw(box){delete box.dataset.k;if(!gP&&!gErr||gP&&gP.id!==root.Daily.guestId()&&!gOn())gLoad();if(gP&&gS.at&&!gOn()&&!gS.end)gEnd();const s=JSON.stringify(['guest',gErr,gS?.id,gS?.end,gS?.at]);if(s===sig&&box.firstChild)return;sig=s;if(!gP){box.innerHTML=say(gErr?'The letters didn’t load. Reload the page to try again.':'Loading…');return}
- box.innerHTML='<div id="sm0"></div><p class="soft smnote" id="smf"></p>';X.$('smf').innerHTML=root.Daily.freeNote();const b=X.$('sm0'),found=Object.fromEntries(gS.got.map(i=>[i,gP.e[i]]));
+function gDraw(box){if(!gP&&!gErr||gP&&gP.id!==root.Daily.guestId()&&!gOn())gLoad();if(gP&&gS.at&&!gOn()&&!gS.end)gEnd();const s=JSON.stringify(['guest',gErr,gS?.id,gS?.end,gS?.at]);if(s===sig&&box.firstChild)return;sig=s;if(!gP){box.innerHTML=say(gErr?'The letters didn’t load. Reload the page to try again.':'Loading…');return}
+ box.innerHTML='<div id="sm0"></div><p class="soft smnote" id="smf"></p>';X.$('smf').innerHTML=X.guestNote();const b=X.$('sm0'),found=Object.fromEntries(gS.got.map(i=>[i,gP.e[i]]));
  if(gS.end)Board(b,gP,{got:found,done:gP.e,note:gS.got.length>9?'All ten in '+clock(gS.last):'Time!',foot:'<button type="button" class="go" data-sm>Play again</button>'});
  else if(gS.at)Board(b,gP,{got:found,look:w=>gP.m.get(w),add:i=>{gS.got.push(i);gS.last=Date.now()-gS.at;gSave()},ends:gS.at+SECS*1000,onEnd:()=>{gEnd();draw()}});
  else Board(b,gP,{start:()=>{gS.got=[];gS.last=0;gS.at=Date.now();gSave();X.games();draw()}})}
 function gTap(){gS.end=false;gS.got=[];gS.at=0;gSave();sig='';draw();scrollTo({top:0})}
-function draw(){if(!X||!here())return;const box=X.$('sm');style();if(root.Daily.free())return gDraw(box);const ph=phase(),d=root.Daily;
+function draw(){if(!X||!here())return;const box=X.$('sm');style();if(X.guest())return gDraw(box);const ph=phase(),d=root.Daily;
  const msg=!X.S.synced?'Loading…':!d.today()?`The first board opens on ${d.dayName(d.FIRST)}.`:err==='rules'?'Scramble isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':err?'Your letters didn’t load. Reload the page to try again.':miss?'Nearly ready. It opens once the host has visited the site.':!gate||!goIn||ph!=='ready'&&!bag?'Loading…':'';
  const res=X.S.synced&&player()?past():'',at=JSON.stringify([key,msg,ph,!!keys&&ph==='over']),s=at+res;if(s===sig&&box.firstChild)return;sig=s;
  if(box.dataset.k!==at||!box.firstChild){box.dataset.k=at;box.innerHTML=(msg?say(msg):'<div id="sm0"></div><p class="soft smnote" id="smf"></p>')+'<div class="sms" id="smr" style="margin-top:44px"></div>';
@@ -163,7 +163,7 @@ function draw(){if(!X||!here())return;const box=X.$('sm');style();if(root.Daily.
    else Board(b,bag,{got:found,done:keys||[],note:mine().length>9?'All ten!':'Time!'})}}
  X.$('smr').innerHTML=res;X.$('smr').hidden=!res;const f=X.$('smf');if(f)f.textContent=`${ph!=='over'||got[key]?.w?'':`Everyone’s rounds show here once you’ve all played, or at ${d.opens(key)}. `}A new board at midnight.`}
 /* the line and dot for the Games page */
-const status=()=>{if(X&&root.Daily.free()){if(!gP){if(!gErr)gLoad();return{on:false,text:''}}return root.Daily.freeLine({on:true,text:gOn()?'Your clock is running':'Ready to play'},gS.end)}
+const status=()=>{if(X?.guest()){if(!gP){if(!gErr)gLoad();return{on:false,text:''}}return{on:true,text:gOn()?'Your clock is running':'Ready to play'}}
  if(!X||!player())return{on:false,text:''};if(!root.Daily.today())return{on:false,text:'Starts at midnight'};if(err==='rules')return{on:false,text:'Not switched on yet'};if(!gate||!goIn)return{on:false,text:miss?'Nearly ready':'Loading…'};
  const ph=phase();return ph==='over'?{on:false,text:'Played'}:{on:true,text:ph==='play'?'Your clock is running':'Ready to play'}};
 function init(x){X=x;const box=X.$('sm');box.addEventListener('click',e=>{if(e.target.closest('[data-sm]')&&gP)gTap()});box.addEventListener('change',e=>{if(e.target.id==='smpick'){pick=e.target.value;sig='';draw()}});

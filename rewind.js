@@ -181,20 +181,20 @@ const gLoad=()=>gAsk??=root.Daily.guestOf('rewind').then(p=>{gP=p;const s=root.G
 const gSeen=()=>{const all=Object.fromEntries(gP.x.map((x,t)=>[t,x])),s=state(gS.p,all);return over(s)?all:Object.fromEntries(Object.entries(all).filter(([t])=>s.hit[t]))},gOver=()=>over(state(gS.p,gSeen()));
 const HEAD=()=>`<div class="rwtop"><h2 class="rwh">${LOGO(52)}Rewind</h2></div>`,plain=m=>`<div class="rw end">${HEAD()}<p class="lg">${m}</p></div>`;
 function gDraw(box){delete box.dataset.k;if(!gP&&!gErr||gP&&gP.id!==root.Daily.guestId()&&!gS.p.length)gLoad();const s=JSON.stringify(['guest',gErr,gS?.id,turn]);if(s===sig&&box.firstChild)return;sig=s;if(!gP){box.innerHTML=plain(gErr?'The tapes didn’t load. Reload the page to try again.':'Loading…');return}
- box.innerHTML='<div id="rw0"></div><p class="soft rwft" id="rwf"></p>';X.$('rwf').innerHTML=root.Daily.freeNote();const seen=gSeen();
+ box.innerHTML='<div id="rw0"></div><p class="soft rwft" id="rwf"></p>';X.$('rwf').innerHTML=X.guestNote();const seen=gSeen();
  Board(X.$('rw0'),gP,{s:state(gS.p,seen,gS.o),info:seen,check:async o=>{gS.p=[...gS.p,code(o)];gSave();return gSeen()},draft:o=>{gS.o=o;gSave()},done:X.games,foot:'<button type="button" class="go" data-rw>Play again</button>'})}
 function gAgain(){gS={id:gP.id,p:[]};gSave();if(gP.id!==root.Daily.guestId())gP=null;turn++;X.games();draw();scrollTo({top:0})}
 
 /* ---------- drawing ---------- */
-const foot=()=>{const f=here()&&X.$('rwf');if(!f||!list||root.Daily.free())return;const h=`${ended()?`Everyone’s results show here at ${root.Daily.opens(key)}. `:''}New tapes at midnight.`;if(f.textContent!==h)f.textContent=h};
-function draw(){if(!X||!here())return;const box=X.$('rwb');style();if(root.Daily.free())return gDraw(box);
+const foot=()=>{const f=here()&&X.$('rwf');if(!f||!list||X.guest())return;const h=`${ended()?`Everyone’s results show here at ${root.Daily.opens(key)}. `:''}New tapes at midnight.`;if(f.textContent!==h)f.textContent=h};
+function draw(){if(!X||!here())return;const box=X.$('rwb');style();if(X.guest())return gDraw(box);
  const msg=!X.S.synced?'Loading…':err==='rules'?'Rewind isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':err&&!list?'The tapes didn’t load. Reload the page to try again.':miss?'Nearly ready. It opens once the host has visited the site.':!goIn||!list||known!==plays().length&&!playing?'Loading…':'';
  const res=X.S.synced&&player()?past():'',at=[key,msg,turn].join('|');if(box.dataset.k!==at||!box.firstChild){box.dataset.k=at;sig='';box.innerHTML=(msg?plain(msg):'<div id="rw0"></div><p class="soft rwft" id="rwf"></p>')+'<div class="rwpast" id="rwr"></div>';
   if(!msg)Board(X.$('rw0'),list,{s:now(),info,check,draft:keep,done:()=>{playing=false;note();foot()}})}
  if(sig!==res){sig=res;X.$('rwr').innerHTML=res;X.$('rwr').hidden=!res}foot()}
 /* the line and dot for the Games page */
 const line=s=>over(s)?{on:false,text:'Played'}:{on:true,text:s.n?`${PLAYS-s.n} ${PLAYS-s.n===1?'play':'plays'} left`:'Ready to play'};
-const status=()=>{if(X&&root.Daily.free()){if(!gP){if(!gErr)gLoad();return{on:false,text:''}}const o=gOver();return root.Daily.freeLine(o?{on:true,text:'Ready to play'}:line(state(gS.p,gSeen())),o)}
+const status=()=>{if(X?.guest()){if(!gP){if(!gErr)gLoad();return{on:false,text:''}}return gOver()?{on:true,text:'Ready to play'}:line(state(gS.p,gSeen()))}
  if(!player()||!key||err==='rules'||!goIn||!list)return{on:false,text:!player()||!key?'':err==='rules'?'Not switched on yet':miss?'Nearly ready':'Loading…'};return line(now())};
 function init(x){X=x;X.$('rwb').addEventListener('click',e=>{if(e.target.closest('[data-rw]')&&gP)gAgain()});X.$('rwb').addEventListener('change',e=>{if(e.target.id==='rwpick'){pick=e.target.value;draw()}});setInterval(()=>{if(X.S.synced){watch();draw()}},5000)}
 function update(){if(!X?.S.synced)return;watch();X.games();draw()}
