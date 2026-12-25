@@ -65,7 +65,7 @@ const MILE=[
 ['bonus','Bonuses',[2,8,25],'Fight night bonuses won by your fighters',c=>c.bonus],
 ['ppv','PPV picks',[20,75,250],'Points from your PPV picks',c=>c.ppv],
 ['card','Card money',[3,10,30],'Card money picks you’ve won',c=>c.hits,c=>c.bets?`${c.hits} of ${n(c.bets,'pick')} won, for ${[c.cash&&'$'+c.cash,c.card&&n(c.card,'point')].filter(Boolean).join(' and ')||'nothing yet'}.`:''],
-['shop','Shop',[10,40,120],'Points from boosts and bounties',c=>c.shop],
+['shop','Shop',[10,40,120],'Points won with boosts and bounties',c=>c.shop+(c.shoplost||0),c=>c.shoplost?`${n(c.shoplost,'point')} lost on ones that failed.`:''],
 ['deal','Deals',[3,10,30],'Market signings and trades',c=>c.signs+c.trades,c=>c.signs+c.trades?`${n(c.signs,'signing')} and ${n(c.trades,'trade')}.`:'']];
 const TIER=['bronze','silver','gold'];
 const LIST=[
