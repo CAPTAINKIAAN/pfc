@@ -10,7 +10,8 @@
 (function(root){
 const FIRST='2026-12-26',LAST='2027-12-31',AHEAD=21,SHOWN=14,DAY=864e5;
 /* from is the first day a game counts, and own is explained above */
-const GAMES=[{k:'trivia',name:'Deep Cut',of:()=>root.Trivia},{k:'sprawl',name:'Sprawl',of:()=>root.Sprawl},{k:'walkout',name:'Walkout',of:()=>root.Walkout},{k:'throw',name:'Throw',of:()=>root.Throw},{k:'chain',name:'Chain Wrestling',own:'routes',from:'2026-12-26',of:()=>root.Chain}];
+const GAMES=[{k:'trivia',name:'Deep Cut',of:()=>root.Trivia},{k:'sprawl',name:'Sprawl',of:()=>root.Sprawl},{k:'walkout',name:'Walkout',of:()=>root.Walkout},{k:'throw',name:'Throw',of:()=>root.Throw},{k:'chain',name:'Chain Wrestling',own:'routes',from:'2026-12-26',of:()=>root.Chain},
+ {k:'rewind',name:'Rewind',own:'tapes',from:'2026-12-26',of:()=>root.Rewind}];
 /* places in one game, only used to put the games together, and then the day's league points. Ties share the higher place, and the next one is skipped */
 const PLACES=[3,2,1],POINTS=[2,1];
 const rank=(s,pts)=>{const l=Object.entries(s).filter(x=>x[1]>0),o={};for(const[m,v]of l){const p=pts[l.filter(x=>x[1]>v).length];if(p)o[m]=p}return o};
