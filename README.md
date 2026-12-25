@@ -8,6 +8,7 @@ A free, fan-made fantasy UFC league for friends. All money is pretend. Not conne
 - `looks.js`: how each drawn fighter looks in a face-off
 - `live.js`: reads UFC.com's live feed during a card (display only, never saved)
 - `data/ufc.json`: rankings, fighters, fight cards, odds and results
+- `news.js`: The Daily Clinch, the newspaper on the News tab. `data/news.json` is the day’s edition: a few short headlines in our own words, linking to the full stories on ESPN and MMA Junkie (through Yahoo Sports). `tools/news.mjs` lists the stories to choose from and checks the edition
 - `daily.js`: gives every game a new puzzle at midnight UK time, loads the coming three weeks into Firebase from the host’s page, and works out the day’s league points across all the games. The puzzles run to 31 December 2027. `data/trivia.json`, `data/sprawl.json` and `data/throw.json` are the last sets from before the games went daily, open until 3 January 2027
 - `trivia.js`: Deep Cut, the trivia game. Its questions are in `data/daily/`, one file a day, and `data/trivia-names.json` lists every UFC fighter. `moments.js` draws the scenes on the lift’s floors
 - `sprawl.js`: Sprawl, the connections game. Its puzzles are encrypted in `data/daily/locked/`; the host’s page unlocks them into Firebase, where the rules check every guess
@@ -30,3 +31,4 @@ Built with Claude.
 - Fonts: Press Start 2P (Copyright 2012 The Press Start 2P Project Authors) and VT323 (Copyright 2011 The VT323 Project Authors), both under the [SIL Open Font License 1.1](https://openfontlicense.org)
 - Username fonts: 8-bit versions of Anton, Graduate, Permanent Marker, Black Ops One, Bangers, Rye, Lobster, Pirata One, Creepster and Metal Mania. Authors and licences are in `fonts/NAME-FONTS-LICENSES.txt`
 - Fight data: UFC.com, ESPN and Wikipedia
+- News: ESPN and MMA Junkie
