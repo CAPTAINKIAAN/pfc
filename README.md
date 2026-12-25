@@ -8,13 +8,14 @@ A free, fan-made fantasy UFC league for friends. All money is pretend. Not conne
 - `looks.js`: how each drawn fighter looks in a face-off
 - `live.js`: reads UFC.com's live feed during a card (display only, never saved)
 - `data/ufc.json`: rankings, fighters, fight cards, odds and results
-- `trivia.js`: Deep Cut, the weekly trivia game. Its question sets are in `data/trivia.json`, and `data/trivia-names.json` lists every UFC fighter. `moments.js` draws the scenes on the lift’s floors
-- `sprawl.js`: Sprawl, the connections game. Its puzzles are in `data/sprawl.json`, encrypted; the host’s page unlocks them into Firebase, where the rules check every guess
+- `daily.js`: gives every game a new puzzle at midnight UK time, loads the coming three weeks into Firebase from the host’s page, and works out the day’s league points across all the games. The puzzles run to 31 December 2027. `data/trivia.json`, `data/sprawl.json` and `data/throw.json` are the last sets from before the games went daily, open until 3 January 2027
+- `trivia.js`: Deep Cut, the trivia game. Its questions are in `data/daily/`, one file a day, and `data/trivia-names.json` lists every UFC fighter. `moments.js` draws the scenes on the lift’s floors
+- `sprawl.js`: Sprawl, the connections game. Its puzzles are encrypted in `data/daily/locked/`; the host’s page unlocks them into Firebase, where the rules check every guess
 - `pointdown.js`: Point Down, the winner-takes-all bets between two players whose fighters meet. The host’s page pays them out in turn with trades and the market
-- `walkout.js`: Walkout, the guess the fighter game. `data/walkout.json` says who is hidden each week, encrypted, and `data/walkout/` holds the facts the answers come from, one file per version; keep the old ones. The host’s page loads the coming weeks into Firebase, where the rules open an answer only once it’s been asked for
+- `walkout.js`: Walkout, the guess the fighter game. Who is hidden each day is encrypted in `data/daily/locked/`, and `data/walkout/` holds the facts the answers come from, one file per version; keep the old ones. The host’s page loads the coming days into Firebase, where the rules open an answer only once it’s been asked for
 - `seasons.js`: the seasonal looks (Christmas, New Year, Ramadan, Easter and Halloween). Each switches itself on and off by the UK date, every year; the dates are at the top of the file
-- `throw.js`: Throw, the spelling bee. `data/throw.json` holds each week’s letters and words, encrypted; the host’s page loads the coming weeks into Firebase, where the rules time each go and check and score every word
-- `guest.js`: lets people outside the league play the games. They get the practice sets in `data/guest.json`, never the league’s own questions, and their goes stay in their browser
+- `throw.js`: Throw, the spelling bee. Each day’s letters and words are encrypted in `data/daily/locked/`; the host’s page loads the coming days into Firebase, where the rules time each go and check and score every word
+- `guest.js`: lets people outside the league play the games. They get their own puzzles each day from `data/guest/`, never the league’s own questions, and their goes stay in their browser
 - `trophies.js`: draws the trophy cabinet on profiles and decides who has earned what
 - `name-fonts.js`: the free username fonts in Edit profile, made by `tools/name-fonts.py`
 - `tools/`: helpers for drawing new fighters, explained in `tools/LOOKS.md`; the site doesn't use them

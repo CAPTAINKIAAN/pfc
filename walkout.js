@@ -1,4 +1,4 @@
-/* Walkout: guess the hidden fighter. Each week the site hides a fighter at the end of the tunnel. Everyone gets their own go at naming him: ten yes-or-no
+/* Walkout: guess the hidden fighter. Each day the site hides a fighter at the end of the tunnel. Everyone gets their own go at naming him: ten yes-or-no
    questions, answered from UFC.com's facts in data/walkout/, and three guesses. This file holds the rules, the drawing and the board, then the site's part.
    The page that calls Board() decides who answers: the preview does it itself, and the site asks Firebase, so the name never reaches a player early. */
 (function(root){
@@ -15,14 +15,11 @@ const sheet=(D,f)=>[...D.Q.filter(q=>f.b[q.i]==='1').map(q=>q.id),...f.vs.map(i=
 const label=(D,t)=>kind(t)==='is'?D.f[t.slice(3)]?.name||'?':kind(t)==='vs'?'Fought '+(D.f[t.slice(3)]?.name||'?'):D.q[t]?.t||t,full=(D,t)=>kind(t)==='is'?`Is it ${label(D,t)}?`:kind(t)==='vs'?`Have they fought ${D.f[t.slice(3)].name} in the UFC?`:D.q[t].full;
 /* who still fits: q is what's been asked and guessed, a its answers in step, null while one is on its way */
 const left=(D,q,a)=>D.G.filter(f=>q.every((t,i)=>a[i]==null||answer(D,f,t)===a[i]));
-/* what's saved is a scramble of the week and the id, so nobody looking through Firebase reads a name by accident. Guesses start with g and questions with q, which is how the rules tell them apart */
+/* what's saved is a scramble of the day and the id, so nobody looking through Firebase reads a name by accident. Guesses start with g and questions with q, which is how the rules tell them apart */
 const code=(w,t)=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of w+'|'+t){const n=c.codePointAt(0);a=Math.imul(a^n,2654435761);b=Math.imul(b^n,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(t.startsWith('is_')?'g':'q')+(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const codes=(D,w)=>new Map([...D.Q.map(q=>q.id),...D.F.flatMap(f=>['vs_'+f.id,'is_'+f.id])].map(t=>[code(w,t),t]));
-/* league points for a closed week. a is everyone's goes and f the fighter: 3 for naming him in the fewest questions and guesses, 2 for second and 1 for third,
-   with ties sharing the higher place. Anyone else who played, finished or not, gets 1 */
 const turns=g=>g.q.length+g.g.length,named=(g,f)=>g.g.includes('is_'+f);
-const award=(a,f)=>{const l=Object.values(a).filter(g=>named(g,f)).map(turns),o={};for(const[m,g]of Object.entries(a))if(turns(g))o[m]=named(g,f)?Math.max(1,3-l.filter(n=>n<turns(g)).length):1;return o};
-const api={ASKS,TRIES,turns,named,award,norm,slug,read,answer,sheet,label,full,left,code,codes,kind};if(typeof module!=='undefined'){module.exports=api;return}
+const api={ASKS,TRIES,turns,named,norm,slug,read,answer,sheet,label,full,left,code,codes,kind};if(typeof module!=='undefined'){module.exports=api;return}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 /* the logo: a figure in the light at the end of the tunnel */
@@ -105,15 +102,14 @@ const picks=(l,cur)=>l.map(f=>`<button type="button" data-f="${f.id}" aria-press
 const GLOVE=on=>`<svg class="wkgl ${on?'':'x'}" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d0820" d="M4 0h7v1h1v1h1v7h-1v2h-1v3H3v-3H2V9H1V5h2V2h1z"/><path fill="#e2263c" d="M5 1h6v1h1v7h-1v1H4V8H3V6h2z"/><path fill="#ff7a86" d="M6 2h3v1H6zM5 3h1v2H5z"/><path fill="#8f1128" d="M6 6h1v2H6zM7 8h4v1H7z"/><path fill="#fff1e0" d="M4 11h6v2H4z"/></svg>`;
 
 /* ---------- the board ---------- st() gives the go as it stands: q asked and g guessed, with their answers qa and ga in step (null while one is on its way), end once it's over
-   and hidden, the fighter's id once this player may see him. go(id) spends a question or a guess. foot() is what goes under a finished go,
-   and free leaves out the league points */
-function Board(box,D,{st,go,foot=()=>'',free=false}){style();let mode='ask',tab=D.Q[0].g,sel='',text='',busy=false,seen=0;const $=s=>box.querySelector(s);
+   and hidden, the fighter's id once this player may see him. go(id) spends a question or a guess. foot() is what goes under a finished go */
+function Board(box,D,{st,go,foot=()=>''}){style();let mode='ask',tab=D.Q[0].g,sel='',text='',busy=false,seen=0;const $=s=>box.querySelector(s);
  function draw(){const s=st(),fresh=!still&&!!s.hidden&&!!S&&!S.show&&S.cv.isConnected,h=s.hidden&&D.f[s.hidden],hit=s.ga.includes(true),all=[...s.q,...s.g],ans=[...s.qa,...s.ga],n=ASKS-s.q.length,m=TRIES-s.g.length,fit=left(D,all,ans).length;if(!n)mode='name';
   const tag=(t,a)=>`<li class="${a?'y':''} ${all.length>seen&&(t===s.q.at(-1)||t===s.g.at(-1))?'new':''}"><b>${a==null?'…':a?'YES':'NO'}</b>${esc(label(D,t))}</li>`;
   const ask=()=>`<div class="wkb"><span>${sel?esc(full(D,sel)):'Pick a question'}</span><button type="button" class="go" data-a="go" ${sel&&!busy?'':'disabled'}>${busy?'…':'Ask'}</button></div><div class="wkx tabs">${[...new Set(D.Q.map(q=>q.g)),'Fought'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===tab}">${g}</button>`).join('')}</div>${tab==='Fought'?`<input class="wki" id="wki" placeholder="Have they fought…" aria-label="Have they fought" value="${esc(text)}" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40"><div class="wko" id="wko"></div>`:`<div class="wkx wkq">${D.Q.filter(q=>q.g===tab).map(q=>{const k=s.q.indexOf(q.id);return`<button type="button" data-q="${q.id}" aria-pressed="${sel===q.id}" class="${k>=0&&s.qa[k]?'y':''}" ${k>=0?'disabled':''}>${esc(q.t)}</button>`}).join('')}</div>`}`;
   const name=()=>`<div class="wkb"><span>${sel?esc(full(D,sel)):'Who is it?'}</span><button type="button" class="go" data-a="go" ${sel&&!busy?'':'disabled'}>${busy?'…':'Guess'}</button></div><input class="wki" id="wki" placeholder="Fighter’s name" aria-label="Fighter’s name" value="${esc(text)}" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40"><div class="wko" id="wko"></div>`;
   box.innerHTML=`<div class="wk">${HEAD}<div class="wkg"><div class="wkc"><div class="wks"><canvas width="${W}" height="${H}" role="img" aria-label="${s.end&&h?esc(h.name)+' in the tunnel':'A fighter in the dark at the end of the tunnel'}"></canvas>${h?`<p class="wkn ${hit?'':'lost'} ${fresh?'late':''}"><b>${esc(h.name)}</b><span>${esc(h.div)}, ${h.rec} in the UFC</span></p>`:''}</div>${all.length?`<ul class="wka">${s.q.map((t,i)=>tag(t,s.qa[i])).join('')}${s.g.map((t,i)=>tag(t,s.ga[i])).join('')}</ul>`:''}</div>
-  <div class="wkr">${s.end?`<p class="wkp ${hit?'':'lost'}">${hit?`Named in ${all.length}`:free?'Got away':'Got away. +1 point'}</p>`:`<div class="wkt"><span><b>${n}</b> question${n===1?'':'s'}</span><span role="img" aria-label="${m} guess${m===1?'':'es'} left">${Array.from({length:TRIES},(_,i)=>GLOVE(i<m)).join('')}</span><span><b>${fit}</b> still fit${fit===1?'s':''}</span></div>${n?`<div class="wkm"><button type="button" data-m="ask" aria-pressed="${mode==='ask'}">Ask</button><button type="button" data-m="name" aria-pressed="${mode==='name'}">Guess</button></div>`:''}${mode==='ask'?ask():name()}${all.length?'':`<p class="wkf">${free?'Name him in as few questions and guesses as you can.':'Fewest questions and guesses wins 3 points, then 2 and 1.'}</p>`}`}${s.end?foot(s):''}</div></div></div>`;seen=all.length;
+  <div class="wkr">${s.end?`<p class="wkp ${hit?'':'lost'}">${hit?`Named in ${all.length}`:'Got away'}</p>`:`<div class="wkt"><span><b>${n}</b> question${n===1?'':'s'}</span><span role="img" aria-label="${m} guess${m===1?'':'es'} left">${Array.from({length:TRIES},(_,i)=>GLOVE(i<m)).join('')}</span><span><b>${fit}</b> still fit${fit===1?'s':''}</span></div>${n?`<div class="wkm"><button type="button" data-m="ask" aria-pressed="${mode==='ask'}">Ask</button><button type="button" data-m="name" aria-pressed="${mode==='name'}">Guess</button></div>`:''}${mode==='ask'?ask():name()}${all.length?'':`<p class="wkf">Name him in as few questions and guesses as you can.</p>`}`}${s.end?foot(s):''}</div></div></div>`;seen=all.length;
   stage($('canvas'),{lamps:s.qa.slice(),show:h?h.look:'',nat:h?.nat||'',mood:s.end&&h?hit?'won':'lost':''});opts()}
  function opts(){const o=$('#wko');if(!o)return;const s=st(),pre=mode==='name'?'is_':'vs_',l=search(D,mode==='name'?D.G:D.F,text,f=>s.q.includes(pre+f.id)||s.g.includes(pre+f.id)),cur=sel.startsWith(pre)?sel.slice(3):'';o.innerHTML=l.length?picks(l,cur):norm(text).length>1?'<p>Not in the game. Try another name.</p>':''}
  function bar(){const b=$('.wkb');if(!b)return;b.firstElementChild.textContent=sel?full(D,sel):mode==='name'?'Who is it?':tab==='Fought'?'Pick a fighter':'Pick a question';b.querySelector('.go').disabled=!sel||busy;for(const x of box.querySelectorAll('[data-q]'))x.setAttribute('aria-pressed',x.dataset.q===sel);opts()}
@@ -125,87 +121,75 @@ function Board(box,D,{st,go,foot=()=>'',free=false}){style();let mode='ask',tab=
 
 root.Walkout={...api,LOGO,Board,style};
 
-/* everyone's goes once a week has closed: him, then a row each. w is what the host's page saved, D the facts, and look(id) gives each player's box, picture and name */
+/* everyone's goes once a day has closed: him, then a row each. w is what fetchDay found, and look(id) gives each player's box, picture and name */
 function results(w,look){const hit=m=>named(w.a[m],w.f),who=Object.keys(w.a).sort((a,b)=>hit(b)-hit(a)||turns(w.a[a])-turns(w.a[b])),n=(k,s)=>`${k} ${s}${k===1?'':s==='guess'?'es':'s'}`;
- return`<div class="wkz"><div class="wks"><canvas width="200" height="150" role="img" aria-label="${esc(w.n)}"></canvas><p class="wkn"><b>${esc(w.n)}</b></p></div>${who.length?`<ol>${who.map(m=>{const k=look(m),g=w.a[m];return`<li class="${k.cls}" style="--c:${k.c}">${k.el}${k.av}<span class="nm">${k.name}<small>${hit(m)?`Named in ${turns(g)}`:'Didn’t name him'}: ${n(g.q.length,'question')}, ${n(g.g.length,'guess')}</small></span><span class="pt">${w.w[m]?'+'+w.w[m]:'0'}</span></li>`}).join('')}</ol>`:'<p>Nobody played this one.</p>'}</div>`}
+ return`<div class="wkz"><div class="wks"><canvas width="200" height="150" role="img" aria-label="${esc(w.n)}"></canvas><p class="wkn"><b>${esc(w.n)}</b></p></div>${who.length?`<ol>${who.map(m=>{const k=look(m),g=w.a[m];return`<li class="${k.cls}" style="--c:${k.c}">${k.el}${k.av}<span class="nm">${k.name}<small>${hit(m)?`Named in ${turns(g)}`:'Didn’t name him'}: ${n(g.q.length,'question')}, ${n(g.g.length,'guess')}</small></span><span class="pt">${hit(m)?turns(g):'–'}</span></li>`}).join('')}</ol>`:'<p>Nobody played this one.</p>'}</div>`}
 /* the still in the results: him in front of his flag */
 function poster(cv,f,k=0){const g=cv.getContext('2d'),s=root.Faceoff?.sprite(f.look,'a','win');g.imageSmoothingEnabled=false;g.fillStyle='#1e1545';g.fillRect(0,0,200,150);const ok=root.Emblem?.flag(g,f.nat,0,3,200,144,20);g.fillStyle='#1c0a3055';g.fillRect(0,0,200,150);if(s)g.drawImage(s,44,-2,112,156);if(!ok&&k<20)setTimeout(()=>cv.isConnected&&poster(cv,f,k+1),300)}
 
 /* ---------- on the site ----------
-   data/walkout.json is the list of who is hidden each week, locked with a key that only the host's account can read, and data/walkout/{v}.json holds the
-   facts. The host's page unlocks the list and saves the coming weeks in Firebase: mystery/{week} says it's ready, mystery/{week}/s/pick is the fighter and
-   mystery/{week}/a/{code} is there for every answer that's yes. The rules open an answer only once it's been paid for with a question or a guess, so nobody
-   can look ahead. walkout/{week}_{player} is one player's go. A week is named after the Sunday it closes and opens the Monday before. Once it has closed,
-   the host's page saves everyone's goes and the league points in league/walkout */
-const AHEAD=6,DAY=864e5;
-let X=null,L=null,bad=false,loading=null,key='',gen=0,ref=null,stop=null,facts=null,C=null,mark=null,markAt=0,go=null,loaded=false,err='',busy=false,catching=false,A={},hid='',redraw=null,sig='',pick='',holdTill=0,working=false;const got={},put=new Set,FX={};
-const T=()=>root.Trivia,closeOf=w=>T().closeOf(w),here=()=>document.body.dataset.view==='walkout',player=()=>!!X.S.me&&!!X.M(X.S.me),iso=t=>new Date(t).toISOString().slice(0,10);
-const week=(n=0)=>{const t=X.nowMs(),d=new Date(t).getUTCDay();return iso(t+((7-d)%7+n*7)*DAY)},live=w=>!!L&&w>=L.from&&w<=L.to;
-const closed=()=>{const l=[];if(L)for(let w=week(-1);w>=L.from;w=iso(Date.parse(w)-7*DAY))if(w<=L.to)l.push(w);return l};
-const json=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),load=()=>loading??=json('data/walkout.json').then(j=>{L=j;bad=false},e=>{console.error(e);bad=true;loading=null});
+   Who is hidden each day, {date}-d, is locked with a key that only the host's account can read, and data/walkout/{v}.json holds the facts, with the latest
+   version named in data/walkout.json. The host's page unlocks the coming days into Firebase (see daily.js, which pays the points too): mystery/{day} says it's
+   ready, mystery/{day}/s/pick is the fighter and mystery/{day}/a/{code} is there for every answer that's yes. The rules open an answer only once it's been paid for with a question or a guess, so nobody
+   can look ahead. walkout/{day}_{player} is one player's go, open to the rest once the day has closed */
+let X=null,L=null,loading=null,key='',gen=0,ref=null,stop=null,facts=null,C=null,mark=null,markAt=0,go=null,loaded=false,err='',busy=false,catching=false,A={},hid='',redraw=null,sig='',pick='';const got={},FX={};
+const here=()=>document.body.dataset.view==='walkout',player=()=>!!X.S.me&&!!X.M(X.S.me);
+const today=()=>root.Daily.at('walkout'),dayOf=k=>k.slice(0,k.indexOf('_'));
+const json=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),latest=()=>loading??=json('data/walkout.json').then(j=>{L=j},e=>{console.error(e);loading=null});
 const factsOf=v=>FX[v]??=json(`data/walkout/${encodeURIComponent(v)}.json`).then(read).catch(e=>{delete FX[v];throw e});
 const doc=p=>X.db().doc(p),refused=e=>e?.code==='permission-denied',val=async p=>{const s=await doc(p).get();if(!s.exists&&s.metadata?.fromCache)throw new Error('offline');return s.exists?s.data():null},nap=n=>new Promise(r=>setTimeout(r,n));
-const won=(d,sid)=>{const o={};for(const w of Object.values(d?.weeks||{}))if(w.s===sid)for(const[m,p]of Object.entries(w.w||{}))o[m]=(o[m]||0)+p;return o};
 const over=()=>!!go&&(go.g.length>=TRIES||go.g.some(c=>A[c])),note=()=>{X.games();draw()};
 
-/* follow the player's own go this week */
-function watch(){const w=week(),k=live(w)&&player()?w+'_'+X.S.me:'';
+/* follow the player's own go today */
+function watch(){const w=today(),k=w&&player()?w+'_'+X.S.me:'';
  if(k!==key){stop?.();gen++;key=k;stop=mark=go=redraw=null;loaded=false;err=hid=sig='';A={};markAt=0;busy=catching=false;if(k){const n=gen;ref=doc('walkout/'+k);
   stop=ref.onSnapshot(s=>{if(n!==gen)return;err='';if(!busy)go=s.exists?s.data():null;if(!s.metadata?.fromCache||s.exists){if(go&&!busy)catchUp();else loaded=true}note()},e=>{if(n!==gen)return;err=e.code||'error';note()})}}
  if(k&&!mark&&!err&&Date.now()>markAt){markAt=Date.now()+20000;const n=gen;val('mystery/'+w).then(async d=>{if(!d||n!==gen)return;const f=await factsOf(d.v);if(n!==gen)return;facts=f;C=codes(f,w);mark=d;note();if(go)catchUp()}).catch(e=>{if(n===gen&&refused(e)){err=e.code;note()}else markAt=0})}}
 /* the answers to everything asked so far, and him once the go is over */
-async function answers(){const w=key.slice(0,10),n=gen,l=[...go.q,...go.g].filter(c=>!(c in A));await Promise.all(l.map(async c=>{const d=await val(`mystery/${w}/a/${c}`);if(n===gen)A[c]=!!d}));
+async function answers(){const w=dayOf(key),n=gen,l=[...go.q,...go.g].filter(c=>!(c in A));await Promise.all(l.map(async c=>{const d=await val(`mystery/${w}/a/${c}`);if(n===gen)A[c]=!!d}));
  if(n===gen&&over()&&!hid){const f=C.get((await val(`mystery/${w}/s/pick`)).f);if(n===gen)hid=f?.slice(3)||''}}
 async function catchUp(){if(catching||busy||!mark)return;catching=true;const n=gen;try{await answers();if(n===gen)loaded=true}catch(e){console.warn('walkout',e);setTimeout(()=>n===gen&&go&&catchUp(),4000)}finally{if(n===gen){catching=false;note()}}}
-async function turn(t){if(!mark||busy)return false;busy=true;const n=gen,c=code(key.slice(0,10),t),is=kind(t)==='is',old=go||{q:[],g:[]},next={q:is?old.q:[...old.q,c],g:is?[...old.g,c]:old.g};
+async function turn(t){if(!mark||busy)return false;busy=true;const n=gen,c=code(dayOf(key),t),is=kind(t)==='is',old=go||{q:[],g:[]},next={q:is?old.q:[...old.q,c],g:is?[...old.g,c]:old.g};
  try{await ref.set(next)}catch(e){console.warn('walkout',e);busy=false;if(refused(e)){const s=await ref.get().catch(()=>null);if(n===gen&&s){go=s.exists?s.data():null;catchUp()}X.toast('That one didn’t count. Your go has been brought up to date.')}else X.toast('That didn’t send. Check your connection and try again.');return false}
  /* from here it's spent, so keep going until its answer is back */
  if(n===gen)go=next;for(let i=0;n===gen;i++)try{await answers();break}catch(e){if(i>4){X.toast('Your turn is in, but the answer didn’t come back. Reload the page to carry on.');break}await nap(1500)}
  if(n===gen){busy=false;X.games()}return true}
 const st=()=>{const id=c=>C.get(c)||'',ans=c=>c in A?A[c]:null,q=go?.q||[],g=go?.g||[];return{q:q.map(id),g:g.map(id),qa:q.map(ans),ga:g.map(ans),end:over(),hidden:over()?hid:''}};
 
-/* ---------- closed weeks ---------- */
-const saved=w=>X.S.walkout?.weeks?.[w]||got[w]?.w;
+/* ---------- finished days ---------- */
+const saved=w=>got[w]?.w;
 /* worked out again from the facts, so a page closed at the wrong moment costs nobody a point */
-async function fetchWeek(w){const m=await val('mystery/'+w);if(!m)return null;const[D,p]=await Promise.all([factsOf(m.v),val(`mystery/${w}/s/pick`)]),map=codes(D,w),f=D.f[map.get(p.f).slice(3)],a={};
- await Promise.all(X.S.managers.map(async x=>{const g=await val(`walkout/${w}_${x.id}`);if(!g)return;const q=g.q.map(c=>map.get(c)).filter(Boolean),n=g.g.map(c=>map.get(c)).filter(Boolean);a[x.id]={q,g:n,y:q.map(t=>+answer(D,f,t)).join('')}}));return{f:f.id,n:f.name,v:m.v,a,w:award(a,f.id)}}
-async function need(w){if(saved(w)||got[w]?.busy||got[w]?.wait>Date.now())return;got[w]={busy:true};try{const d=await fetchWeek(w);got[w]=d?{w:d}:{none:true,wait:Date.now()+3e5}}catch(e){console.warn('walkout',e);got[w]={err:true,wait:Date.now()+30000}}sig='';draw()}
-/* host only: saves the coming weeks, a few at a time, and each closed one with its league points, once */
-const unlock=async(s,k)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),c=await crypto.subtle.importKey('raw',Uint8Array.from(k.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},c,b.slice(12))))};
-async function host(){if(working||!L||!X.S.owner||!X.hostFree()||Date.now()<holdTill)return;working=true;
- try{let list=null;for(let i=0;i<AHEAD;i++){const w=week(i);if(!live(w)||put.has(w))continue;if(!(await val('mystery/'+w).catch(e=>{throw refused(e)?{quiet:true}:e}))){
-    if(!list){const k=(await val('secrets/sprawl'))?.k;if(!k)break;list=await unlock(L.x,k)}const D=await factsOf(L.v),f=D.f[list[w]];if(!f)continue;
-    await root.League.batch([[`mystery/${w}/s/pick`,{f:code(w,'is_'+f.id)}],...sheet(D,f).map(t=>[`mystery/${w}/a/${code(w,t)}`,{v:true}]),['mystery/'+w,{v:L.v}]]);if(!i){markAt=0;watch()}}put.add(w)}
-  const c=X.cfg();if(c.season&&X.S.walkoutIn){const old=X.S.walkout?.weeks||{},add={};for(const w of closed()){if(old[w]||w<c.season.start||got[w]?.none)continue;const d=await fetchWeek(w);if(d)add[w]={s:X.sid(),...d};else got[w]={none:true,wait:Infinity}}
-   if(Object.keys(add).length&&X.hostFree())await doc('league/walkout').set({weeks:{...X.S.walkout?.weeks,...add}})}}
- catch(e){if(!e?.quiet)console.warn('walkout',e);holdTill=Date.now()+60000}finally{working=false}}
+async function fetchDay(w){const m=await val('mystery/'+w);if(!m)return null;const[D,p]=await Promise.all([factsOf(m.v),val(`mystery/${w}/s/pick`)]),map=codes(D,w),f=D.f[map.get(p.f).slice(3)],a={};
+ await Promise.all(X.S.managers.map(async x=>{const g=await val(`walkout/${w}_${x.id}`);if(!g)return;const q=g.q.map(c=>map.get(c)).filter(Boolean),n=g.g.map(c=>map.get(c)).filter(Boolean);a[x.id]={q,g:n,y:q.map(t=>+answer(D,f,t)).join('')}}));return{f:f.id,n:f.name,v:m.v,a}}
+async function need(w){if(saved(w)||got[w]?.busy||got[w]?.wait>Date.now())return;got[w]={busy:true};try{const d=await fetchDay(w);got[w]=d?{w:d}:{none:true,wait:Date.now()+3e5}}catch(e){console.warn('walkout',e);got[w]={err:true,wait:Date.now()+30000}}sig='';draw()}
+/* one day's results, for daily.js: the fewer questions and guesses it took to name him, the better. names gets who he was */
+const tally=async(id,names)=>{const w=await fetchDay(id);if(!w)return{};got[id]={w};names.walkout=w.n;return Object.fromEntries(Object.entries(w.a).map(([m,g])=>[m,named(g,w.f)?100-turns(g):0]))};
+/* what the host's page saves for one day, as a list for League.batch. x says who is hidden and which facts to use */
+const load=async(id,x)=>{const D=await factsOf(x.v),f=D.f[x.f];return[[`mystery/${id}/s/pick`,{f:code(id,'is_'+f.id)}],...sheet(D,f).map(t=>[`mystery/${id}/a/${code(id,t)}`,{v:true}]),['mystery/'+id,{v:x.v}]]};
 
 /* ---------- drawing ---------- */
-const starts=()=>new Date(Date.parse(L.from)-6*DAY).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});
-function past(){const l=closed().filter(w=>!got[w]?.none);if(!l.length)return'';if(!l.includes(pick))pick=l[0];const id=pick,w=saved(id),day=x=>new Date(closeOf(x)-1).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long'}),head=l.length>1?`<label>Results<select id="wkpick">${l.map(x=>`<option value="${x}" ${x===id?'selected':''}>${saved(x)?.n?esc(saved(x).n)+', ':''}${day(x)}</option>`).join('')}</select></label>`:`<h3>Results, ${day(id)}</h3>`;
+function past(){const l=root.Daily.closed().filter(w=>!got[w]?.none);if(!l.length)return'';if(!l.includes(pick))pick=l[0];const id=pick,w=saved(id),day=x=>root.Daily.dayName(x),head=l.length>1?`<label>Results<select id="wkpick">${l.map(x=>`<option value="${x}" ${x===id?'selected':''}>${saved(x)?.n?esc(saved(x).n)+', ':''}${day(x)}</option>`).join('')}</select></label>`:`<h3>Results, ${day(id)}</h3>`;
  if(!w){need(id);return head+`<p class="soft">${got[id]?.err?'The results didn’t load. They’ll be tried again shortly.':'Loading…'}</p>`}
  return head+results(w,m=>({...X.skin(m),av:X.av(m,48),name:X.plink(m)}))}
 /* guests: a fighter picked at random each time, answered here because nothing rides on it. The go is saved in this browser */
 let gD=null,gS=null,gErr=false,gAsk=null;
 const gNew=()=>({q:[],g:[],f:gD.G[Math.floor(Math.random()*gD.G.length)].id}),gOk=x=>!!x&&gD.G.includes(gD.f[x.f])&&Array.isArray(x.q)&&Array.isArray(x.g)&&[...x.q,...x.g].every(t=>kind(t)==='q'?gD.q[t]:gD.f[t.slice(3)]);
-const gLoad=()=>gAsk??=load().then(()=>{if(!L)throw new Error('walkout');return factsOf(L.v)}).then(D=>{gD=D;const x=root.Guest.get('walkout');gS=gOk(x)?x:gNew();gErr=false},e=>{console.error(e);gErr=true}).then(()=>{gAsk=null;note()});
+const gLoad=()=>gAsk??=latest().then(()=>{if(!L)throw new Error('walkout');return factsOf(L.v)}).then(D=>{gD=D;const x=root.Guest.get('walkout');gS=gOk(x)?x:gNew();gErr=false},e=>{console.error(e);gErr=true}).then(()=>{gAsk=null;note()});
 const gSt=()=>{const on=t=>answer(gD,gD.f[gS.f],t),qa=gS.q.map(on),ga=gS.g.map(on),end=ga.includes(true)||ga.length>=TRIES;return{q:gS.q,g:gS.g,qa,ga,end,hidden:end?gS.f:''}};
 async function gTurn(t){gS[kind(t)==='is'?'g':'q'].push(t);root.Guest.put('walkout',gS);X.games();return true}
 function gDraw(){if(!gD&&!gErr)gLoad();const s='guest'+(gD?1:0)+gErr;if(s===sig)return;sig=s;redraw=null;const b=X.$('wob'),o=X.$('wor');o._h=o.innerHTML=`<p class="soft" style="margin-top:26px">${X.guestNote()}</p>`;
- if(gD)Board(b,gD,{st:gSt,go:gTurn,free:true,foot:()=>'<button type="button" class="go" data-next>Next fighter</button>'});else{b.innerHTML=`<div class="wk">${HEAD}<p class="lg">${gErr?'The game didn’t load. Reload the page to try again.':'Loading…'}</p></div>`;b.onclick=b.oninput=null}}
-function draw(){if(!X||!here())return;const box=X.$('wo');style();if(!box.firstChild)box.innerHTML='<div id="wob"></div><div id="wor"></div>';if(X.guest())return gDraw();const w=week();
- const msg=bad?'The game didn’t load. Reload the page to try again.':!X.S.synced||!L?'Loading…':w<L.from?`The first fighter walks out on ${starts()}.`:!live(w)?'Nothing on right now.':err==='permission-denied'?'Walkout isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':err?'Your go didn’t load. Reload the page to try again.':!loaded?'Loading…':!mark?'Nearly ready. It opens once the host has visited the site.':'';
- const b=X.$('wob'),s=msg||JSON.stringify([key,go,A,hid]);if(s!==sig){sig=s;if(msg){redraw=null;b.innerHTML=`<div class="wk">${HEAD}<p class="lg">${msg}</p></div>`;b.onclick=b.oninput=null}else if(redraw)redraw();else redraw=Board(b,facts,{st,go:turn,foot:()=>`<p class="lg">Results and points show after ${T().closeText(w)}.</p>`})}
- const r=L&&X.S.synced&&player()?past():'',o=X.$('wor');if(o._h!==r){o._h=r;o.innerHTML=r&&`<div class="wkpast">${r}</div>`;const cv=o.querySelector('canvas'),d=saved(pick);if(cv)factsOf(d.v).then(D=>cv.isConnected&&poster(cv,D.f[d.f]),()=>{})}}
+ if(gD)Board(b,gD,{st:gSt,go:gTurn,foot:()=>'<button type="button" class="go" data-next>Next fighter</button>'});else{b.innerHTML=`<div class="wk">${HEAD}<p class="lg">${gErr?'The game didn’t load. Reload the page to try again.':'Loading…'}</p></div>`;b.onclick=b.oninput=null}}
+function draw(){if(!X||!here())return;const box=X.$('wo');style();if(!box.firstChild)box.innerHTML='<div id="wob"></div><div id="wor"></div>';if(X.guest())return gDraw();const w=today();
+ const msg=!X.S.synced?'Loading…':!w?`The first fighter walks out on ${root.Daily.dayName(root.Daily.FIRST)}.`:err==='permission-denied'?'Walkout isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':err?'Your go didn’t load. Reload the page to try again.':!loaded?'Loading…':!mark?'Nearly ready. It opens once the host has visited the site.':'';
+ const b=X.$('wob'),s=msg||JSON.stringify([key,go,A,hid]);if(s!==sig){sig=s;if(msg){redraw=null;b.innerHTML=`<div class="wk">${HEAD}<p class="lg">${msg}</p></div>`;b.onclick=b.oninput=null}else if(redraw)redraw();else redraw=Board(b,facts,{st,go:turn,foot:()=>`<p class="lg">Everyone’s goes show at ${root.Daily.opens(w)}. A new fighter walks out at midnight.</p>`})}
+ const r=X.S.synced&&player()?past():'',o=X.$('wor');if(o._h!==r){o._h=r;o.innerHTML=r&&`<div class="wkpast">${r}</div>`;const cv=o.querySelector('canvas'),d=saved(pick);if(cv)factsOf(d.v).then(D=>cv.isConnected&&poster(cv,D.f[d.f]),()=>{})}}
 /* the line and dot for the Games page */
 const status=()=>{if(X?.guest()){if(!gD){if(!gErr)gLoad();return{on:false,text:''}}return{on:true,text:gS.q.length+gS.g.length&&!gSt().end?'Carry on':'Ready to play'}}
- if(!L||!X||!player())return{on:false,text:''};const w=week();if(w<L.from)return{on:false,text:'Starts '+starts()};if(!live(w))return{on:false,text:'Nothing on right now'};if(err)return{on:false,text:err==='permission-denied'?'Not switched on yet':''};if(!loaded)return{on:false,text:''};if(!mark)return{on:false,text:'Nearly ready'};
+ if(!X||!player())return{on:false,text:''};if(!today())return{on:false,text:'Starts at midnight'};if(err)return{on:false,text:err==='permission-denied'?'Not switched on yet':''};if(!loaded)return{on:false,text:''};if(!mark)return{on:false,text:'Nearly ready'};
  return over()?{on:false,text:'Played'}:{on:true,text:go?'Carry on':'Ready to play'}};
-/* last weeks' fighters and who named them, best first, for the inbox */
-const news=()=>Object.entries(X?.S.walkout?.weeks||{}).map(([w,d])=>({id:w,at:closeOf(w),name:d.n,who:Object.keys(d.a||{}).filter(m=>named(d.a[m],d.f)).sort((x,y)=>turns(d.a[x])-turns(d.a[y]))}));
-function init(x){X=x;X.$('wo').addEventListener('click',e=>{if(e.target.closest('[data-next]')){gS=gNew();root.Guest.put('walkout',gS);sig='';draw();X.games();scrollTo({top:0})}});X.$('wo').addEventListener('change',e=>{if(e.target.id==='wkpick'){pick=e.target.value;draw()}});setInterval(()=>{if(X.S.synced&&L){watch();host();draw()}},5000)}
+function init(x){X=x;X.$('wo').addEventListener('click',e=>{if(e.target.closest('[data-next]')){gS=gNew();root.Guest.put('walkout',gS);sig='';draw();X.games();scrollTo({top:0})}});X.$('wo').addEventListener('change',e=>{if(e.target.id==='wkpick'){pick=e.target.value;draw()}});setInterval(()=>{if(X.S.synced){watch();draw()}},5000)}
 /* called whenever the league's data changes */
-function update(){if(!X?.S.synced)return;load().then(()=>{if(L)watch();X.games();draw();host()})}
-const show=()=>{if(!X)return;sig='';redraw=null;load().then(draw);draw()};
-Object.assign(root.Walkout,{init,update,show,status,won,news});
+function update(){if(!X?.S.synced)return;watch();X.games();draw()}
+const show=()=>{if(!X)return;sig='';redraw=null;draw()};
+Object.assign(root.Walkout,{tally,load,init,update,show,status});
 })(typeof window!=='undefined'?window:globalThis);

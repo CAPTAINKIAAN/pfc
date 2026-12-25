@@ -49,8 +49,9 @@ const place=(v,l)=>v===null?0:1+l.filter(x=>x!==null&&x>v).length,medal=n=>['gol
 const PLACES='First in the league is gold, second is silver and third is bronze.';
 /* ranked trophies: the medal is your place in the league. After the name: what it measures, then
    key: a number that puts players in order, higher is better, or null for nothing yet. text: on the shelf. about: more, when tapped */
+const played=c=>(c.games||0)+(c.trivia||0)+(c.sprawl||0)+(c.throw||0);
 const REC=[
-['cut','Deep Cut','Trivia sets won. If that’s level, the most league points from trivia.',c=>some((c.sets||0)*1e5+(c.trivia||0)),c=>c.sets?n(c.sets,'win'):n(c.trivia,'pt'),c=>`${n(c.sets||0,'set')} won, ${n(c.trivia,'league point')} from trivia.`,c=>`${n(c.sets||0,'win')}, ${n(c.trivia,'pt')}`],
+['cut','Daily games','Days won across all the games. If that’s level, the most league points from them.',c=>some((c.sets||0)*1e5+played(c)),c=>c.sets?n(c.sets,'win'):n(played(c),'pt'),c=>`${n(c.sets||0,'win')}, ${n(played(c),'league point')} from the games.`,c=>`${n(c.sets||0,'win')}, ${n(played(c),'pt')}`],
 ['ko','Fastest KO','The fastest knockout by a fighter you owned on the night.',c=>c.fast?-speed(c.fast):null,c=>c.fast.t?`R${c.fast.r}, ${c.fast.t}`:`Round ${c.fast.r}`,c=>`${c.fast.name}, ${when(c.fast).toLowerCase()}${c.fast.ev?`, at ${c.fast.ev}`:''}.`],
 ['streak','Win streak','The longest run of wins, two or more, that one of your fighters has been on.',c=>c.streak?.n||null,c=>`${c.streak.n} wins`,c=>`${c.streak.name} won ${c.streak.n} in a row.`],
 ['night','Best night','The most points your team has scored from one card.',c=>some(c.night?.n),c=>n(c.night.n,'pt'),c=>`${n(c.night.n,'point')} at ${c.night.name}.`],

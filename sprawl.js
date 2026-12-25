@@ -94,20 +94,22 @@ function Board(box,go,{guess,done,back,d=0}={}){
 
 /* everyone's goes once a round has closed: a row each, with their guesses at the three puzzles. ps is [{a: goes, k: the four tile codes,
    easiest first}], and look(id) gives each player's box, picture and name */
-function results(ps,look,pts=award(ps)){style();const who=[...new Set(ps.flatMap(p=>Object.keys(p.a)))].sort((a,b)=>(pts[b]||0)-(pts[a]||0));
+function results(ps,look,pts=award(ps),sign='+'){style();const slips=m=>ps.reduce((t,p)=>t+misses(p.a[m]?.r||''),0),who=[...new Set(ps.flatMap(p=>Object.keys(p.a)))].sort((a,b)=>(pts[b]||0)-(pts[a]||0)||slips(a)-slips(b));
  const grid=(p,g)=>{const lev={};p.k.forEach((c,k)=>uncode(c).forEach(i=>lev[i]=k));return`<span class="scq">${(g?.g||[]).map(c=>`<div>${uncode(c).map(i=>`<i style="--b:${LEVELS[lev[i]][1]}"></i>`).join('')}</div>`).join('')}</span>`};
- return`<ol class="scx">${who.map(m=>{const k=look(m);return`<li class="${k.cls}" style="--c:${k.c}">${k.el}${k.av}<span class="nm">${k.name}</span><span class="scqs" aria-label="${DIFF.map((d,i)=>`${d[0]} ${solved(ps[i].a[m]?.r)?'solved':'not solved'}`).join(', ')}">${ps.map(p=>grid(p,p.a[m])).join('')}</span><span class="pt">${pts[m]?'+'+pts[m]:'0'}</span></li>`}).join('')}</ol>`}
+ return`<ol class="scx">${who.map(m=>{const k=look(m);return`<li class="${k.cls}" style="--c:${k.c}">${k.el}${k.av}<span class="nm">${k.name}</span><span class="scqs" aria-label="${DIFF.map((d,i)=>`${d[0]} ${solved(ps[i].a[m]?.r)?'solved':'not solved'}`).join(', ')}">${ps.map(p=>grid(p,p.a[m])).join('')}</span><span class="pt">${pts[m]?sign+pts[m]:'0'}</span></li>`}).join('')}</ol>`}
 root.Sprawl={...api,LOGO,Board,menu,results,style};
 
 /* ---------- on the site ----------
-   data/sprawl.json lists the rounds, each with three puzzles locked with a key that only the host's account can read. The host's page unlocks
-   them and saves each in Firebase as puzzles/{id}_t (tiles), _k (answers), _0 to _3 (group names) and _on. The rules open those a piece at a
+   There's a new round every day, named {date}-d, which daily.js unlocks and pays the points for. data/sprawl.json lists the rounds from before that, each
+   named after the Sunday it closes, with three puzzles locked with a key that only the host's account can read; those pay league points of their own.
+   The host's page unlocks a round's puzzles and saves each in Firebase as puzzles/{id}_t (tiles), _k (answers), _0 to _3 (group names) and _on. The rules open those a piece at a
    time, so nobody can read an answer before it's earned. sprawl/{id}_{player} is one player's go, and every guess is checked by the rules.
-   A round is named after the Sunday it closes, and its puzzles are {round}-1, -2 and -3. Once it has closed, the host's page saves everyone's
-   goes in league/sprawl */
+   A round's puzzles are {round}-1, -2 and -3. Once an older round has closed, the host's page saves everyone's goes in league/sprawl */
 let X=null,sets=null,setErr=false,loading=null,key='',P=[],cur=-1,ready=false,readyAt=0,sig='',pick='',holdTill=0,working=false,secret='';const got={};
 const T=()=>root.Trivia,here=()=>document.body.dataset.view==='sprawl',player=()=>!!X.S.me&&!!X.M(X.S.me),closeOf=id=>T().closeOf(id),openOf=s=>{const[y,m,d]=s.open.split('-').map(Number);return Date.UTC(y,m-1,d)};
-const current=()=>Object.keys(sets||{}).filter(id=>openOf(sets[id])<=X.nowMs()&&closeOf(id)>X.nowMs()).sort()[0]||'',closed=()=>Object.keys(sets||{}).filter(id=>closeOf(id)<=X.nowMs()).sort().reverse();
+const isD=id=>root.Daily.isDay(id),current=()=>root.Daily.at('sprawl'),closed=()=>Object.keys(sets||{}).filter(id=>closeOf(id)<=X.nowMs()).sort().reverse();
+/* every finished round that can be looked back at, newest first */
+const ended=()=>[...root.Daily.closed(),...closed()].sort((a,b)=>closeOf(b)-closeOf(a));
 const loadSets=()=>loading??=fetch('data/sprawl.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{sets=j.sets||{};setErr=false},e=>{console.error(e);setErr=true;loading=null});
 const doc=p=>X.db().doc(p),refused=e=>e?.code==='permission-denied',val=async p=>{const s=await doc(p).get();if(!s.exists&&s.metadata?.fromCache)throw new Error('offline');return s.exists?s.data():null};
 /* a document the rules may still be keeping shut */
@@ -133,7 +135,7 @@ function follow(){if(!X.S.synced||!X.S.sprawlIn||!(X.S.owner||player()))return;f
 async function claim(){const c=scores[key];if(!c?.in)return;for(const p of P){const n=p.d+1,k=p.id;if(!p.go||p.busy||!solved(p.go.r)||claimed.has(k)||c.l.some(x=>x.n===n&&x.m===X.S.me))continue;claimed.add(k);
  try{await doc(`scores/${key}/p/${n}_${X.S.me}`).set({s:X.sid(),t:root.League.now()});draw()}catch(e){console.warn('sprawl score',e);setTimeout(()=>{claimed.delete(k);claim()},refused(e)?45000:10000)}}}
 /* the line under three finished puzzles: whether this player's points are in yet, and when the guesses open */
-const foot=id=>{const n=P.reduce((a,p)=>a+(solved(p.go.r)?DIFF[p.d][1]:0),0),c=scores[id],m=(c?.l||[]).filter(x=>x.m===X.S.me).reduce((a,x)=>a+DIFF[x.n-1][1],0),pts=`${n} point${n===1?'':'s'}`;
+const foot=id=>{if(isD(id))return`Everyone’s guesses show at ${root.Daily.opens(id)}, with the day’s <a href="#games">games points</a>. New puzzles at midnight.`;const n=P.reduce((a,p)=>a+(solved(p.go.r)?DIFF[p.d][1]:0),0),c=scores[id],m=(c?.l||[]).filter(x=>x.m===X.S.me).reduce((a,x)=>a+DIFF[x.n-1][1],0),pts=`${n} point${n===1?'':'s'}`;
  return`${!n?'':m>=n?`Your ${pts} ${n===1?'is':'are'} in the league table. `:c?.off?`Your ${pts} will count once the host publishes version 9 of the Firebase rules. `:`Adding your ${pts} to the league table… `}Everyone’s guesses show after ${T().closeText(id)}.`};
 
 /* follow the player's own three goes at the current round. Each is {id, d: difficulty, ref, go, tiles, names, busy, catching, loaded, err} */
@@ -164,6 +166,10 @@ const saved=id=>X.S.sprawl?.weeks?.[id]||got[id]?.w;
 async function fetchSet(id){const l=await Promise.all(DIFF.map(async(_,d)=>{const q=`${id}-${d+1}`,k=await val(`puzzles/${q}_k`);if(!k)return null;const[t,...n]=await Promise.all(['t',0,1,2,3].map(x=>val(`puzzles/${q}_${x}`))),a={};
  await Promise.all(X.S.managers.map(async m=>{const g=await val(`sprawl/${q}_${m.id}`);if(g)a[m.id]={g:g.g,r:g.g.map(x=>verdict(k.g,x)).join('')}}));return{a,k:k.g,t:t.t,n:n.map(x=>x.n)}}));return l.every(Boolean)?{p:l}:null}
 async function need(id){if(saved(id)||got[id]?.busy||got[id]?.wait>Date.now())return;got[id]={busy:true};try{const w=await fetchSet(id);got[id]=w?{w}:{none:true,wait:Date.now()+3e5}}catch(e){console.warn('sprawl',e);got[id]={err:true,wait:Date.now()+30000}}sig='';draw()}
+/* one day's results, for daily.js: the harder the puzzles solved the better, then the fewer mistakes */
+const tally=async id=>{const w=await fetchSet(id);if(!w)return{};got[id]={w};const o=award(w.p);for(const m in o)o[m]=o[m]*100-w.p.reduce((a,p)=>a+(p.a[m]?misses(p.a[m].r):0),0);return o};
+/* what the host's page saves for one round, as a list for League.batch */
+const load=(id,l)=>l.flatMap((p,d)=>{const b=`puzzles/${id}-${d+1}_`;return[[b+'t',{t:p.t}],[b+'k',{g:p.g.map(g=>code(g.i))}],...p.g.map((g,i)=>[b+i,{n:g.n,why:g.why||'',i:[...g.i].sort((x,y)=>x-y)}]),[b+'on',{at:Date.now()}]]});
 /* host only: unlocks new rounds, and saves each closed one with its league points, once */
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),unlock=async(s,k)=>{const b=un64(s),c=await crypto.subtle.importKey('raw',Uint8Array.from(k.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},c,b.slice(12))))};
 /* a closed round's record. A puzzle with a score counts for the season it was solved in, and one without for this season, if it closed in it */
@@ -171,8 +177,8 @@ const record=(id,w,l,sid,inSeason)=>{const{by,d}=totals(l);w.p.forEach((p,i)=>{f
  const{[sid]:mine={},...o}=by;return{s:sid,...w,w:mine,...(Object.keys(o).length?{o}:{}),...(d?{d}:{})}};
 async function host(){if(working||!X.S.owner||!X.hostFree()||Date.now()<holdTill||!sets)return;working=true;
  try{if(secret){const k=secret,l=Object.values(sets).at(-1);secret='';if(l&&await unlock(l.x,k).then(()=>true,()=>false)){await doc('secrets/sprawl').set({k});X.toast('Sprawl is set up and ready to play.')}else X.toast('That set-up link doesn’t match the puzzles. Ask Claude for a new one.')}
-  const id=current();if(id&&!(await val(`puzzles/${id}-1_on`).catch(e=>{if(refused(e))throw{quiet:true};throw e}))){const k=(await val('secrets/sprawl'))?.k;if(k){const l=await unlock(sets[id].x,k);
-   await root.League.batch(l.flatMap((p,d)=>{const b=`puzzles/${id}-${d+1}_`;return[[b+'t',{t:p.t}],[b+'k',{g:p.g.map(g=>code(g.i))}],...p.g.map((g,i)=>[b+i,{n:g.n,why:g.why||'',i:[...g.i].sort((x,y)=>x-y)}]),[b+'on',{at:Date.now()}]]}));ready=true;note()}}
+  const id=current();if(id&&!isD(id)&&!(await val(`puzzles/${id}-1_on`).catch(e=>{if(refused(e))throw{quiet:true};throw e}))){const k=(await val('secrets/sprawl'))?.k;if(k){const l=await unlock(sets[id].x,k);
+   await root.League.batch(load(id,l));ready=true;note()}}
   const c=X.cfg();if(c.season&&X.S.sprawlIn){const old=X.S.sprawl?.weeks||{},add={};for(const id of closed()){if(old[id])continue;const l=await X.db().collection(`scores/${id}/p`).get().then(s=>{if(s.metadata?.fromCache)throw new Error('offline');return readScores(s)},e=>{if(refused(e))return[];throw e});
     if(id<c.season.start&&!l.length)continue;const w=await fetchSet(id);if(w)add[id]=record(id,w,l,X.sid(),id>=c.season.start)}
    if(Object.keys(add).length&&X.hostFree())await doc('league/sprawl').set({weeks:{...X.S.sprawl?.weeks,...add}})}}
@@ -180,19 +186,19 @@ async function host(){if(working||!X.S.owner||!X.hostFree()||Date.now()<holdTill
 
 /* ---------- drawing ---------- */
 const mark=p=>JSON.stringify([p.id,p.go?.g,p.go?.r,Object.keys(p.names).length]),state=p=>!p.go?'':over(p.go.r)?(solved(p.go.r)?'won':'lost'):'on';
-function past(){const l=closed().filter(id=>!got[id]?.none);if(!l.length)return'';if(!l.includes(pick))pick=l[0];const id=pick,w=saved(id),day=x=>new Date(closeOf(x)-1).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long'}),head=l.length>1?`<label>Results<select id="scpick">${l.map(x=>`<option value="${x}" ${x===id?'selected':''}>${esc(cap(sets[x].theme))}, ${day(x)}</option>`).join('')}</select></label>`:`<h3>Results, ${day(id)}</h3>`;
+function past(){const l=ended().filter(id=>!got[id]?.none);if(!l.length)return'';if(!l.includes(pick))pick=l[0];const id=pick,w=saved(id),day=x=>new Date(closeOf(x)-1).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long'}),head=l.length>1?`<label>Results<select id="scpick">${l.map(x=>`<option value="${x}" ${x===id?'selected':''}>${isD(x)?root.Daily.dayName(x):`${esc(cap(sets[x].theme))}, ${day(x)}`}</option>`).join('')}</select></label>`:`<h3>Results, ${day(id)}</h3>`;
  if(!w){need(id);return head+`<p class="soft">${got[id]?.err?'The results didn’t load. They’ll be tried again shortly.':'Loading…'}</p>`}
- const rec=X.S.sprawl?.weeks?.[id],s=X.cfg().season,pts=rec||(s&&id>=s.start)||scores[id]?.l.length?award(w.p):{},look=m=>({...X.skin(m),av:X.av(m,48),name:X.plink(m)});
- return head+(w.p.some(p=>Object.keys(p.a).length)?results(w.p,look,pts):'<p>Nobody played this one.</p>')+w.p.map((p,d)=>`<details><summary>${DIFF[d][0]} answers</summary><div class="scm">${p.k.map((c,k)=>row({k,n:p.n[k],t:uncode(c).map(i=>p.t[i])})).join('')}</div></details>`).join('')}
-/* guests: the same boards with practice rounds, checked here because nothing rides on them. A go is saved in this browser, as three puzzles' guesses */
+ const rec=X.S.sprawl?.weeks?.[id],s=X.cfg().season,pts=isD(id)||rec||(s&&id>=s.start)||scores[id]?.l.length?award(w.p):{},look=m=>({...X.skin(m),av:X.av(m,48),name:X.plink(m)});
+ return head+(w.p.some(p=>Object.keys(p.a).length)?results(w.p,look,pts,isD(id)?'':'+'):'<p>Nobody played this one.</p>')+w.p.map((p,d)=>`<details><summary>${DIFF[d][0]} answers</summary><div class="scm">${p.k.map((c,k)=>row({k,n:p.n[k],t:uncode(c).map(i=>p.t[i])})).join('')}</div></details>`).join('')}
+/* guests: the same boards with a practice round each day, checked here because nothing rides on them. A go is saved in this browser, as three puzzles' guesses */
 let gR=null,gGo=null,gErr=false,gAsk=null;
-const gLoad=()=>gAsk??=root.Guest.load().then(d=>{const goes=r=>root.Guest.get('sprawl-'+r.id)||[null,null,null];gR=d.sprawl.find(r=>goes(r).some(g=>!g||!over(g.r)))||d.sprawl.at(-1);gGo=goes(gR);gErr=false},e=>{console.error(e);gErr=true}).then(()=>{gAsk=null;note()});
+const gLoad=()=>gAsk??=root.Daily.guestDay().then(d=>{gR={id:d.id,...d.sprawl};gGo=root.Guest.get('sprawl-'+gR.id)||[null,null,null];gErr=false},e=>{console.error(e);gErr=true}).then(()=>{gAsk=null;note()});
 const gSave=()=>root.Guest.put('sprawl-'+gR.id,gGo);
 const gView=d=>{const p=gR.p[d],go=gGo[d],c=p.g.map(g=>code(g.i)),end=over(go.r),seen=go.g.filter(x=>c.includes(x)).map(x=>c.indexOf(x));
  return{tiles:p.t,g:go.g,r:go.r,groups:[...seen,...c.map((_,k)=>k).filter(k=>end&&!seen.includes(k))].map(k=>({k,n:p.g[k].n,why:end?p.g[k].why:'',i:p.g[k].i,t:p.g[k].i.map(i=>p.t[i]),late:!seen.includes(k)&&!solved(go.r)}))}};
 async function gGuess(d,x){const go=gGo[d];go.r+=verdict(gR.p[d].g.map(g=>code(g.i)),x);go.g.push(x);gSave();return gView(d)}
 function gPick(d){if(!gR||cur>=0)return;gGo[d]??={g:[],r:''};gSave();cur=d;note()}
-function gDraw(box){if(!gR&&!gErr)gLoad();const s=JSON.stringify(['guest',gErr,gR?.id,cur,cur<0&&gGo]);if(s===sig&&box.firstChild)return;sig=s;
+function gDraw(box){if(!gR&&!gErr||gR&&cur<0&&gR.id!==root.Daily.guestId())gLoad();const s=JSON.stringify(['guest',gErr,gR?.id,cur,cur<0&&gGo]);if(s===sig&&box.firstChild)return;sig=s;
  if(!gR){box.innerHTML=`<div class="scp">${HEAD()}<p class="lg">${gErr?'The puzzles didn’t load. Reload the page to try again.':'Loading…'}</p></div>`;return}
  if(cur>=0){box.innerHTML='<div id="scb0"></div>';return Board(X.$('scb0'),gView(cur),{d:cur,guess:x=>gGuess(cur,x),back:()=>{cur=-1;draw()},done:()=>X.games()})}
  box.innerHTML=menu(cap(gR.theme||''),gGo.map(g=>state({go:g})),-1,X.guestNote())}
@@ -201,7 +207,7 @@ function draw(){if(!X||!here())return;const box=X.$('sc');style();if(X.guest())r
  const p=msg?null:P[cur],up=p?.go&&p.tiles&&(p.busy||p.go.g.length===p.go.r.length);if(up&&p.busy)return;
  const res=!p&&sets&&X.S.synced&&player()?past():'',end=!msg&&P.every(q=>state(q)==='won'||state(q)==='lost')?foot(id):'',s=up?mark(p):JSON.stringify([msg,cur,P.map(q=>[state(q),q.busy]),end,res]);if(s===sig&&box.firstChild)return;sig=s;
  if(up){box.innerHTML='<div id="scb0"></div>';return Board(X.$('scb0'),view(p),{d:p.d,guess:x=>guess(p,x),back:()=>{cur=-1;draw()},done:()=>X.games()})}
- box.innerHTML=(msg?`<div class="scp">${HEAD()}<p class="lg">${msg}</p></div>`:p?`<div class="scp">${HEAD()}<p class="lg">Loading…</p></div>`:menu(cap(sets[id].theme),P.map(state),P.findIndex(q=>q.busy),end))+(res?`<div class="scp" style="margin-top:44px">${res}</div>`:'')}
+ box.innerHTML=(msg?`<div class="scp">${HEAD()}<p class="lg">${msg}</p></div>`:p?`<div class="scp">${HEAD()}<p class="lg">Loading…</p></div>`:menu(isD(id)?'':cap(sets[id].theme),P.map(state),P.findIndex(q=>q.busy),end))+(res?`<div class="scp" style="margin-top:44px">${res}</div>`:'')}
 /* the line and dot for the Games page */
 const status=()=>{if(X?.guest()){if(!gR){if(!gErr)gLoad();return{on:false,text:''}}const n=gGo.filter(g=>g&&over(g.r)).length;return n===3?{on:false,text:'Played'}:{on:true,text:gGo.some(Boolean)?`${3-n} to play`:'Ready to play'}}
  const id=sets?current():'',off=P.some(p=>p.err==='permission-denied');if(!player()||off||!id||P.some(p=>!p.loaded)||!(ready||P.some(p=>p.go)))return{on:false,text:off?'Not switched on yet':id&&P.length&&P.every(p=>p.loaded)?'Nearly ready':'Nothing on right now'};const n=P.filter(p=>p.go&&over(p.go.r)).length;return n===3?{on:false,text:'Played'}:{on:true,text:P.some(p=>p.go)?`${3-n} to play`:'Ready to play'}};
@@ -211,5 +217,5 @@ function init(x){X=x;const m=/^#sprawl-setup-([0-9a-f]{32})$/.exec(location.hash
 /* called whenever the league's data changes */
 function update(){if(!X?.S.synced)return;if(secret&&!X.S.owner){secret='';X.toast('Sign in as the host first, then open the set-up link again.')}loadSets().then(()=>{if(sets){watch();follow()}X.games();draw();host()})}
 const show=()=>{if(!X)return;sig='';cur=-1;if(!gAsk)gR=null;loadSets().then(draw);draw()};
-Object.assign(root.Sprawl,{init,update,show,status,won,steps});
+Object.assign(root.Sprawl,{tally,load,init,update,show,status,won,steps});
 })(typeof window!=='undefined'?window:globalThis);

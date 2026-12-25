@@ -1,4 +1,4 @@
-/* Throw: the spelling bee game. One go a week, 90 seconds, and the same seven letters in
+/* Throw: the spelling bee game. One go a day, 90 seconds, and the same seven letters in
    the same places for everyone; make words of four letters or more that use the gold one, and letters can repeat. Ordinary words count, UFC fighters and fight words count double. Every word is a throw on an ancient Greek vase, from the days when
    pankration, wrestling and boxing in one, was an Olympic sport. This file holds the scoring, the board and the drawing. The page that calls
    Board() decides which words are right and keeps the player's list. */
@@ -18,9 +18,9 @@ const rank=(n,r)=>r.reduce((a,x,k)=>n>=x?k:a,-1),league=(n,r)=>RANKS[rank(n,r)]?
 const h53=(t,z=0)=>{let a=0xdeadbeef^z,b=0x41c6ce57^z;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return 4294967296*(2097151&b)+(a>>>0)};
 const veil=(t,b)=>{let a=h53(t,7)>>>0;return b.map(x=>{a=a+0x6d2b79f5|0;let q=Math.imul(a^a>>>15,1|a);q=q+Math.imul(q^q>>>7,61|q)^q;return x^((q^q>>>14)>>>0)%256})};
 const spot=(salt,w)=>h53(salt+':'+w).toString(36),seal=(salt,w,text)=>btoa(String.fromCharCode(...veil(salt+':'+w,new TextEncoder().encode(text)))),unseal=(salt,w,x)=>new TextDecoder().decode(veil(salt+':'+w,Uint8Array.from(atob(x),c=>c.charCodeAt(0))));
-/* a week is named after the Sunday it closes, at midnight UTC */
-const FIRST='2027-01-03',weekOf=ms=>{const d=new Date(ms),w=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+(7-d.getUTCDay())%7)).toISOString().slice(0,10);return w<FIRST?FIRST:w};
-const api={SECS,levels,RANKS,worth,every,fault,rank,league,spot,seal,unseal,weekOf,FIRST};if(typeof module!=='undefined'){module.exports=api;return}
+/* the one week played before the letters went daily, named after the Sunday it closes. It pays league points of its own */
+const WEEK='2027-01-03';
+const api={SECS,levels,RANKS,worth,every,fault,rank,league,spot,seal,unseal,WEEK};if(typeof module!=='undefined'){module.exports=api;return}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),cap=s=>s[0].toUpperCase()+s.slice(1);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -146,14 +146,14 @@ function Ring(cv,{print,rank=-1}={}){const g=cv.getContext('2d',{willReadFrequen
 
 /* the board. p = {c: gold letter, l: the other six}, r = the score each rank needs, got = words landed. look(word) says whether a word is on the list:
    null, or {u: who or what it is, if it's a UFC word}. add(word) keeps it. ends is when the clock runs out, and then onEnd() is called.
-   With start, the letters are still covered and the only button starts the clock. With done, the go is over, and done lists the words to show as missed */
+   pays says whether the ranks are worth league points of their own. With start, the letters are still covered and the only button starts the clock. With done, the go is over, and done lists the words to show as missed */
 const inView=box=>{const b=box.querySelector('.twb').getBoundingClientRect(),t=box.getBoundingClientRect();return t.top>=0&&b.bottom<=innerHeight};
 const clock=ms=>{const n=Math.max(0,Math.ceil(ms/1000));return`${n/60|0}:${String(n%60).padStart(2,'0')}`};
-function Board(box,p,{r,got=[],look=()=>null,add,foot='',done=null,print='',ends=0,onEnd,start=null}={}){
+function Board(box,p,{r,got=[],look=()=>null,add,foot='',done=null,print='',ends=0,onEnd,start=null,pays=false}={}){
  style();const live=!done&&!start,top=r.at(-1);let cur='',say='',ring=null,over=!live;const $=s=>box.querySelector(s),val=w=>worth(w,p,look(w)?.u),score=()=>got.reduce((a,w)=>a+val(w),0);
  const pos=[[0,-1],[.866,-.5],[.866,.5],[0,1],[-.866,.5],[-.866,-.5]],edge=[0,...r.map(x=>x/top)];
  box.innerHTML=`<div class="twg"><div class="twtop"><h2 class="twh">${LOGO(72)}Throw</h2><div class="twt" role="timer">${done?'':clock(SECS*1000)}</div><div class="twn"></div></div>
- <div class="twbag"><div class="twbar"><i></i>${r.slice(0,-1).map(x=>`<u style="left:${x/top*100}%"></u>`).join('')}</div><div class="twrk" style="grid-template-columns:${r.map((x,k)=>Math.max(.2,edge[k+1]-edge[k]).toFixed(3)+'fr').join(' ')}">${RANKS.map(([n,,l])=>`<span>${n}<b>${l?'+'+l:'&nbsp;'}</b></span>`).join('')}</div><canvas role="img" aria-label="Two wrestlers on an ancient Greek vase"></canvas></div>
+ <div class="twbag"><div class="twbar"><i></i>${r.slice(0,-1).map(x=>`<u style="left:${x/top*100}%"></u>`).join('')}</div><div class="twrk" style="grid-template-columns:${r.map((x,k)=>Math.max(.2,edge[k+1]-edge[k]).toFixed(3)+'fr').join(' ')}">${RANKS.map(([n,,l])=>`<span>${n}${pays?`<b>${l?'+'+l:'&nbsp;'}</b>`:''}</span>`).join('')}</div><canvas role="img" aria-label="Two wrestlers on an ancient Greek vase"></canvas></div>
  <div class="twsay"><div class="tww ${live?'':'off'}" aria-live="off"></div><p class="twm" role="status"></p></div>
  <div class="twpad"><div class="twoct" role="group" aria-label="Letters"></div>${start?'<div class="twb one"><button type="button" class="go" data-a="start">Start the clock</button></div>':live?'<div class="twb"><button type="button" data-a="del">Delete</button><button type="button" class="go" data-a="hit">Throw</button></div>':''}${foot}</div><ul class="twlist"></ul></div>`;
  $('.twoct').append(floor());$('.twoct').insertAdjacentHTML('beforeend',[[p?.c||'',0,0],...pos.map(([a,b],i)=>[p?.l[i]||'',a,b])].map(([x,a,b],i)=>`<button type="button" ${x?`data-l="${x}"`:''} class="${i?'':'c'}" style="--x:${a};--y:${b}" ${live?'':'disabled'}${i||!x?'':` aria-label="${x.toUpperCase()}, in every word"`}><span>${x.toUpperCase()}</span></button>`).join(''));
@@ -173,30 +173,31 @@ function Board(box,p,{r,got=[],look=()=>null,add,foot='',done=null,print='',ends
  /* the clock is running, so make sure the whole board is in view */
  if(live&&!inView(box))box.firstChild.scrollIntoView();
  if(live){const tick=()=>{if(!box.isConnected||box.twKey!==key)return clearInterval(iv);const ms=ends-Date.now(),t=$('.twt'),x=clock(ms);if(t.textContent!==x)t.textContent=x;t.classList.toggle('low',ms<=10000);if(ms<=0){clearInterval(iv);over=true;onEnd?.()}},iv=setInterval(tick,200);tick()}
- if(p)typed();list();ring=Ring($('.twbag canvas'),{print,rank:rank(score(),r)});const k=bar(),l=league(score(),r);
+ if(p)typed();list();ring=Ring($('.twbag canvas'),{print,rank:rank(score(),r)});const k=bar(),l=pays?league(score(),r):0;
  tell(start?'One go, 90 seconds. Always use the gold letter. UFC words ×2':done?(k<0?'Time!':`Time! You finished on <b>${RANKS[k][0]}</b>${l?`, +${l} league point${l>1?'s':''}`:''}`):got.length?'':'Go!');
  /* words that arrived from somewhere else, such as the player's other phone, or one that wasn't accepted */
  return{sync(l){if(l.length===got.length&&l.every(w=>got.includes(w)))return;got.splice(0,got.length,...l);list();bar()}}}
 
-/* everyone's week, best first. rows = [{m, n: score, c: words}], and look(id) gives each player's box, picture and name */
-function results(rows,r,look){style();return`<ol class="twx">${[...rows].sort((a,b)=>b.n-a.n).map(x=>{const k=look(x.m),z=rank(x.n,r),l=league(x.n,r);return`<li class="${k.cls}" style="--c:${k.c}">${k.el}${k.av}<div><span class="nm">${k.name}</span><small>${z<0?'':RANKS[z][0]+', '}${x.n} point${x.n===1?'':'s'} from ${x.c} word${x.c===1?'':'s'}</small></div><span class="pt">${l?'+'+l:'0'}</span></li>`}).join('')}</ol>`}
+/* everyone's scores, best first. With pays, each rank's league points are the number at the end, otherwise it's the score. rows = [{m, n: score, c: words}], and look(id) gives each player's box, picture and name */
+function results(rows,r,look,pays){style();return`<ol class="twx">${[...rows].sort((a,b)=>b.n-a.n).map(x=>{const k=look(x.m),z=rank(x.n,r),l=league(x.n,r);return`<li class="${k.cls}" style="--c:${k.c}">${k.el}${k.av}<div><span class="nm">${k.name}</span><small>${z<0?'':RANKS[z][0]+', '}${pays?`${x.n} point${x.n===1?'':'s'} from `:''}${x.c} word${x.c===1?'':'s'}</small></div><span class="pt">${!pays?x.n:l?'+'+l:'0'}</span></li>`}).join('')}</ol>`}
 root.Throw={...api,LOGO,Board,Ring,style,results};
 
 /* ---------- on the site ----------
-   data/throw.json holds every week's letters and words, locked with Sprawl's key, which only the host's account can read. The host's page
-   unlocks the next few weeks into Firebase: letters/{week} says when it opens and what each rank needs, s/bag is the letters with their
+   There are new letters every day, named {date}-d, which daily.js unlocks and pays the points for. data/throw.json holds the one week from before that,
+   which pays league points of its own. Both are locked with Sprawl's key, which only the host's account can read. The host's page
+   unlocks them into Firebase: letters/{day} says when it opens and what each rank needs, s/bag is the letters with their
    scrambled list, open to a player once their clock is running, and s/list is the plain list.
    A go is timed by Firebase's clock, and so is the end of it. Everyone's words, and the list, open when the last league player has finished, or when
-   the week closes.
-   throw/{week}_{player} is one player's start time, words and score. The rules check every word against the list and add up the score themselves.
+   the day closes.
+   throw/{day}_{player} is one player's start time, words and score. The rules check every word against the list and add up the score themselves.
    laurels/{week}/p/{1 to 3}_{player} is one league point each, for reaching Olympian, Demigod and God, and the rules only accept one that has been
    earned. Once a week has closed, the host's page saves it in league/throw, and that record is used from then on, so nothing counts twice */
-let X=null,key='',go=null,goIn=false,bag=null,err='',wait=0,stop=null,board=null,sig='',pick='',pend=[],busy=false,working=false,hold=0,file=null,miss=false,filled='',gate=null,begun=0,starting=false;const got={},laurels={},claimed=new Set();
+let X=null,key='',go=null,goIn=false,bag=null,err='',wait=0,stop=null,board=null,sig='',pick='',pend=[],busy=false,working=false,hold=0,miss=false,filled=false,gate=null,begun=0,starting=false;const got={},laurels={},claimed=new Set();
 /* the clock starts when the letters appear. Another phone, or one that lost its note, goes by Firebase's start time */
 const atKey=()=>`pfc-throw-${key}-${X.S.me}-at`,ends=()=>(begun||go?.t?.toMillis?.()||0)+SECS*1000,phase=()=>!go?'ready':Date.now()<ends()?'play':'over';
 const T=()=>root.Trivia,here=()=>document.body.dataset.view==='throw',player=()=>!!X.S.me&&!!X.M(X.S.me),closeOf=id=>T().closeOf(id),refused=e=>e?.code==='permission-denied',doc=p=>X.db().doc(p);
 const val=async p=>{const s=await doc(p).get();if(!s.exists&&s.metadata?.fromCache)throw new Error('offline');return s.exists?s.data():null};
-const next=(id,n)=>new Date(closeOf(id)-1+n*6048e5).toISOString().slice(0,10),closed=()=>{const l=[],now=weekOf(X.nowMs());for(let w=FIRST;w<now;w=next(w,1))l.push(w);return l.reverse()};
+const isD=id=>root.Daily.isDay(id),closed=()=>closeOf(WEEK)<=X.nowMs()?[WEEK]:[];
 /* words thrown but not saved yet are kept in this browser too, so closing the page loses nothing */
 const pk=()=>`pfc-throw-${key}-${X.S.me}`,keep=()=>{try{pend.length?localStorage.setItem(pk(),JSON.stringify(pend)):localStorage.removeItem(pk())}catch{}},mine=()=>[...(go?.w||[]),...pend.filter(w=>!go?.w.includes(w))];
 const look=w=>{const x=bag?.h[spot(key,w)];if(!x)return null;const[,u]=unseal(key,w,x).split('|');return{u}};
@@ -210,18 +211,18 @@ const read=s=>s.docs.map(x=>{const[,k,m]=/^([1-3])_(.+)$/.exec(x.id),d=x.data({s
 const steps=(d,sid)=>{const weeks=d?.weeks||{},l=[];for(const[id,w]of Object.entries(weeks))l.push({d:w.d||id.slice(0,10),pts:{...(w.s===sid?w.w:w.o?.[sid])}});
  for(const[id,x]of Object.entries(laurels))if(!weeks[id]){const c=totals(x.l);l.push({d:c.d,pts:{...c.by[sid]}})}return l.filter(x=>Object.keys(x.pts).length)};
 const won=(d,sid)=>{const o={};for(const x of steps(d,sid))for(const[m,p]of Object.entries(x.pts))add(o,m,p);return o};
-/* follow the points of this week, and of any closed one the host's page hasn't saved yet */
-function follow(){if(!X.S.throwIn||!(X.S.owner||player()))return;for(const id of[weekOf(X.nowMs()),...closed().slice(0,6)])if(!laurels[id]&&!X.S.throw?.weeks?.[id]){const c=laurels[id]={l:[],in:false};
+/* follow the points of that first week, until the host's page has saved it */
+function follow(){if(!X.S.throwIn||!(X.S.owner||player()))return;for(const id of[WEEK])if(!laurels[id]&&!X.S.throw?.weeks?.[id]){const c=laurels[id]={l:[],in:false};
  X.db().collection(`laurels/${id}/p`).onSnapshot(s=>{c.l=read(s);if(!s.metadata?.fromCache)c.in=true;X.redraw();claim();foot()},e=>{if(!refused(e))console.warn('throw',e);setTimeout(()=>{if(laurels[id]===c){delete laurels[id];follow()}},45000)})}}
 async function claim(){const c=laurels[key];if(!c?.in||!go||!gate)return;const id=key;for(const k of[1,2,3]){const t=id+k;if(go.n<gate.r[k]||claimed.has(t)||c.l.some(x=>x.k===k&&x.m===X.S.me))continue;claimed.add(t);
  try{await doc(`laurels/${id}/p/${k}_${X.S.me}`).set({s:X.sid(),t:root.League.now()})}catch(e){console.warn('throw point',e);setTimeout(()=>{claimed.delete(t);claim()},refused(e)?45000:10000)}}}
-const foot=()=>{const f=here()&&X.$('twf');if(!f||!gate)return;const n=league(go?.n||0,gate.r),m=(laurels[key]?.l||[]).filter(x=>x.m===X.S.me).length,h=`${!n?'':m>=n?`Your ${n} point${n>1?'s are':' is'} in the league table. `:'Adding your points to the league table… '}${phase()!=='over'?'':got[key]?.w?'':'Everyone’s words show here once you’ve all played. '}New letters after ${T().closeText(key)}.`;if(f.textContent!==h)f.textContent=h};
+const foot=()=>{const f=here()&&X.$('twf');if(!f||!gate)return;if(isD(key)){const h=`${phase()!=='over'||got[key]?.w?'':`Everyone’s words show here once you’ve all played, or at ${root.Daily.opens(key)}. `}New letters at midnight.`;if(f.textContent!==h)f.textContent=h;return}const n=league(go?.n||0,gate.r),m=(laurels[key]?.l||[]).filter(x=>x.m===X.S.me).length,h=`${!n?'':m>=n?`Your ${n} point${n>1?'s are':' is'} in the league table. `:'Adding your points to the league table… '}${phase()!=='over'?'':got[key]?.w?'':'Everyone’s words show here once you’ve all played. '}New letters after ${T().closeText(key)}.`;if(f.textContent!==h)f.textContent=h};
 
 /* ---------- playing ---------- */
-function watch(){const id=player()?weekOf(X.nowMs()):'';if(id!==key){stop?.();stop=null;key=id;go=gate=bag=null;goIn=miss=false;err='';wait=begun=0;pend=[];sig='';if(!id)return;try{pend=JSON.parse(localStorage.getItem(pk()))||[];begun=+localStorage.getItem(atKey())||0}catch{}
+function watch(){const id=player()?root.Daily.at('throw'):'';if(id!==key){stop?.();stop=null;key=id;go=gate=bag=null;goIn=miss=false;err='';wait=begun=0;pend=[];sig='';if(!id)return;try{pend=JSON.parse(localStorage.getItem(pk()))||[];begun=+localStorage.getItem(atKey())||0}catch{}
   stop=doc(`throw/${id}_${X.S.me}`).onSnapshot(s=>{if(key!==id||busy||starting)return;const d=s.exists?s.data():null;/* a go with no time on it is still on its way to Firebase */if(d&&!d.t)return;if(!s.metadata?.fromCache||d){goIn=true;if(!go||d&&d.w.length>=go.w.length)go=d}note();load();flush()},e=>{if(key!==id)return;err=refused(e)?'rules':'load';stop=null;setTimeout(()=>{if(key===id)key=''},45000);note()})}
  load();if(key&&go&&phase()==='over'&&Date.now()>ends()+GRACE*1000)need1(key)}
-/* what's open so far: when the week starts, and the letters once the clock is running */
+/* what's open so far: when the day starts, and the letters once the clock is running */
 let loading=false;async function load(){if(!key||loading||bag||gate&&!go||Date.now()<wait)return;loading=true;const k=key;try{if(!gate){const o=await val('letters/'+k);if(k!==key)return;miss=!o||o.o>X.nowMs();if(!miss)gate=o;else wait=Date.now()+20000}
   if(gate&&go){const b=await val(`letters/${k}/s/bag`);if(k===key&&b){bag={...b,h:JSON.parse(b.h)};pend=pend.filter(w=>look(w))}}err=''}catch(e){if(k===key){err=refused(e)?'rules':'load';wait=Date.now()+5000}}finally{loading=false;if(k===key){note();flush()}}}
 async function start(){if(starting)return;starting=true;const id=key,ref=doc(`throw/${id}_${X.S.me}`);try{await ref.set({t:root.League.now(),w:[],n:0});const at=Date.now(),g=(await ref.get()).data();if(key!==id)return;
@@ -243,11 +244,14 @@ async function flush(){if(busy||!goIn||!go||!bag||!pend.length)return;busy=true;
 async function fetchWeek(id,full){const o=await val('letters/'+id);if(!o)return null;const l=await val(`letters/${id}/s/list`),b=full?await val(`letters/${id}/s/bag`):null,a={};await Promise.all(X.S.managers.map(async m=>{const g=await val(`throw/${id}_${m.id}`);if(g)a[m.id]=g}));return{a,l,b,r:o.r}}
 async function need1(id){if(got[id]?.w||got[id]?.busy||got[id]?.wait>Date.now())return;got[id]={busy:true};try{const w=await fetchWeek(id,true);got[id]=w?{w}:{none:true,wait:Date.now()+3e5}}catch(e){if(!refused(e))console.warn('throw',e);got[id]={err:!refused(e),shut:refused(e),wait:Date.now()+30000}}if(got[id].shut)return;sig='';draw();foot()}
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),unlock=async(s,k)=>{const b=un64(s),c=await crypto.subtle.importKey('raw',Uint8Array.from(k.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},c,b.slice(12))))};
-/* host only: loads the coming weeks, and saves each closed one with its league points, once */
+/* one day's scores, for daily.js */
+const tally=async id=>{const w=await fetchWeek(id,true);if(!w)return{};got[id]={w};return Object.fromEntries(Object.entries(w.a).map(([m,g])=>[m,g.n]))};
+/* what the host's page saves for one day or week, as a list for League.batch */
+const put=(id,x)=>[[`letters/${id}`,{o:x.o,r:x.r}],[`letters/${id}/s/bag`,{c:x.c,l:x.l,h:JSON.stringify(x.h)}],[`letters/${id}/s/list`,{v:x.v,u:x.u,b:x.b}]];
+/* host only: loads that first week if it isn't in yet, and saves it with its league points once it has closed */
 async function host(){if(working||!X.S.owner||!X.S.throwIn||!X.hostFree()||Date.now()<hold)return;working=true;hold=Date.now()+60000;
- try{const now=weekOf(X.nowMs()),l=[];if(filled!==now)for(let i=0,w=now;i<6;i++,w=next(w,1))if(!(await val('letters/'+w)))l.push(w);
-  if(l.length){const k=(await val('secrets/sprawl'))?.k;if(k){file??=await fetch('data/throw.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>unlock(j.x,k));
-   for(const w of l){const x=file[w];if(!x)continue;await root.League.batch([[`letters/${w}`,{o:x.o,r:x.r}],[`letters/${w}/s/bag`,{c:x.c,l:x.l,h:JSON.stringify(x.h)}],[`letters/${w}/s/list`,{v:x.v,u:x.u,b:x.b}]]);if(w===key){wait=0;watch()}}filled=now}}else filled=now;
+ try{if(!filled){if(closeOf(WEEK)<=X.nowMs()||await val('letters/'+WEEK))filled=true;else{const k=(await val('secrets/sprawl'))?.k;if(k){const file=await fetch('data/throw.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>unlock(j.x,k));
+   await root.League.batch(put(WEEK,file[WEEK]));filled=true;wait=0;watch()}}}
   const c=X.cfg(),old=X.S.throw?.weeks||{},add1={};if(c.season)for(const id of closed()){if(old[id])continue;const q=await X.db().collection(`laurels/${id}/p`).get();if(q.metadata?.fromCache)throw new Error('offline');const p=read(q);if(id<c.season.start&&!p.length)continue;
    const w=await fetchWeek(id);if(!w)continue;const{by,d}=totals(p),sid=X.sid(),n={},k={};for(const[m,g]of Object.entries(w.a)){n[m]=g.n;k[m]=g.w.length;if(id>=c.season.start)for(const z of[1,2,3])if(g.n>=w.r[z]&&!p.some(x=>x.k===z&&x.m===m))add(by[sid]??={},m,1)}
    const{[sid]:me={},...o}=by;add1[id]={s:sid,w:me,n,c:k,...(Object.keys(o).length?{o}:{}),...(d?{d}:{})}}
@@ -256,33 +260,33 @@ async function host(){if(working||!X.S.owner||!X.S.throwIn||!X.hostFree()||Date.
 
 /* ---------- drawing ---------- */
 const HEAD=()=>`<div class="twtop"><h2 class="twh">${LOGO(72)}Throw</h2></div>`;
-function past(){const l=[...(got[key]?.w?[key]:[]),...closed()].filter(id=>!got[id]?.none);if(!l.length)return'';if(!l.includes(pick))pick=l[0];const id=pick,w=got[id]?.w,day=x=>new Date(closeOf(x)-1).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long'}),head=l.length>1?`<label>Results<select id="twpick">${l.map(x=>`<option value="${x}" ${x===id?'selected':''}>${day(x)}</option>`).join('')}</select></label>`:`<h3>Results, ${day(id)}</h3>`;
+function past(){const l=[...new Set([...(got[key]?.w?[key]:[]),...[...root.Daily.closed(),...closed()].sort((a,b)=>closeOf(b)-closeOf(a))])].filter(id=>!got[id]?.none);if(!l.length)return'';if(!l.includes(pick))pick=l[0];const id=pick,w=got[id]?.w,day=x=>new Date(closeOf(x)-1).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long'}),head=l.length>1?`<label>Results<select id="twpick">${l.map(x=>`<option value="${x}" ${x===id?'selected':''}>${day(x)}</option>`).join('')}</select></label>`:`<h3>Results, ${day(id)}</h3>`;
  if(!w){need1(id);return head+`<p class="soft">${got[id]?.err?'The results didn’t load. They’ll be tried again shortly.':'Loading…'}</p>`}
  const who=Object.entries(w.a),u=w.l.u,chip=(x,c='')=>`<li class="${c} ${u[x]?'u':''}">${esc(cap(x))}</li>`,seen=new Set(who.flatMap(([,g])=>g.w)),rest=Object.keys(w.l.v).filter(x=>!seen.has(x)&&!w.l.b.includes(x)).sort();
- return head+`<p>The letters were <b>${[w.b.c,...w.b.l].join(' ').toUpperCase()}</b>.</p>`+(who.length?results(who.map(([m,g])=>({m,n:g.n,c:g.w.length})),w.r,m=>({...X.skin(m),av:X.av(m,48),name:X.plink(m)})):'<p>Nobody played this one.</p>')+who.map(([m,g])=>`<details><summary>${X.uname(m)}’s words</summary><ul class="twlist">${[...g.w].sort().map(x=>chip(x)).join('')}</ul></details>`).join('')+(rest.length?`<details><summary>Words nobody found</summary><ul class="twlist">${rest.map(x=>chip(x,'no')).join('')}</ul></details>`:'')}
-/* guests: practice letters, checked here because nothing rides on them, and kept in this browser */
+ return head+`<p>The letters were <b>${[w.b.c,...w.b.l].join(' ').toUpperCase()}</b>.</p>`+(who.length?results(who.map(([m,g])=>({m,n:g.n,c:g.w.length})),w.r,m=>({...X.skin(m),av:X.av(m,48),name:X.plink(m)}),!isD(id)):'<p>Nobody played this one.</p>')+who.map(([m,g])=>`<details><summary>${X.uname(m)}’s words</summary><ul class="twlist">${[...g.w].sort().map(x=>chip(x)).join('')}</ul></details>`).join('')+(rest.length?`<details><summary>Words nobody found</summary><ul class="twlist">${rest.map(x=>chip(x,'no')).join('')}</ul></details>`:'')}
+/* guests: practice letters each day, checked here because nothing rides on them, and kept in this browser */
 let gP=null,gS=null,gErr=false,gAsk=null;
-const gLoad=()=>gAsk??=root.Guest.load().then(d=>{gP=d.throw.map(p=>({...p,m:new Map(p.w.map(x=>[x.w,x]))}));const s=root.Guest.get('throw');gS=s?.got?.length===gP.length?s:{n:0,at:0,got:gP.map(()=>[]),end:gP.map(()=>false)};gErr=false},e=>{console.error(e);gErr=true}).then(()=>{gAsk=null;X.games();draw()});
-const gSave=()=>root.Guest.put('throw',gS),gOn=()=>gS.at&&!gS.end[gS.n]&&Date.now()<gS.at+SECS*1000;
-function gDraw(box){if(!gP&&!gErr)gLoad();const go=gP&&gOn(),s=JSON.stringify(['guest',gErr,gS?.n,gS?.end,gS?.at]);if(s===sig&&box.firstChild)return;sig=s;if(!gP){box.innerHTML=`<div class="tws">${HEAD()}<p class="lg">${gErr?'The letters didn’t load. Reload the page to try again.':'Loading…'}</p></div>`;return}
- const i=gS.n,p=gP[i];if(gS.at&&!go&&!gS.end[i]){gS.end[i]=true;gS.at=0;gSave();return gDraw(box)}const end=gS.end[i];box.innerHTML='<div id="tw0"></div><p class="soft twft" id="twf"></p>';X.$('twf').innerHTML=X.guestNote();const look=w=>p.m.get(w)||null,r=levels(p.full);
- if(end)Board(X.$('tw0'),p,{r,got:gS.got[i],look,done:p.w.filter(x=>!x.b).map(x=>x.w),foot:'<div class="twb"><button type="button" data-tw="redo">Play again</button><button type="button" class="go" data-tw="next">New letters</button></div>'});
- else if(go)Board(X.$('tw0'),p,{r,got:gS.got[i],look,add:gSave,ends:gS.at+SECS*1000,onEnd:()=>{gS.end[i]=true;gS.at=0;gSave();draw()}});
- else Board(X.$('tw0'),null,{r,start:()=>{gS.got[i]=[];gS.at=Date.now();gSave();draw()}})}
-function gTap(a){if(a==='next')gS.n=(gS.n+1)%gP.length;gS.end[gS.n]=false;gS.got[gS.n]=[];gS.at=0;gSave();sig='';draw();scrollTo({top:0})}
+const gLoad=()=>gAsk??=root.Daily.guestDay().then(d=>{gP={id:d.id,...d.throw,m:new Map(d.throw.w.map(x=>[x.w,x]))};const s=root.Guest.get('throw');gS=s?.id===gP.id?s:{id:gP.id,at:0,got:[],end:false};gErr=false},e=>{console.error(e);gErr=true}).then(()=>{gAsk=null;X.games();draw()});
+const gSave=()=>root.Guest.put('throw',gS),gOn=()=>gS.at&&!gS.end&&Date.now()<gS.at+SECS*1000;
+function gDraw(box){if(!gP&&!gErr||gP&&gP.id!==root.Daily.guestId()&&!gOn())gLoad();const go=gP&&gOn(),s=JSON.stringify(['guest',gErr,gS?.id,gS?.end,gS?.at]);if(s===sig&&box.firstChild)return;sig=s;if(!gP){box.innerHTML=`<div class="tws">${HEAD()}<p class="lg">${gErr?'The letters didn’t load. Reload the page to try again.':'Loading…'}</p></div>`;return}
+ const p=gP;if(gS.at&&!go&&!gS.end){gS.end=true;gS.at=0;gSave();return gDraw(box)}const end=gS.end;box.innerHTML='<div id="tw0"></div><p class="soft twft" id="twf"></p>';X.$('twf').innerHTML=X.guestNote();const look=w=>p.m.get(w)||null,r=levels(p.full);
+ if(end)Board(X.$('tw0'),p,{r,got:gS.got,look,done:p.w.filter(x=>!x.b).map(x=>x.w),foot:'<div class="twb one"><button type="button" class="go" data-tw>Play again</button></div>'});
+ else if(go)Board(X.$('tw0'),p,{r,got:gS.got,look,add:gSave,ends:gS.at+SECS*1000,onEnd:()=>{gS.end=true;gS.at=0;gSave();draw()}});
+ else Board(X.$('tw0'),null,{r,start:()=>{gS.got=[];gS.at=Date.now();gSave();draw()}})}
+function gTap(){gS.end=false;gS.got=[];gS.at=0;gSave();sig='';draw();scrollTo({top:0})}
 function draw(){if(!X||!here())return;const box=X.$('tw');style();if(X.guest())return gDraw(box);const ph=phase();
  const msg=!X.S.synced?'Loading…':err==='rules'?'Throw isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':err?'Your letters didn’t load. Reload the page to try again.':miss?'Nearly ready. It opens once the host has visited the site.':!gate||!goIn||ph!=='ready'&&!bag?'Loading…':'';
  const res=X.S.synced&&player()?past():'',s=JSON.stringify([key,msg,ph,res]);if(s===sig&&box.firstChild){board?.sync(mine());return}
  const at=[key,msg,ph].join('|'),same=box.dataset.k===at&&box.firstChild;sig=s;
- if(!same){board=null;box.dataset.k=at;box.innerHTML=(msg?`<div class="tws">${HEAD()}<p class="lg">${msg}</p></div>`:'<div id="tw0"></div><p class="soft twft" id="twf"></p>')+'<div class="tws" id="twr" style="margin-top:44px"></div>';const print=X.print(X.S.me);
-  if(!msg)if(ph==='ready')Board(X.$('tw0'),null,{r:gate.r,start,print});else board=Board(X.$('tw0'),bag,{r:gate.r,got:mine(),look,add:w=>{pend.push(w);keep();flush()},print,...(ph==='over'?{done:[]}:{ends:ends(),onEnd:()=>{flush();X.games();draw()}})})}
+ if(!same){board=null;box.dataset.k=at;box.innerHTML=(msg?`<div class="tws">${HEAD()}<p class="lg">${msg}</p></div>`:'<div id="tw0"></div><p class="soft twft" id="twf"></p>')+'<div class="tws" id="twr" style="margin-top:44px"></div>';const print=X.print(X.S.me),pays=!isD(key);
+  if(!msg)if(ph==='ready')Board(X.$('tw0'),null,{r:gate.r,start,print,pays});else board=Board(X.$('tw0'),bag,{r:gate.r,got:mine(),look,pays,add:w=>{pend.push(w);keep();flush()},print,...(ph==='over'?{done:[]}:{ends:ends(),onEnd:()=>{flush();X.games();draw()}})})}
  X.$('twr').innerHTML=res;X.$('twr').hidden=!res;foot()}
-/* the line and dot for the Games page. The dot goes once you've had a go at this week's letters */
+/* the line and dot for the Games page. The dot goes once you've had a go at the letters */
 const status=()=>{if(X?.guest()){if(!gP){if(!gErr)gLoad();return{on:false,text:''}}return{on:true,text:'Ready to play'}}
  if(!player()||err==='rules'||!gate||!goIn)return{on:false,text:err==='rules'?'Not switched on yet':miss?'Nearly ready':'Loading…'};const ph=phase();return ph==='over'?{on:false,text:'Played'}:{on:true,text:ph==='play'?'Your clock is running':'Ready to play'}};
-function init(x){X=x;X.$('tw').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(b&&gP)gTap(b.dataset.twg)});X.$('tw').addEventListener('change',e=>{if(e.target.id==='twpick'){pick=e.target.value;sig='';draw()}});
+function init(x){X=x;X.$('tw').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(b&&gP)gTap()});X.$('tw').addEventListener('change',e=>{if(e.target.id==='twpick'){pick=e.target.value;sig='';draw()}});
  setInterval(()=>{if(X.S.synced){watch();follow();claim();flush();host();draw()}},5000)}
 function update(){if(!X?.S.synced)return;watch();follow();X.games();draw();host()}
 const show=()=>{if(!X)return;sig='';board=null;X.$('tw').innerHTML='';draw()};
-Object.assign(root.Throw,{init,update,show,status,won,steps});
+Object.assign(root.Throw,{tally,load:put,init,update,show,status,won,steps});
 })(typeof window!=='undefined'?window:globalThis);
