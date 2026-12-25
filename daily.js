@@ -4,10 +4,12 @@
    host's account can read: the host's page unlocks them and loads the next three weeks into Firebase, one day at a time.
    A day's goes open at midnight UTC, which is when the security rules close it, so in British Summer Time its results come in at 1am.
    Every page works out the points itself, and the host's page saves them in league/games, so a day counts even if the host hasn't been on.
-   To add a game: put a line in GAMES, and give the game tally(id), which resolves to {player: score}. A higher score is better, and 0 or no score earns nothing. */
+   To add a game: put a line in GAMES, and give the game tally(id), which resolves to {player: score}. A higher score is better, and 0 or no score earns nothing.
+   A game with own keeps its puzzles apart from the others: its year is in data/daily/{k}/{month}.json, locked with the same key, its guests' puzzles are in
+   data/guest/{k}.json, and own is its collection in Firebase, where {own}/{day} is the mark that a day is loaded. load(id, entry) says what to save for a day. */
 (function(root){
 const FIRST='2026-12-26',LAST='2027-12-31',AHEAD=21,SHOWN=14,DAY=864e5;
-/* from is the first day a game counts */
+/* from is the first day a game counts, and own is explained above */
 const GAMES=[{k:'trivia',name:'Deep Cut',of:()=>root.Trivia},{k:'sprawl',name:'Sprawl',of:()=>root.Sprawl},{k:'walkout',name:'Walkout',of:()=>root.Walkout},{k:'throw',name:'Throw',of:()=>root.Throw}];
 /* places in one game, only used to put the games together, and then the day's league points. Ties share the higher place, and the next one is skipped */
 const PLACES=[3,2,1],POINTS=[2,1];
@@ -34,7 +36,7 @@ const saved=id=>X.S.games?.weeks?.[id],rec=id=>saved(id)||comp[id]?.w&&comp[id];
 const refused=e=>e?.code==='permission-denied',doc=p=>X.db().doc(p);
 
 /* ---------- the points ---------- */
-async function work(id){const s={},n={};await Promise.all(GAMES.map(async g=>{if(g.from>dateOf(id))return;const x=await g.of().tally(id,n);s[g.k]=Object.fromEntries(Object.entries(x).filter(([m])=>X.M(m)))}));const{r,w}=settle(s);return{s:X.sid(),w,r,...(Object.keys(n).length?{n}:{})}}
+async function work(id){const s={},n={};await Promise.all(GAMES.map(async g=>{if(g.from>dateOf(id))return;const x=await g.of().tally(id,n).catch(e=>{/* the rules for this game aren't published, so nobody can have played it */if(g.own&&refused(e))return{};throw e});s[g.k]=Object.fromEntries(Object.entries(x).filter(([m])=>X.M(m)))}));const{r,w}=settle(s);return{s:X.sid(),w,r,...(Object.keys(n).length?{n}:{})}}
 /* finished days this season that the host's page hasn't saved yet */
 const missing=()=>{const c=X.cfg().season;return c&&X.S.gamesIn?closed(X.S.owner?60:7).filter(id=>!saved(id)&&dateOf(id)>=c.start):[]};
 async function count(){if(asking)return;asking=true;try{let fresh=false;for(const id of missing()){const c=comp[id];if(c&&(c.s===X.sid()||c.wait>Date.now()))continue;
@@ -48,22 +50,29 @@ const news=()=>X?closed(7).filter(rec).map(id=>{const x=rec(id);return{id,at:shu
 /* ---------- the host's page ---------- */
 const val=async p=>{const s=await doc(p).get();if(!s.exists&&s.metadata?.fromCache)throw new Error('offline');return s.exists};
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),unlock=async(s,k)=>{const b=un64(s),c=await crypto.subtle.importKey('raw',Uint8Array.from(k.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},c,b.slice(12))))};
-const months={},month=(m,k)=>months[m]??=fetch(`data/daily/locked/${m}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>unlock(j.x,k)).catch(e=>{delete months[m];throw e});
+const months={},month=(m,k)=>months[m]??=fetch(`data/daily/${m}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>unlock(j.x,k)).catch(e=>{delete months[m];throw e});
 /* loads the coming days, oldest first and each in one go, so a day is either all there or not there at all. mystery/{id} is the mark that it's in */
 async function fill(){const d0=ukDate(X.nowMs());let d=d0<FIRST?FIRST:d0;if(filled===d)return;const l=[];for(let i=0,x=d;i<AHEAD&&x<=LAST;i++,x=move(x,1))l.push(x);if(!l.length||await val('mystery/'+l.at(-1)+'-d')){filled=d;return}
- let k='';for(const x of l){const id=x+'-d';if(await val('mystery/'+id))continue;k=k||(await doc('secrets/sprawl').get()).data()?.k;if(!k)return;const e=(await month(x.slice(0,7),k))[x];if(!X.hostFree())return;
+ let k='';for(const x of l){const id=x+'-d';if(await val('mystery/'+id))continue;k=k||(await doc('secrets/sprawl').get()).data()?.k;if(!k)return;const e=(await month('locked/'+x.slice(0,7),k))[x];if(!X.hostFree())return;
   try{await root.League.batch([...root.Sprawl.load(id,e.sprawl),...root.Throw.load(id,e.throw),...await root.Walkout.load(id,e.walkout)])}catch(z){/* another of the host's pages may have just done it */if(!refused(z)||!(await val('mystery/'+id)))throw z}
   if(id===today())for(const g of GAMES)g.of().update()}
  filled=d}
+/* the same for a game with its own collection. Until its rules are published Firebase refuses, and it's tried again a few minutes later */
+const own={};
+async function fillOwn(g){const o=own[g.k]??={d:'',wait:0},t=ukDate(X.nowMs()),d=t<g.from?g.from:t;if(!g.of()||o.d===d||Date.now()<o.wait)return;const l=[],in_=x=>val(`${g.own}/${x}-d`);for(let i=0,x=d;i<AHEAD&&x<=LAST;i++,x=move(x,1))l.push(x);
+ try{if(l.length&&!await in_(l.at(-1))){let k='';for(const x of l){if(await in_(x))continue;k=k||(await doc('secrets/sprawl').get()).data()?.k;if(!k)return;const e=(await month(`${g.k}/${x.slice(0,7)}`,k))[x];if(!e)continue;if(!X.hostFree())return;
+   try{await root.League.batch(await g.of().load(x+'-d',e))}catch(z){if(!refused(z)||!(await in_(x)))throw z}
+   if(x+'-d'===today())g.of().update()}}
+  o.d=d}catch(e){o.wait=Date.now()+(refused(e)?180000:60000);if(!refused(e))console.warn('daily '+g.k,e)}}
 async function save(){const add={};for(const id of missing())if(comp[id]?.w&&comp[id].s===X.sid())add[id]=comp[id];if(Object.keys(add).length&&X.hostFree())await doc('league/games').set({weeks:{...X.S.games?.weeks,...add}})}
-async function host(){if(working||!X.S.owner||!X.hostFree()||Date.now()<hold)return;working=true;try{await fill();await count();if(X.S.gamesIn&&X.cfg().season)await save()}catch(e){console.warn('daily',e);hold=Date.now()+60000}finally{working=false}}
+async function host(){if(working||!X.S.owner||!X.hostFree()||Date.now()<hold)return;working=true;try{await fill();await count();if(X.S.gamesIn&&X.cfg().season)await save();for(const g of GAMES)if(g.own)await fillOwn(g)}catch(e){console.warn('daily',e);hold=Date.now()+60000}finally{working=false}}
 
 /* ---------- on the page ---------- */
 /* the last finished day, for the Games page: everyone's places, and the points they won */
 function board(){const id=closed(1)[0],c=X.cfg().season;if(!id||X.guest()||!c||dateOf(id)<c.start)return'';const x=rec(id),head=`<h3>${dayName(id)}</h3>`;if(!x)return head+'<p class="soft">Adding up the points…</p>';
- const t=m=>GAMES.reduce((a,g)=>a+(x.r[g.k]?.[m]||0),0),l=X.S.managers.map(m=>m.id).sort((a,b)=>(x.w[b]||0)-(x.w[a]||0)||t(b)-t(a)),gs=GAMES.filter(g=>x.r[g.k]);if(!l.some(t))return head+'<p class="soft">Nobody played.</p>';
+ const t=m=>GAMES.reduce((a,g)=>a+(x.r[g.k]?.[m]||0),0),l=X.S.managers.map(m=>m.id).sort((a,b)=>(x.w[b]||0)-(x.w[a]||0)||t(b)-t(a)),/* only the games somebody scored in, so the table fits a phone */gs=GAMES.filter(g=>Object.keys(x.r[g.k]||{}).length);if(!l.some(t))return head+'<p class="soft">Nobody played.</p>';
  const place=(k,m)=>{const p=x.r[k][m];return p?['3rd','2nd','1st'][p-1]:'–'};
- return head+`<ol id="dyl" style="--n:${gs.length}"><li class="h" aria-hidden="true"><span></span>${gs.map(g=>`<span title="${g.name}">${g.logo||''}</span>`).join('')}<span></span></li>${l.map(m=>{const k=X.skin(m);return`<li class="${k.cls}" style="--c:${k.c}">${k.el}<span class="who">${X.av(m,40)}<span class="nm">${X.plink(m)}</span></span>${gs.map(g=>`<span role="img" aria-label="${g.name}: ${place(g.k,m)}">${place(g.k,m)}</span>`).join('')}<b class="num">${x.w[m]?'+'+x.w[m]:'0'}</b></li>`}).join('')}</ol>`}
+ return head+`<ol id="dyl" class="${gs.length>4?'wide':''}" style="--n:${gs.length}"><li class="h" aria-hidden="true"><span></span>${gs.map(g=>`<span title="${g.name}">${g.logo||''}</span>`).join('')}<span></span></li>${l.map(m=>{const k=X.skin(m);return`<li class="${k.cls}" style="--c:${k.c}">${k.el}<span class="who">${X.av(m,40)}<span class="nm">${X.plink(m)}</span></span>${gs.map(g=>`<span role="img" aria-label="${g.name}: ${place(g.k,m)}">${place(g.k,m)}</span>`).join('')}<b class="num">${x.w[m]?'+'+x.w[m]:'0'}</b></li>`}).join('')}</ol>`}
 /* under a game: the way to last week's set and back, until it closes */
 function swap(){const e=X.$('dyo'),k=document.body.dataset.view,on=X.S.synced&&!X.guest()&&today()&&weekly(k);e.hidden=!on;if(on){const t=old[k]?'Go to today’s puzzle':'Play last week’s set, open until 3 January';if(e.textContent!==t)e.innerHTML=`<button type="button">${t}</button>`}}
 let seen='';
@@ -72,5 +81,8 @@ function init(x){X=x;X.$('dyo').addEventListener('click',()=>{const k=document.b
 /* a guest's puzzles for today, as {id, trivia, sprawl, throw}. There are 90 days' worth, used in turn */
 const GUESTS=90;let gId='',gAsk=null;
 const guestDay=()=>{const d=ukDate(X.nowMs());if(gId!==d||!gAsk){gId=d;const n=((Date.parse(d)-Date.parse(FIRST))/DAY%GUESTS+GUESTS)%GUESTS;gAsk=root.Guest.load(String(n).padStart(2,'0')).then(j=>{root.Guest.tidy('guest-'+d);return{id:'guest-'+d,...j}});gAsk.catch(()=>{gAsk=null})}return gAsk};
-root.Daily={...api,init,update,at,today,closed,dayName,opens,steps,won,news,board,guestDay,guestId:()=>'guest-'+ukDate(X.nowMs()),swap};
+/* today's guest puzzle for a game with its own file, as {id, ...puzzle} */
+const gOwn={};
+const guestOf=k=>{const d=ukDate(X.nowMs()),n=((Date.parse(d)-Date.parse(FIRST))/DAY%GUESTS+GUESTS)%GUESTS;gOwn[k]??=fetch(`data/guest/${k}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>JSON.parse(new TextDecoder().decode(un64(j.x)))).catch(e=>{delete gOwn[k];throw e});return gOwn[k].then(l=>{root.Guest.tidy('guest-'+d);return{id:'guest-'+d,...l[n%l.length]}})};
+root.Daily={...api,guestOf,init,update,at,today,closed,dayName,opens,steps,won,news,board,guestDay,guestId:()=>'guest-'+ukDate(X.nowMs()),swap};
 })(typeof window!=='undefined'?window:globalThis);
