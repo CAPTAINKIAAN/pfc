@@ -15,6 +15,7 @@ A free, fan-made fantasy UFC league for friends. All money is pretend. Not conne
 - `walkout.js`: Walkout, the guess the fighter game. Who is hidden each day is encrypted in `data/daily/locked/`, and `data/walkout/` holds the facts the answers come from, one file per version; keep the old ones. The host’s page loads the coming days into Firebase, where the rules open an answer only once it’s been asked for
 - `seasons.js`: the seasonal looks (Christmas, New Year, Ramadan, Easter and Halloween). Each switches itself on and off by the UK date, every year; the dates are at the top of the file
 - `throw.js`: Throw, the spelling bee. Each day’s letters and words are encrypted in `data/daily/locked/`; the host’s page loads the coming days into Firebase, where the rules time each go and check and score every word
+- `chain.js`: Chain Wrestling, the wiki game. `data/chain.json` holds the pages: 1,269 fighters, who they fought and where they trained, from Wikipedia. Each day’s route is encrypted in `data/daily/chain/`, and a go is saved as its list of clicks, which every page checks against the links
 - `guest.js`: lets people outside the league play the games. They get their own puzzles each day from `data/guest/`, never the league’s own questions, and their goes stay in their browser
 - `trophies.js`: draws the trophy cabinet on profiles and decides who has earned what
 - `name-fonts.js`: the free username fonts in Edit profile, made by `tools/name-fonts.py`
