@@ -173,22 +173,22 @@ let gP=null,gS=null,gErr=false,gAsk=null;const gLoad=()=>gAsk??=Promise.all([roo
 const gSave=()=>root.Guest.put('chain',gS),gOver=()=>{const s=where(gP,gS.p);return s.done||s.quit};
 function gDraw(box){if(!gP&&!gErr||gP&&gP.id!==root.Daily.guestId()&&(!gS.on||gOver()))gLoad();const s=JSON.stringify(['guest',gErr,gP?.id]);if(s===sig&&box.firstChild)return;sig=s;
  if(!gP){box.innerHTML=note(gErr?'The route didn’t load. Reload the page to try again.':'Loading…');return}
- box.innerHTML='<div id="cw0"></div><p class="soft cwft"></p>';box.querySelector('.cwft').innerHTML=X.guestNote();Board(X.$('cw0'),{from:gP.a,to:gP.b},gS,{start:()=>{gS.on=true;gSave()},save:p=>{gS.p=p;gSave();X.games()},foot:'<button type="button" class="go cwgo" data-cw>Play again</button>'})}
+ box.innerHTML='<div id="cw0"></div><p class="soft cwft"></p>';box.querySelector('.cwft').innerHTML=root.Daily.freeNote();Board(X.$('cw0'),{from:gP.a,to:gP.b},gS,{start:()=>{gS.on=true;gSave()},save:p=>{gS.p=p;gSave();X.games()},foot:'<button type="button" class="go cwgo" data-cw>Play again</button>'})}
 
 /* ---------- on the page ---------- */
 const note=t=>`<div class="cw"><h2 class="cwt">${LOGO(72)}<span>Chain Wrestling</span></h2><p class="cwsay">${t}</p></div>`;
-function draw(){if(!X||!here())return;const box=X.$('cw');style();if(X.guest())return gDraw(box);
+function draw(){if(!X||!here())return;const box=X.$('cw');style();if(root.Daily.free())return gDraw(box);
  const msg=!X.S.synced?'Loading…':!key?`The first route opens on ${root.Daily.dayName(root.Daily.FIRST)}.`:err==='rules'?'Chain Wrestling isn’t switched on yet. The host needs to publish the latest security rules in Firebase.':err?'Today’s route didn’t load. Reload the page to try again.':miss?'Nearly ready. It opens once the host has visited the site.':!ends||!goIn?'Loading…':'';
  const res=X.S.synced&&player()?past():'',top=msg||key+on;
  if(top!==sig||!box.firstChild){sig=top;board=null;box.innerHTML=(msg?note(msg):'<div id="cw0"></div>')+'<div class="cw" id="cwr"></div>';
   if(!msg)board=Board(X.$('cw0'),day(),{p:mine,on},{start:begin,save:p=>{mine=p;keep();flush();X.games()},foot:()=>`<p class="cwsay cwft">Everyone’s goes show at ${root.Daily.opens(key)}. A new route opens at midnight.</p>`})}
  const r=X.$('cwr');if(r.dataset.h!==res){r.dataset.h=res;r.innerHTML=res}r.hidden=!res}
 /* the line and dot for the Games page. The dot goes once you've finished */
-const status=()=>{if(X?.guest()){if(!gP){if(!gErr)gLoad();return{on:false,text:''}}const s=where(gP,gS.p);return{on:true,text:gS.on&&!s.done&&!s.quit?`Carry on, ${num(s.clicks,'click')} so far`:'Ready to play'}}
+const status=()=>{if(X&&root.Daily.free()){if(!gP){if(!gErr)gLoad();return{on:false,text:''}}const s=where(gP,gS.p);return root.Daily.freeLine({on:true,text:gS.on&&!s.done&&!s.quit?`Carry on, ${num(s.clicks,'click')} so far`:'Ready to play'},s.done||s.quit)}
  if(!player()||!key||err||!ends||!goIn)return{on:false,text:!player()||!key?'':err==='rules'?'Not switched on yet':miss?'Nearly ready':err?'Didn’t load':'Loading…'};const s=where(ends,mine);return s.done?{on:false,text:`Played, ${num(s.clicks,'click')}`}:s.quit?{on:false,text:'Played, gave up'}:{on:true,text:on?`Carry on, ${num(s.clicks,'click')} so far`:'Ready to play'}};
-function init(x){X=x;const s=X.$('cw');s.addEventListener('click',e=>{if(e.target.closest('[data-cw]')){gS.p=[];gS.on=false;gSave();sig='';draw();scrollTo({top:0})}});s.addEventListener('change',e=>{if(e.target.id==='cwpick'){pick=e.target.value;draw()}});setInterval(()=>{if(X.S.synced&&!X.guest()){watch();flush();draw()}},5000)}
+function init(x){X=x;const s=X.$('cw');s.addEventListener('click',e=>{if(e.target.closest('[data-cw]')){gS.p=[];gS.on=false;gSave();sig='';draw();scrollTo({top:0})}});s.addEventListener('change',e=>{if(e.target.id==='cwpick'){pick=e.target.value;draw()}});setInterval(()=>{if(X.S.synced&&!root.Daily.free()){watch();flush();draw()}},5000)}
 /* called whenever the league's data changes */
-function update(){if(!X?.S.synced)return;if(!X.guest())watch();X.games();draw()}
+function update(){if(!X?.S.synced)return;if(!root.Daily.free())watch();X.games();draw()}
 const show=()=>{if(!X)return;sig='';draw()};
 Object.assign(root.Chain,{tally,load:put,pages:load,init,update,show,status});
 })(typeof window!=='undefined'?window:globalThis);

@@ -76,8 +76,12 @@ function board(){const id=closed(1)[0],c=X.cfg().season;if(!id||X.guest()||!c||d
  return head+`<ol id="dyl" class="${gs.length>4?'wide':''}" style="--n:${gs.length}"><li class="h" aria-hidden="true"><span></span>${gs.map(g=>`<span title="${g.name}">${g.logo||''}</span>`).join('')}<span></span></li>${l.map(m=>{const k=X.skin(m);return`<li class="${k.cls}" style="--c:${k.c}">${k.el}<span class="who">${X.av(m,40)}<span class="nm">${X.plink(m)}</span></span>${gs.map(g=>`<span role="img" aria-label="${g.name}: ${place(g.k,m)}">${place(g.k,m)}</span>`).join('')}<b class="num">${x.w[m]?'+'+x.w[m]:'0'}</b></li>`}).join('')}</ol>`}
 /* under a game: the way to last week's set and back, until it closes */
 function swap(){const e=X.$('dyo'),k=document.body.dataset.view,on=X.S.synced&&!X.guest()&&today()&&weekly(k);e.hidden=!on;if(on){const t=old[k]?'Go to today’s puzzle':'Play last week’s set, open until 3 January';if(e.textContent!==t)e.innerHTML=`<button type="button">${t}</button>`}}
-let seen='';
-function update(){if(!X?.S.synced)return;swap();if(X.S.owner)host();else if(!X.guest())count();const d=today();if(d!==seen){const was=seen;seen=d;if(was)for(const g of GAMES)g.of().update();X.games()}}
+let seen='',dates='';
+/* the rules can go by the time that a page connected to Firebase, so one left open over midnight would be told that the new day is still shut. Firebase
+   connects again when it hears that the browser is back online. Midnight counts in the UK (new puzzles) and in UTC (results), and the later tries are
+   for clocks that run a little fast */
+const renew=()=>root.dispatchEvent(new Event('online')),newDay=()=>{const n=X.nowMs(),d=ukDate(n)+new Date(n).toISOString().slice(0,10);if(d===dates)return;if(dates)for(const t of[0,15,60])setTimeout(renew,t*1000);dates=d};
+function update(){if(!X?.S.synced)return;newDay();swap();if(X.S.owner)host();else if(!X.guest())count();const d=today();if(d!==seen){const was=seen;seen=d;if(was)for(const g of GAMES)g.of().update();X.games()}}
 function init(x){X=x;X.$('dyo').addEventListener('click',()=>{const k=document.body.dataset.view,g=GAMES.find(g=>g.k===k);if(!g)return;old[k]=!old[k];swap();g.of().update();g.of().show();scrollTo({top:0})});setInterval(update,5000)}
 /* a guest's puzzles for today, as {id, trivia, sprawl, throw}. There are 90 days' worth, used in turn */
 const GUESTS=90;let gId='',gAsk=null;
@@ -85,5 +89,8 @@ const guestDay=()=>{const d=ukDate(X.nowMs());if(gId!==d||!gAsk){gId=d;const n=(
 /* today's guest puzzle for a game with its own file, as {id, ...puzzle} */
 const gOwn={};
 const guestOf=k=>{const d=ukDate(X.nowMs()),n=((Date.parse(d)-Date.parse(FIRST))/DAY%GUESTS+GUESTS)%GUESTS;gOwn[k]??=fetch(`data/guest/${k}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>JSON.parse(new TextDecoder().decode(un64(j.x)))).catch(e=>{delete gOwn[k];throw e});return gOwn[k].then(l=>{root.Guest.tidy('guest-'+d);return{id:'guest-'+d,...l[n%l.length]}})};
-root.Daily={...api,guestOf,init,update,at,today,closed,dayName,opens,steps,won,news,board,guestDay,guestId:()=>'guest-'+ukDate(X.nowMs()),swap};
+/* the three games that came with the daily change have nothing to play before the first day, so until then the league plays the guests' puzzles in them, for
+   fun. free is true for that and for guests, freeNote is the line under the board, and freeLine takes a player's dot away once they've played */
+const early=()=>!!X?.S.synced&&ukDate(X.nowMs())<FIRST,free=()=>!!X&&(X.guest()||early()),freeNote=()=>X.guest()?X.guestNote():'This one’s just for fun. The daily ones start at midnight, and they count for points.',freeLine=(l,done)=>done&&!X.guest()?{on:false,text:'Played, just for fun'}:l;
+root.Daily={...api,guestOf,free,freeNote,freeLine,init,update,at,today,closed,dayName,opens,steps,won,news,board,guestDay,guestId:()=>'guest-'+ukDate(X.nowMs()),swap};
 })(typeof window!=='undefined'?window:globalThis);
