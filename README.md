@@ -12,6 +12,7 @@ A free, fan-made fantasy UFC league for friends. All money is pretend. Not conne
 - `sprawl.js`: Sprawl, the connections game. Its puzzles are in `data/sprawl.json`, encrypted; the host’s page unlocks them into Firebase, where the rules check every guess
 - `pointdown.js`: Point Down, the winner-takes-all bets between two players whose fighters meet. The host’s page pays them out in turn with trades and the market
 - `walkout.js`: Walkout, the guess the fighter game. `data/walkout.json` says who is hidden each week, encrypted, and `data/walkout/` holds the facts the answers come from, one file per version; keep the old ones. The host’s page loads the coming weeks into Firebase, where the rules open an answer only once it’s been asked for
+- `xmas.js`: the Christmas look (snow and lights). It switches itself on from 25 November to 31 December, UK time, every year
 - `throw.js`: Throw, the spelling bee. `data/throw.json` holds each week’s letters and words, encrypted; the host’s page loads the coming weeks into Firebase, where the rules time each go and check and score every word
 - `guest.js`: lets people outside the league play the games. They get the practice sets in `data/guest.json`, never the league’s own questions, and their goes stay in their browser
 - `trophies.js`: draws the trophy cabinet on profiles and decides who has earned what

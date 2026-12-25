@@ -69,7 +69,8 @@ window.Skyline={key,cities:Object.keys(CITY),paint(ctx,w,h,base,city){c=ctx;W=w;
  for(let i=0;i<w/5;i++){const x=rnd()*w,y=rnd()*base*.42;r(x,y,1,1,rnd()<.3?'#ffffff':'#a99be0')}
  {const x=w*.70,y=Math.max(16,base*.16);el(x,y,9,9,'#fff3cf');el(x-3,y-2,2,2,'#e6d3a0');el(x+3,y+3,2,1,'#e6d3a0')}
  for(let x=-4;x<w;){const v=9+rnd()*13|0,g=22+rnd()*34|0;r(x,base-g,v,g,'#4a2468');if(rnd()<.6)win(x,base-g,v,g,'#d98a6a',.22);x+=v+(rnd()*3|0)}
- CITY[key(city)]();
+ /* window.Xmas only exists around Christmas: it puts snow on the roofs */
+ const N=window.Xmas;let was=N?.snap(c,w,h);CITY[key(city)]();N?.roofs(c,w,h,was);was=N?.snap(c,w,h);
  for(let x=-3;x<w;){const v=8+rnd()*12|0,g=8+rnd()*15|0;r(x,base-g,v,g,'#170f38');win(x,base-g,v,g,Y,.4);x+=v+(rnd()*4|0)}
- r(0,base,w,h-base,'#0f0926')}};
+ N?.roofs(c,w,h,was);r(0,base,w,h-base,'#0f0926')}};
 })();
