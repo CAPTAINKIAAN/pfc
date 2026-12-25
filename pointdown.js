@@ -36,7 +36,7 @@ const clash=(m,ids,cash=0)=>{if(!me()||!on)return'';const h=ids.find(id=>inBet(m
 const dealing=id=>S.deals.some(d=>!d.st&&d.s===X.sid()&&(d.ag.includes(id)||d.bg.includes(id)));
 const bidding=id=>Object.values(S.offer?.bids||{}).some(b=>b.out===id);
 /* why this fighter can't be staked, or ''. fights: he's only the man in the fight */
-const stuck=(m,id,fights)=>{const x=S.sales.find(y=>y.id===id);return inBet(m,id)?'In another Point Down':dealing(id)?'In a trade that’s going through':m===S.me&&bidding(id)?'You’d drop him in a market bid':x&&!fights&&X.lockedTo(x)?'Just signed, so he has to stay':''};
+const stuck=(m,id,fights)=>{const x=S.sales.find(y=>y.id===id);return inBet(m,id)?'In another Point Down':dealing(id)?'In a trade that’s going through':m===S.me&&bidding(id)?'You’d drop him in a market bid':x&&!fights&&X.lockedTo(x)?'Signed recently, so he has to stay':''};
 /* q is an offer with a and b filled in as players. '' if it can be sent or agreed right now */
 const issue=(q,but)=>{const e=ev(q.e),b=boutOf(e,q.am,q.bm),you=m=>m===S.me;if(!X.cfg().season)return'Point Downs open when the season starts.';if(!b||b.res?.w)return'That fight isn’t on the card any more.';if(!opened(e))return'The card has started.';
  if(betFor(q.e,q.am,q.bm))return'You’ve already pointed down on this fight.';
