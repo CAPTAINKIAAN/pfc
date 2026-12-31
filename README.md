@@ -19,6 +19,7 @@ A free, fan-made fantasy UFC league for friends. All money is pretend. Not conne
 - `chain.js`: Chain Wrestling, the wiki game. `data/chain.json` holds the pages: 1,269 fighters, who they fought and where they trained, from Wikipedia. Each day’s route is encrypted in `data/daily/chain/`, and a go is saved as its list of clicks, which every page checks against the links
 - `scramble.js`: Scramble, the hard word search. Each day’s board and clues are encrypted in `data/daily/scramble/`, and guests’ boards are in `data/guest/scramble.json`. A find is saved as its first and last square, and the answers open when the day does
 - `guest.js`: lets people outside the league play the games. They get their own puzzles each day from `data/guest/`, never the league’s own questions, and their goes stay in their browser
+- `belts.js`: who will be champion at the end of 2027. Picks are hidden bids in a market window of their own, so they need no security rules, and the host confirms the final champions
 - `trophies.js`: draws the trophy cabinet on profiles and decides who has earned what
 - `name-fonts.js`: the free username fonts in Edit profile, made by `tools/name-fonts.py`
 - `tools/`: helpers for drawing new fighters, explained in `tools/LOOKS.md`; the site doesn't use them
