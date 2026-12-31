@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-23",
+ "checked": "2026-12-31",
  "ranked": "2026-12-12",
  "rankings": {
   "Heavyweight": [
@@ -638,11 +638,6 @@
      "div": "Heavyweight"
     },
     {
-     "a": "Gilbert Urbina",
-     "b": "Robert Valentin",
-     "div": "Middleweight"
-    },
-    {
      "a": "Ryan Spann",
      "b": "Louie Sutherland",
      "div": "Heavyweight"
@@ -661,6 +656,12 @@
      "a": "John Garza",
      "b": "Toshiomi Kazama",
      "div": "Bantamweight"
+    },
+    {
+     "a": "Douglas da Lapa",
+     "b": "Jackson McVey",
+     "div": "Middleweight",
+     "added": "2026-12-31"
     }
    ]
   },
@@ -685,6 +686,12 @@
      "a": "Pat Sabatini",
      "b": "Vinicius Oliveira",
      "div": "Featherweight"
+    },
+    {
+     "a": "Curtis Blaydes",
+     "b": "Tyrell Fortune",
+     "div": "Heavyweight",
+     "added": "2026-12-31"
     },
     {
      "a": "Neil Magny",
@@ -843,6 +850,30 @@
      "a": "Kaan Ofli",
      "b": "Joanderson Brito",
      "div": "Featherweight"
+    },
+    {
+     "a": "Cam Rowston",
+     "b": "Ismail Naurdiev",
+     "div": "Middleweight",
+     "added": "2026-12-31"
+    },
+    {
+     "a": "George Mangos",
+     "b": "Dagiisuren Chagnaadorj",
+     "div": "Featherweight",
+     "added": "2026-12-31"
+    },
+    {
+     "a": "Ryo Tajima",
+     "b": "Rabindra Dhant",
+     "div": "Bantamweight",
+     "added": "2026-12-31"
+    },
+    {
+     "a": "Jiniushiyue",
+     "b": "Takaya Suzuki",
+     "div": "Flyweight",
+     "added": "2026-12-31"
     }
    ]
   },
@@ -892,6 +923,12 @@
      "a": "Cezary Oleksiejczuk",
      "b": "Ryan Loder",
      "div": "Middleweight"
+    },
+    {
+     "a": "Vicente Luque",
+     "b": "Michal Oleksiejczuk",
+     "div": "Middleweight",
+     "added": "2026-12-31"
     }
    ]
   },
@@ -962,11 +999,18 @@
   {
    "id": "ufc-2027-02-27",
    "date": "2027-02-27",
-   "name": "UFC Fight Night: 27 February",
+   "name": "UFC Fight Night: Fiziev vs. Ribovics",
    "venue": "Meta APEX, Las Vegas",
    "ufc": "https://www.ufc.com/event/ufc-fight-night-february-27-2027",
    "espn": "https://www.espn.com/mma/fightcenter/_/id/600063620/league/ufc",
-   "bouts": []
+   "bouts": [
+    {
+     "a": "Rafael Fiziev",
+     "b": "Esteban Ribovics",
+     "div": "Lightweight",
+     "added": "2026-12-31"
+    }
+   ]
   },
   {
    "id": "ufc-2027-03-06",
@@ -974,7 +1018,7 @@
    "name": "UFC Fight Night: 6 March",
    "venue": "Meta APEX, Las Vegas",
    "ufc": "https://www.ufc.com/event/ufc-fight-night-march-06-2027",
-   "espn": null,
+   "espn": "https://www.espn.com/mma/fightcenter/_/id/600064100/league/ufc",
    "bouts": []
   },
   {
@@ -3109,6 +3153,84 @@
    "nat": "Aruba",
    "style": "MMA",
    "url": "https://www.ufc.com/athlete/damian-pinas"
+  },
+  "esteban-ribovics": {
+   "rec": "17-3",
+   "by": "e",
+   "nat": "Argentina",
+   "style": "Striker",
+   "url": "https://www.ufc.com/athlete/esteban-ribovics"
+  },
+  "douglas-da-lapa": {
+   "rec": "7-0",
+   "by": "e",
+   "nat": "Brazil",
+   "url": "https://www.ufc.com/athlete/douglas-da-lapa"
+  },
+  "jackson-mcvey": {
+   "rec": "8-2",
+   "by": "e",
+   "nat": "United States",
+   "style": "Brazilian Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/jackson-mcvey"
+  },
+  "cam-rowston": {
+   "rec": "15-4",
+   "by": "e",
+   "nat": "Australia",
+   "style": "Brazilian Jiu-Jitsu",
+   "url": "https://www.ufc.com/athlete/cam-rowston"
+  },
+  "ismail-naurdiev": {
+   "rec": "26-8",
+   "by": "e",
+   "nat": "Morocco",
+   "style": "Wrestling",
+   "url": "https://www.ufc.com/athlete/ismail-naurdiev"
+  },
+  "vicente-luque": {
+   "rec": "24-13-1",
+   "by": "e",
+   "nat": "Brazil",
+   "style": "Muay Thai",
+   "url": "https://www.ufc.com/athlete/vicente-luque"
+  },
+  "michal-oleksiejczuk": {
+   "rec": "22-10",
+   "by": "e",
+   "nat": "Poland",
+   "style": "MMA",
+   "url": "https://www.ufc.com/athlete/michal-oleksiejczuk"
+  },
+  "george-mangos": {
+   "rec": "7-1",
+   "by": "e",
+   "nat": "Australia"
+  },
+  "dagiisuren-chagnaadorj": {
+   "rec": "11-2",
+   "by": "e",
+   "nat": "Mongolia"
+  },
+  "ryo-tajima": {
+   "rec": "12-3",
+   "by": "e",
+   "nat": "Japan"
+  },
+  "rabindra-dhant": {
+   "rec": "10-1",
+   "by": "e",
+   "nat": "Nepal"
+  },
+  "jiniushiyue": {
+   "rec": "13-4",
+   "by": "e",
+   "nat": "China"
+  },
+  "takaya-suzuki": {
+   "rec": "8-1",
+   "by": "e",
+   "nat": "Japan"
   }
  },
  "others": {
@@ -3165,7 +3287,9 @@
    "Namsrai Batbayar",
    "Bilal Hasan",
    "Nilson Rojas",
-   "Fabià Sintes"
+   "Fabià Sintes",
+   "Jiniushiyue",
+   "Takaya Suzuki"
   ],
   "Bantamweight": [
    "Davey Grant",
@@ -3218,16 +3342,31 @@
    "Abdul Hussein",
    "Borislav Nikolić",
    "Hector Santiago",
-   "Francesco Nuzzi"
+   "Francesco Nuzzi",
+   "Ryo Tajima",
+   "Rabindra Dhant"
   ],
   "Featherweight": [
-   "Tommy McMillen"
+   "Tommy McMillen",
+   "George Mangos",
+   "Dagiisuren Chagnaadorj"
   ],
   "Heavyweight": [
    "Mario Pinto"
   ],
   "Middleweight": [
-   "Damian Pinas"
+   "Damian Pinas",
+   "Douglas da Lapa",
+   "Jackson McVey",
+   "Cam Rowston",
+   "Ismail Naurdiev",
+   "Vicente Luque",
+   "Michal Oleksiejczuk",
+   "Gilbert Urbina",
+   "Robert Valentin"
+  ],
+  "Lightweight": [
+   "Esteban Ribovics"
   ]
  }
 }
